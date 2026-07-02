@@ -36,7 +36,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Customers", b =>
@@ -60,7 +60,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers");
+                    b.ToTable("Customers", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.InventoryLogs", b =>
@@ -86,7 +86,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("InventoryLogs");
+                    b.ToTable("InventoryLogs", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Manufacturers", b =>
@@ -107,7 +107,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Manufacturers");
+                    b.ToTable("Manufacturers", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Medicines", b =>
@@ -161,7 +161,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("ManufacturerId");
 
-                    b.ToTable("Medicines");
+                    b.ToTable("Medicines", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Notifications", b =>
@@ -188,7 +188,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.PurchaseDetails", b =>
@@ -218,7 +218,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("PurchaseId");
 
-                    b.ToTable("PurchaseDetails");
+                    b.ToTable("PurchaseDetails", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Purchases", b =>
@@ -242,7 +242,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Purchases");
+                    b.ToTable("Purchases", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.SaleDetails", b =>
@@ -271,7 +271,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("SaleId");
 
-                    b.ToTable("SaleDetails");
+                    b.ToTable("SaleDetails", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Sales", b =>
@@ -301,7 +301,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Sales");
+                    b.ToTable("Sales", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Suppliers", b =>
@@ -326,7 +326,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Suppliers");
+                    b.ToTable("Suppliers", (string)null);
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Medicines", b =>
