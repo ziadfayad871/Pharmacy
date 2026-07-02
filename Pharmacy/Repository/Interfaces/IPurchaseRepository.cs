@@ -2,7 +2,7 @@
 
 namespace Pharmacy.Repository.Interfaces
 {
-    public interface IPurchaseRepository : IRepository<IPurchaseRepository>
+    public interface IPurchaseRepository : IRepository<Purchases>
     {
         
         IEnumerable<Purchases> GetPurchasesBySupplier(int supplierId);

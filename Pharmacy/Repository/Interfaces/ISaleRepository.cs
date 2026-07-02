@@ -2,7 +2,7 @@
 
 namespace Pharmacy.Repository.Interfaces
 {
-    public interface SaleRepository : IRepository<Sales>
+    public interface ISaleRepository : IRepository<Sales>
     {
         
         IEnumerable<Sales> GetTodaySales();
