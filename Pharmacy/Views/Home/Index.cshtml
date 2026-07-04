@@ -1,8 +1,21 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="dashboard">
+
+    <partial name="_Sidebar" />
+
+    <main class="content">
+
+        <partial name="_Navbar" />
+
+        <partial name="_Cards" />
+
+        <partial name="_Charts" />
+
+        <partial name="_Tables" />
+
+    </main>
+
 </div>
