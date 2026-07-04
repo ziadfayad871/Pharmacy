@@ -1,0 +1,42 @@
+﻿<div class="topbar">
+
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search..." />
+    </div>
+
+    <div class="topbar-right">
+
+        <div class="icon">
+            <i class="bi bi-bell"></i>
+            <span class="badge">3</span>
+        </div>
+
+        <div class="icon">
+            <i class="bi bi-chat"></i>
+            <span class="badge">2</span>
+        </div>
+
+        <div class="profile">
+
+            <img src="https://i.pravatar.cc/50" />
+
+            <div>
+
+                <h6>@(User.Identity?.Name ?? "Admin")</h6>
+
+                <small>Pharmacist</small>
+
+            </div>
+
+        </div>
+
+        <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-outline-primary logout-btn" title="Logout">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
+
+    </div>
+
+</div>

@@ -1,0 +1,47 @@
+﻿<div class="cards">
+
+    <div class="card-item">
+        <div class="card-icon bg-primary">
+            <i class="bi bi-capsule"></i>
+        </div>
+
+        <div class="card-info">
+            <h5>Total Medicines</h5>
+            <h2>@(ViewBag.TotalMedicines ?? 0)</h2>
+        </div>
+    </div>
+
+    <div class="card-item">
+        <div class="card-icon bg-success">
+            <i class="bi bi-shop"></i>
+        </div>
+
+        <div class="card-info">
+            <h5>Customer Store</h5>
+            <h2>@(ViewBag.AvailableMedicines ?? 0)</h2>
+        </div>
+    </div>
+
+    <div class="card-item">
+        <div class="card-icon bg-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+
+        <div class="card-info">
+            <h5>Low Stock</h5>
+            <h2>@(ViewBag.LowStockCount ?? 0)</h2>
+        </div>
+    </div>
+
+    <div class="card-item">
+        <div class="card-icon bg-danger">
+            <i class="bi bi-cash-stack"></i>
+        </div>
+
+        <div class="card-info">
+            <h5>Revenue</h5>
+            <h2>0</h2>
+        </div>
+    </div>
+
+</div>

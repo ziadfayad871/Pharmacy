@@ -1,0 +1,120 @@
+@model IEnumerable<Pharmacy.Models.Medicines>
+
+@{
+    ViewData["Title"] = "Medicines";
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-capsule"></i>
+                <div>
+                    <h2>Medicines</h2>
+                    <span>Manage stock, pricing, categories, and expiry dates</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="StockUpdate" class="btn btn-primary">
+                    <i class="bi bi-cloud-plus"></i>
+                    Stock Update
+                </a>
+
+                <a asp-action="Create" class="btn btn-success">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Medicine
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Message"]
+            </div>
+        }
+
+        <section class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Scientific Name</th>
+                            <th>Category</th>
+                            <th>Manufacturer</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Expiry Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            var rowNumber = 1;
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Image))
+                                    {
+                                        <img src="~/uploads/@item.Image" class="medicine-thumb border" alt="@item.Name" />
+                                    }
+                                    else
+                                    {
+                                        <span class="empty-thumb">
+                                            <i class="bi bi-image"></i>
+                                        </span>
+                                    }
+                                </td>
+                                <td>@item.Name</td>
+                                <td>@item.scientificName</td>
+                                <td>@item.Category?.Name</td>
+                                <td>@item.Manufacturer?.Name</td>
+                                <td>@item.Price.ToString("0.00")</td>
+                                <td>
+                                    @if (item.StockQuantity <= item.MinimumStock)
+                                    {
+                                        <span class="badge bg-danger">@item.StockQuantity</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@item.StockQuantity</span>
+                                    }
+                                </td>
+                                <td>@item.ExpiryDate.ToShortDateString()</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</div>

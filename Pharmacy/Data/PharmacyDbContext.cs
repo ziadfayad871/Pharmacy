@@ -22,6 +22,34 @@ namespace Pharmacy.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Medicines>()
+                .Property(m => m.Price)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Medicines>()
+                .Property(m => m.PurchasePrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Sales>()
+                .Property(s => s.TotalAmount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Sales>()
+                .Property(s => s.Discount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<SaleDetails>()
+                .Property(sd => sd.UnitPrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Purchases>()
+                .Property(p => p.TotalAmount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<PurchaseDetails>()
+                .Property(pd => pd.UnitPrice)
+                .HasPrecision(18, 2);
+
             // Sale -> SaleDetails (One to Many)
             modelBuilder.Entity<Sales>()
                 .HasMany(s => s.SaleDetails)

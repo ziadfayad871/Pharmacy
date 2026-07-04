@@ -1,13 +1,29 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Pharmacy.Data;
 using Pharmacy.Repository.Interfaces;
 using Pharmacy.Repository.Implementations;
 using Pharmacy.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient<RxNavMedicineService>(client =>
+{
+    client.BaseAddress = new Uri("https://rxnav.nlm.nih.gov/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Admin/Account/Login";
+        options.LogoutPath = "/Admin/Account/Logout";
+        options.AccessDeniedPath = "/Admin/Account/Login";
+    });
 
 // Configure the database connection
 builder.Services.AddDbContext<PharmacyDbContext>(options =>
@@ -37,7 +53,7 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Admin/Dashboard/Error");
     app.UseHsts();
 }
 
@@ -51,8 +67,14 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Store}/{action=Index}/{id?}",
+    defaults: new { area = "Customer" })
     .WithStaticAssets();
 
 app.Run();

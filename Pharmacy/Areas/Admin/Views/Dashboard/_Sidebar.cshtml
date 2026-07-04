@@ -1,0 +1,108 @@
+@{
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+}
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <i class="bi bi-capsule-pill"></i>
+        <span>Monester Pharmacy</span>
+    </div>
+
+    <ul class="menu">
+
+        <li class="@(currentController == "Dashboard" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-speedometer2"></i>
+                Dashboard
+            </a>
+        </li>
+
+        <li class="@(currentController == "Medicines" && currentAction != "StockUpdate" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Medicines" asp-action="Index">
+                <i class="bi bi-capsule"></i>
+                Medicines
+            </a>
+        </li>
+
+        <li class="@(currentController == "Medicines" && currentAction == "StockUpdate" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Medicines" asp-action="StockUpdate">
+                <i class="bi bi-cloud-plus"></i>
+                Stock Update
+            </a>
+        </li>
+
+        <li class="@(currentController == "Categories" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                <i class="bi bi-grid"></i>
+                Categories
+            </a>
+        </li>
+
+        <li class="@(currentController == "Manufacturers" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Manufacturers" asp-action="Index">
+                <i class="bi bi-building"></i>
+                Manufacturers
+            </a>
+        </li>
+
+        <li class="@(currentController == "Suppliers" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Suppliers" asp-action="Index">
+                <i class="bi bi-truck"></i>
+                Suppliers
+            </a>
+        </li>
+
+        <li class="@(currentController == "Customers" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Customers" asp-action="Index">
+                <i class="bi bi-people"></i>
+                Customers
+            </a>
+        </li>
+
+        <li class="@(currentController == "Sales" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Sales" asp-action="Index">
+                <i class="bi bi-cart-check"></i>
+                Sales
+            </a>
+        </li>
+
+        <li class="@(currentController == "Purchases" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Purchases" asp-action="Index">
+                <i class="bi bi-bag-check"></i>
+                Purchases
+            </a>
+        </li>
+
+        <li class="@(currentController == "Inventory" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Inventory" asp-action="Index">
+                <i class="bi bi-box-seam"></i>
+                Inventory
+            </a>
+        </li>
+
+        <li class="@(currentController == "Reports" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Reports" asp-action="Index">
+                <i class="bi bi-graph-up"></i>
+                Reports
+            </a>
+        </li>
+
+        <li class="@(currentController == "Employees" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Employees" asp-action="Index">
+                <i class="bi bi-person-badge"></i>
+                Employees
+            </a>
+        </li>
+
+        <li>
+            <a asp-area="Customer" asp-controller="Store" asp-action="Index">
+                <i class="bi bi-shop"></i>
+                Customer View
+            </a>
+        </li>
+
+    </ul>
+
+</aside>

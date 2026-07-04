@@ -1,0 +1,214 @@
+@model Pharmacy.Models.StockUpdateViewModel
+
+@{
+    ViewData["Title"] = "Stock Update";
+}
+
+<div class="dashboard">
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-cloud-plus"></i>
+                <div>
+                    <h2>Stock Update</h2>
+                    <span>Search RxNav, choose a medicine, then save price and stock</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card stock-update-card">
+            <div class="rx-search-panel">
+                <label for="rxSearchInput" class="form-label">Search medicine from RxNav</label>
+                <div class="rx-search-box">
+                    <i class="bi bi-search"></i>
+                    <input id="rxSearchInput" type="text" class="form-control" placeholder="Example: amoxicillin" autocomplete="off" />
+                    <button id="rxSearchButton" type="button" class="btn btn-primary">
+                        <i class="bi bi-cloud-download"></i>
+                        Search
+                    </button>
+                </div>
+
+                <div id="rxSearchState" class="rx-search-state"></div>
+                <div id="rxResults" class="rx-results"></div>
+            </div>
+
+            <form asp-action="StockUpdate" method="post" class="stock-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <input asp-for="RxCui" type="hidden" />
+
+                <div class="form-grid">
+                    <div class="full-width">
+                        <label asp-for="Name" class="form-label">Selected medicine</label>
+                        <input asp-for="Name" class="form-control" readonly />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ScientificName" class="form-label">Scientific name</label>
+                        <input asp-for="ScientificName" class="form-control" />
+                        <span asp-validation-for="ScientificName" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ExpiryDate" class="form-label">Expiry date</label>
+                        <input asp-for="ExpiryDate" type="date" class="form-control" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Price" class="form-label">Selling price</label>
+                        <input asp-for="Price" class="form-control" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="PurchasePrice" class="form-label">Purchase price</label>
+                        <input asp-for="PurchasePrice" class="form-control" />
+                        <span asp-validation-for="PurchasePrice" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="StockToAdd" class="form-label">Stock to add</label>
+                        <input asp-for="StockToAdd" class="form-control" />
+                        <span asp-validation-for="StockToAdd" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="MinimumStock" class="form-label">Minimum stock</label>
+                        <input asp-for="MinimumStock" class="form-control" />
+                        <span asp-validation-for="MinimumStock" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="CategoryId" class="form-label">Category</label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                            <option value="">Select category</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ManufacturerId" class="form-label">Manufacturer</label>
+                        <select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" class="form-select">
+                            <option value="">Select manufacturer</option>
+                        </select>
+                        <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+                    </div>
+
+                    <div class="full-width">
+                        <label asp-for="Description" class="form-label">Notes</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg"></i>
+                        Save to Medicines
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const searchInput = document.getElementById('rxSearchInput');
+            const searchButton = document.getElementById('rxSearchButton');
+            const state = document.getElementById('rxSearchState');
+            const results = document.getElementById('rxResults');
+            const nameInput = document.getElementById('Name');
+            const rxCuiInput = document.getElementById('RxCui');
+            const scientificNameInput = document.getElementById('ScientificName');
+            const descriptionInput = document.getElementById('Description');
+
+            const setState = message => {
+                state.textContent = message || '';
+            };
+
+            const chooseMedicine = medicine => {
+                nameInput.value = medicine.name || '';
+                rxCuiInput.value = medicine.rxCui || '';
+                scientificNameInput.value = medicine.synonym || medicine.name || '';
+                descriptionInput.value = `RxNav ${medicine.termType || ''} - RxCUI ${medicine.rxCui || ''}`.trim();
+                results.innerHTML = '';
+                setState(`Selected: ${medicine.name}`);
+            };
+
+            const renderResults = medicines => {
+                results.innerHTML = '';
+
+                if (!medicines.length) {
+                    setState('No medicines found. Try the generic/scientific name, for example acetaminophen instead of a local brand.');
+                    return;
+                }
+
+                setState(`${medicines.length} result(s) found.`);
+
+                medicines.forEach(medicine => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'rx-result-item';
+
+                    const text = document.createElement('span');
+                    const title = document.createElement('strong');
+                    const meta = document.createElement('small');
+                    const icon = document.createElement('i');
+
+                    title.textContent = medicine.name || '';
+                    meta.textContent = `${medicine.synonym || 'No synonym'} · ${medicine.termType || 'RxNav'} · RxCUI ${medicine.rxCui || ''}`;
+                    icon.className = 'bi bi-plus-circle';
+
+                    text.append(title, meta);
+                    button.append(text, icon);
+                    button.addEventListener('click', () => chooseMedicine(medicine));
+                    results.appendChild(button);
+                });
+            };
+
+            const search = async () => {
+                const query = searchInput.value.trim();
+
+                if (query.length < 2) {
+                    setState('Type at least 2 characters.');
+                    return;
+                }
+
+                searchButton.disabled = true;
+                setState('Searching RxNav...');
+                results.innerHTML = '';
+
+                try {
+                    const response = await fetch(`@Url.Action("SearchRxNav", "Medicines", new { area = "Admin" })?name=${encodeURIComponent(query)}`);
+
+                    if (!response.ok) {
+                        throw new Error('RxNav request failed.');
+                    }
+
+                    renderResults(await response.json());
+                } catch (error) {
+                    setState(error.message);
+                } finally {
+                    searchButton.disabled = false;
+                }
+            };
+
+            searchButton.addEventListener('click', search);
+            searchInput.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    search();
+                }
+            });
+        })();
+    </script>
+}
