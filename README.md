@@ -366,8 +366,8 @@ This project is licensed under the **MIT License**.
 **Ziad Fayad**
 
 - GitHub: https://github.com/ziadfayad871
-- LinkedIn: *(Add your LinkedIn profile)*
-- Email: *(Add your Email)*
+- LinkedIn: *https://www.linkedin.com/in/zeyad-youssef-62ba95354?utm_source=share_via&utm_content=profile&utm_medium=member_android*
+- Email: *zyadfyad56@gmail.com*
 
 ---
 
