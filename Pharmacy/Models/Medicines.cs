@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+
 
 namespace Pharmacy.Models
  
@@ -18,9 +20,9 @@ Image
 CategoryId
     ManufacturerId*/
         public int Id { get; set; }
-        public string Name { get; set; }
-        public string scientificName { get; set; }  
-        public string Description { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string scientificName { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public decimal PurchasePrice { get; set; }
 
@@ -28,16 +30,21 @@ CategoryId
         public int MinimumStock { get; set; }
 
         public DateTime ExpiryDate { get; set; }
-        public string Image { get; set; }
+        [ValidateNever]
+        public string Image { get; set; } = string.Empty;
 
         public int CategoryId { get; set; }
-        public Categories Category { get; set; }
+        [ValidateNever]
+        public Categories Category { get; set; } = null!;
 
         public int ManufacturerId { get; set; }
-        public Manufacturers Manufacturer { get; set; }
+        [ValidateNever]
+        public Manufacturers Manufacturer { get; set; } = null!;
         // Navigation Properties
-        public PurchaseDetails PurchaseDetails { get; set; }
-
+        public ICollection<PurchaseDetails> PurchaseDetails { get; set; }
+            = new List<PurchaseDetails>();
+        public ICollection<SaleDetails> SaleDetails { get; set; }
+    = new List<SaleDetails>();
 
     }
 }

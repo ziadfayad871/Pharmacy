@@ -18,6 +18,8 @@ namespace Pharmacy.Services
             {
                 throw new ArgumentNullException(nameof(medicine));
             }
+            medicine.Image ??= string.Empty;
+
             if (_medicineRepository.GetAll().Any(m => m.Name == medicine.Name))
             {
                 // لو الاسم مكرر يطلع رسالة خطأ
@@ -35,6 +37,29 @@ namespace Pharmacy.Services
             // save changes to the database
             _medicineRepository.Save();
 
+        }
+
+        public void UpdateMedicine(Medicines medicine)
+        {
+            if (medicine == null)
+            {
+                throw new ArgumentNullException(nameof(medicine));
+            }
+
+            medicine.Image ??= string.Empty;
+
+            if (_medicineRepository.GetAll().Any(m => m.Id != medicine.Id && m.Name == medicine.Name))
+            {
+                throw new ArgumentException("this medicine already exists");
+            }
+
+            if (medicine.StockQuantity < 0)
+            {
+                throw new ArgumentException("Quantity cannot be negative.");
+            }
+
+            _medicineRepository.Update(medicine);
+            _medicineRepository.Save();
         }
     }
 }

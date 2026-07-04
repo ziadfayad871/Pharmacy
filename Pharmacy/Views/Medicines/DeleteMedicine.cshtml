@@ -1,0 +1,64 @@
+﻿@model Pharmacy.Models.Medicines
+
+@{
+    ViewData["Title"] = "Delete Medicine";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-danger text-white">
+
+        <h3>Delete Medicine</h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <h4>
+
+            Are you sure you want to delete
+
+            <strong>@Model.Name</strong>
+
+            ?
+
+        </h4>
+
+        <hr />
+
+        <p>
+
+            Scientific Name :
+            <strong>@Model.scientificName</strong>
+
+        </p>
+
+        <p>
+
+            Price :
+            <strong>@Model.Price</strong>
+
+        </p>
+
+        <form asp-action="Delete" method="post">
+
+            <input asp-for="Id" hidden />
+
+            <button class="btn btn-danger">
+
+                Delete
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Cancel
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>

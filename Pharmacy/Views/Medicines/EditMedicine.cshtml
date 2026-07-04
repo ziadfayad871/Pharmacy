@@ -1,0 +1,161 @@
+@model Pharmacy.Models.Medicines
+
+@{
+    ViewData["Title"] = "Edit Medicine";
+}
+
+<div class="dashboard">
+
+    <partial name="~/Views/Home/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Views/Home/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-pencil-square"></i>
+                <div>
+                    <h2>Edit Medicine</h2>
+                    <span>Update medicine details and stock settings</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <input asp-for="Id" hidden />
+                <input asp-for="Image" hidden />
+
+                <div class="form-grid">
+                    <div>
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="scientificName" class="form-label"></label>
+                        <input asp-for="scientificName" class="form-control" />
+                        <span asp-validation-for="scientificName" class="text-danger"></span>
+                    </div>
+
+                    <div class="full-width">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Price" class="form-label"></label>
+                        <input asp-for="Price" class="form-control" />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="PurchasePrice" class="form-label"></label>
+                        <input asp-for="PurchasePrice" class="form-control" />
+                        <span asp-validation-for="PurchasePrice" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="StockQuantity" class="form-label"></label>
+                        <input asp-for="StockQuantity" class="form-control" />
+                        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="MinimumStock" class="form-label"></label>
+                        <input asp-for="MinimumStock" class="form-control" />
+                        <span asp-validation-for="MinimumStock" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ExpiryDate" class="form-label"></label>
+                        <input asp-for="ExpiryDate" type="date" class="form-control" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="full-width">
+                        <label class="form-label">Medicine Image</label>
+                        <label class="upload-dropzone" for="ImageFile">
+                            <input id="ImageFile" name="imageFile" type="file" accept="image/*" />
+                            <i class="bi bi-cloud-arrow-up"></i>
+                            <strong>Drop a new image here or browse files</strong>
+                            <span id="imageFileName">
+                                @(string.IsNullOrEmpty(Model.Image) ? "JPG, PNG, GIF, or WEBP" : Model.Image)
+                            </span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                            <option value="">Select category</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ManufacturerId" class="form-label"></label>
+                        <select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" class="form-select">
+                            <option value="">Select manufacturer</option>
+                        </select>
+                        <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-light">
+                        Cancel
+                    </a>
+
+                    <button class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        Update
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const dropzone = document.querySelector('.upload-dropzone');
+            const input = document.getElementById('ImageFile');
+            const fileName = document.getElementById('imageFileName');
+
+            if (!dropzone || !input || !fileName) return;
+
+            const setFile = files => {
+                if (!files || files.length === 0) return;
+                input.files = files;
+                fileName.textContent = files[0].name;
+            };
+
+            dropzone.addEventListener('dragover', event => {
+                event.preventDefault();
+                dropzone.classList.add('is-dragging');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('is-dragging');
+            });
+
+            dropzone.addEventListener('drop', event => {
+                event.preventDefault();
+                dropzone.classList.remove('is-dragging');
+                setFile(event.dataTransfer.files);
+            });
+
+            input.addEventListener('change', () => setFile(input.files));
+        })();
+    </script>
+}

@@ -15,7 +15,7 @@ namespace Pharmacy.Repository.Implementations
             _dbSet = _context.Set<T>();
         }
         // Add a new entity to the database
-        public void Add(T entity)
+        public virtual void Add(T entity)
         {
             // Add the entity to the DbSet
             _dbSet.Add(entity);
@@ -23,31 +23,31 @@ namespace Pharmacy.Repository.Implementations
 
         // Delete an entity from the database by its ID
 
-        public void DeleteById(T entity)
+        public virtual void DeleteById(T entity)
         {
            // Remove the entity from the DbSet
             _dbSet.Remove(entity);
         }
 
-        public IEnumerable<T> GetAll()
+        public virtual IEnumerable<T> GetAll()
         {
             // Retrieve all entities from the DbSet
             return _dbSet.ToList();
         }
 
-        public T GetById(int id)
+        public virtual T GetById(int id)
         {
             // Find an entity by its ID in the DbSet
            return _dbSet.Find(id);
         }
 
-        public void Save()
+        public virtual void Save()
         {
          // Save changes to the database
             _context.SaveChanges(); 
         }
 
-        public void Update(T entity)
+        public virtual void Update(T entity)
         {
             // Update an existing entity in the DbSet
             _dbSet.Update(entity);

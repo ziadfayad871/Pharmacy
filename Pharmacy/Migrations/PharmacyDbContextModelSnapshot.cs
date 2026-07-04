@@ -36,7 +36,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Customers", b =>
@@ -60,7 +60,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers", (string)null);
+                    b.ToTable("Customers");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.InventoryLogs", b =>
@@ -86,7 +86,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("InventoryLogs", (string)null);
+                    b.ToTable("InventoryLogs");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Manufacturers", b =>
@@ -107,7 +107,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Manufacturers", (string)null);
+                    b.ToTable("Manufacturers");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Medicines", b =>
@@ -161,7 +161,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("ManufacturerId");
 
-                    b.ToTable("Medicines", (string)null);
+                    b.ToTable("Medicines");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Notifications", b =>
@@ -188,7 +188,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.PurchaseDetails", b =>
@@ -213,12 +213,11 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MedicineId")
-                        .IsUnique();
+                    b.HasIndex("MedicineId");
 
                     b.HasIndex("PurchaseId");
 
-                    b.ToTable("PurchaseDetails", (string)null);
+                    b.ToTable("PurchaseDetails");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Purchases", b =>
@@ -242,7 +241,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Purchases", (string)null);
+                    b.ToTable("Purchases");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.SaleDetails", b =>
@@ -271,7 +270,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("SaleId");
 
-                    b.ToTable("SaleDetails", (string)null);
+                    b.ToTable("SaleDetails");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Sales", b =>
@@ -301,7 +300,7 @@ namespace Pharmacy.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Sales", (string)null);
+                    b.ToTable("Sales");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Suppliers", b =>
@@ -326,7 +325,7 @@ namespace Pharmacy.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Suppliers", (string)null);
+                    b.ToTable("Suppliers");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Medicines", b =>
@@ -351,8 +350,8 @@ namespace Pharmacy.Migrations
             modelBuilder.Entity("Pharmacy.Models.PurchaseDetails", b =>
                 {
                     b.HasOne("Pharmacy.Models.Medicines", "Medicine")
-                        .WithOne("PurchaseDetails")
-                        .HasForeignKey("Pharmacy.Models.PurchaseDetails", "MedicineId")
+                        .WithMany("PurchaseDetails")
+                        .HasForeignKey("MedicineId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -381,7 +380,7 @@ namespace Pharmacy.Migrations
             modelBuilder.Entity("Pharmacy.Models.SaleDetails", b =>
                 {
                     b.HasOne("Pharmacy.Models.Medicines", "Medicine")
-                        .WithMany()
+                        .WithMany("SaleDetails")
                         .HasForeignKey("MedicineId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -420,8 +419,9 @@ namespace Pharmacy.Migrations
 
             modelBuilder.Entity("Pharmacy.Models.Medicines", b =>
                 {
-                    b.Navigation("PurchaseDetails")
-                        .IsRequired();
+                    b.Navigation("PurchaseDetails");
+
+                    b.Navigation("SaleDetails");
                 });
 
             modelBuilder.Entity("Pharmacy.Models.Purchases", b =>
