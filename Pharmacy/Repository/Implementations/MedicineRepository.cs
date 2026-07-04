@@ -8,16 +8,13 @@ namespace Pharmacy.Repository.Implementations
 {
     public class MedicineRepository : Repository<Medicines>, IMedicineRepository
     {
-       
-
+        private readonly PharmacyDbContext _context;
 
         public MedicineRepository(PharmacyDbContext context) : base(context)
         {
-            // Constructor to initialize the MedicineRepository with the database context
-
+            _context = context;
         }
-
-        public IEnumerable<Medicines> GetExpiredMedicines()
+     public IEnumerable<Medicines> GetExpiredMedicines()
         {
             return _context.Medicines.Where(m => m.ExpiryDate < DateTime.Now).ToList();
 
