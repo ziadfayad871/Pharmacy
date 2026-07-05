@@ -5,6 +5,9 @@ using Pharmacy.Repository.Interfaces;
 using Pharmacy.Repository.Implementations;
 using Pharmacy.Services;
 using Pharmacy.Hubs;
+using GenerativeAI.Microsoft;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -13,6 +16,11 @@ builder.Logging.AddConsole();
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
+var apiKey = builder.Configuration["Gemini:ApiKey"]
+             ?? Environment.GetEnvironmentVariable("GOOGLE_API_KEY");
+
+builder.Services.AddScoped<IChatClient>(_ =>
+    new GenerativeAIChatClient(apiKey));
 builder.Services.AddHttpClient<RxNavMedicineService>(client =>
 {
     client.BaseAddress = new Uri("https://rxnav.nlm.nih.gov/");
@@ -40,6 +48,7 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
 builder.Services.AddScoped<ISuppliersRepository, SuppliersRepository>();
+builder.Services.AddScoped<AiAgentServices>();
 var app = builder.Build();
 
 // Seed Database
