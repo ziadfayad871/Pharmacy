@@ -4,6 +4,7 @@ using Pharmacy.Services;
 
 namespace Pharmacy.Controllers
 {
+  
     public class ChatController : Controller
     {
         private readonly AiAgentServices _ai;
@@ -14,9 +15,18 @@ namespace Pharmacy.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Ask([FromBody] ChatRequest request)
+        [Route("Chat/Ask")]
+        public async Task<IActionResult> Ask([FromBody] ChatRequest request, CancellationToken cancellationToken)
         {
-            var answer = await _ai.GetResponseFromAiAgent(request.Message);
+            if (request == null || string.IsNullOrWhiteSpace(request.Message))
+            {
+                return BadRequest(new ChatResponse
+                {
+                    Response = "Please write a message first."
+                });
+            }
+
+            var answer = await _ai.GetResponseFromAiAgent(request.Message, cancellationToken);
 
             return Ok(new ChatResponse
             {

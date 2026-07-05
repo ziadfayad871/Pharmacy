@@ -6,26 +6,40 @@ using Pharmacy.Repository.Implementations;
 using Pharmacy.Services;
 using Pharmacy.Hubs;
 using GenerativeAI.Microsoft;
-using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-// Add services to the container.
+// ================= Services =================
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
-var apiKey = builder.Configuration["Gemini:ApiKey"]
-             ?? Environment.GetEnvironmentVariable("GOOGLE_API_KEY");
 
+// Gemini API Key
+var apiKey = builder.Configuration["Gemini:ApiKey"];
+
+if (string.IsNullOrWhiteSpace(apiKey))
+{
+    throw new Exception("Gemini API Key was not found in appsettings.json");
+}
+
+// Register Gemini Chat Client
 builder.Services.AddScoped<IChatClient>(_ =>
-    new GenerativeAIChatClient(apiKey));
+{
+    return new GenerativeAIChatClient(apiKey);
+});
+
+// RxNav
 builder.Services.AddHttpClient<RxNavMedicineService>(client =>
 {
     client.BaseAddress = new Uri("https://rxnav.nlm.nih.gov/");
     client.Timeout = TimeSpan.FromSeconds(15);
 });
+
+// Authentication
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -35,23 +49,27 @@ builder.Services
         options.AccessDeniedPath = "/Admin/Account/Login";
     });
 
-// Configure the database connection
+// Database
 builder.Services.AddDbContext<PharmacyDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
 
-builder.Services.AddScoped<MedicineService>();
-builder.Services.AddScoped<SalesService>();
-builder.Services.AddScoped<PurchaseService>();
+// Dependency Injection
+builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
 builder.Services.AddScoped<ISuppliersRepository, SuppliersRepository>();
+
+builder.Services.AddScoped<MedicineService>();
+builder.Services.AddScoped<SalesService>();
+builder.Services.AddScoped<PurchaseService>();
 builder.Services.AddScoped<AiAgentServices>();
+
 var app = builder.Build();
 
-// Seed Database
+// ================= Seed =================
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -61,7 +79,8 @@ using (var scope = app.Services.CreateScope())
     DbInitializer.Seed(context);
 }
 
-// Configure the HTTP request pipeline.
+// ================= Middleware =================
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Admin/Dashboard/Error");
@@ -71,23 +90,26 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseRouting();
-app.UseAuthentication();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// Areas
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// Customer
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}",
     defaults: new { area = "Customer" })
     .WithStaticAssets();
 
+// SignalR
 app.MapHub<PharmacyHub>("/pharmacyHub");
 
 app.Run();

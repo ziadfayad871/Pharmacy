@@ -541,3 +541,109 @@
             </div>
 
         </footer>
+
+        <div class="ai-chat" id="aiChat">
+            <button class="ai-chat-toggle" type="button" id="aiChatToggle" aria-label="Open pharmacy assistant">
+                AI
+            </button>
+
+            <div class="ai-chat-panel" id="aiChatPanel" aria-live="polite">
+                <div class="ai-chat-header">
+                    <div>
+                        <strong>Pharmacy Assistant</strong>
+                        <span>Microsoft AI</span>
+                    </div>
+                    <button type="button" id="aiChatClose" aria-label="Close pharmacy assistant">x</button>
+                </div>
+
+                <div class="ai-chat-messages" id="aiChatMessages">
+                    <div class="ai-chat-message ai-chat-message-bot">
+                        Hi, I can help you check medicine availability, prices, stock, and product details.
+                    </div>
+                </div>
+
+                <form class="ai-chat-form" id="aiChatForm">
+                    <input id="aiChatInput"
+                           name="message"
+                           autocomplete="off"
+                           placeholder="Ask about a medicine..."
+                           required>
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            (() => {
+                const chat = document.getElementById('aiChat');
+                const toggle = document.getElementById('aiChatToggle');
+                const close = document.getElementById('aiChatClose');
+                const form = document.getElementById('aiChatForm');
+                const input = document.getElementById('aiChatInput');
+                const messages = document.getElementById('aiChatMessages');
+
+                const addMessage = (text, type) => {
+                    const message = document.createElement('div');
+                    message.className = `ai-chat-message ai-chat-message-${type}`;
+                    message.textContent = text;
+                    messages.appendChild(message);
+                    messages.scrollTop = messages.scrollHeight;
+                    return message;
+                };
+
+                toggle.addEventListener('click', () => {
+                    chat.classList.add('is-open');
+                    input.focus();
+                });
+
+                close.addEventListener('click', () => {
+                    chat.classList.remove('is-open');
+                });
+
+             form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, 'user');
+
+    input.value = '';
+    input.disabled = true;
+
+    const pending = addMessage('Thinking...', 'bot');
+
+    try {
+
+        const response = await fetch('/Chat/Ask', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: text
+            })
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            pending.textContent = result;
+            return;
+        }
+
+        const data = JSON.parse(result);
+
+        pending.textContent = data.response;
+
+    }
+    catch (ex) {
+        pending.textContent = ex.toString();
+    }
+    finally {
+        input.disabled = false;
+        input.focus();
+    }
+});
+            })();
+        </script>

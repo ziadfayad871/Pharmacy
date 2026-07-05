@@ -1,102 +1,112 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
 using Pharmacy.Data;
-using Pharmacy.Models;
-using Microsoft.Extensions.Configuration;
-using Google.GenAI;
 
 namespace Pharmacy.Services
 {
     public class AiAgentServices
     {
         private readonly PharmacyDbContext _db;
-        private readonly IConfiguration _configuration;
+        private readonly IChatClient _chatClient;
 
-        public AiAgentServices(
-            PharmacyDbContext db,
-            IConfiguration configuration)
+        public AiAgentServices(PharmacyDbContext db, IChatClient chatClient)
         {
             _db = db;
-            _configuration = configuration;
+            _chatClient = chatClient;
         }
-        // resive a prompt and return a response from the AI agent
 
-        public async Task<string> GetResponseFromAiAgent(string prompt)
+        public async Task<string> GetResponseFromAiAgent(
+            string prompt,
+            CancellationToken cancellationToken = default)
         {
-            var medicines = _db.Medicines
+            if (string.IsNullOrWhiteSpace(prompt))
+            {
+                return "Please write your question so I can help you.";
+            }
+
+            prompt = prompt.Trim();
+
+            var medicines = await _db.Medicines
                 .Include(x => x.Category)
                 .Include(x => x.Manufacturer)
                 .Where(x =>
                     x.Name.Contains(prompt) ||
                     x.scientificName.Contains(prompt))
-                .ToList();
+                .Take(8)
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
 
-            string medicineInfo = "";
-
-            if (medicines.Any())
+            if (!medicines.Any())
             {
-                medicineInfo = string.Join("\n", medicines.Select(m => $@"
+                var promptWords = prompt
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Where(word => word.Length > 2)
+                    .Take(5)
+                    .ToList();
 
-Medicine Name: {m.Name}
-
-Scientific Name: {m.scientificName}
-
-Description: {m.Description}
-
-Price: {m.Price}
-
-Stock: {m.StockQuantity}
-
-Expiry Date: {m.ExpiryDate:yyyy-MM-dd}
-
-Category: {m.Category.Name}
-
-Manufacturer: {m.Manufacturer.Name}
-
-"));
+                if (promptWords.Any())
+                {
+                    medicines = await _db.Medicines
+                        .Include(x => x.Category)
+                        .Include(x => x.Manufacturer)
+                        .Where(m => promptWords.Any(word =>
+                            m.Name.Contains(word) ||
+                            m.scientificName.Contains(word) ||
+                            m.Description.Contains(word) ||
+                            m.Category.Name.Contains(word)))
+                        .Take(8)
+                        .AsNoTracking()
+                        .ToListAsync(cancellationToken);
+                }
             }
 
-            string finalPrompt = $"""
+            var medicineInfo = medicines.Any()
+                ? string.Join("\n", medicines.Select(m => $"""
+                  Medicine Name: {m.Name}
+                  Scientific Name: {m.scientificName}
+                  Description: {m.Description}
+                  Price: {m.Price}
+                  Stock: {m.StockQuantity}
+                  Expiry Date: {m.ExpiryDate:yyyy-MM-dd}
+                  Category: {m.Category.Name}
+                  Manufacturer: {m.Manufacturer.Name}
+                  """))
+                : "No matching medicine was found in the pharmacy database.";
 
-You are a professional pharmacy assistant.
+            var messages = new List<ChatMessage>
+            {
+                new(ChatRole.System, """
+                    You are Monester Pharmacy's customer support AI assistant.
+                    Answer customers clearly and professionally.
+                    Use only the pharmacy database context when discussing medicine availability, stock, prices, expiry dates, categories, or manufacturers.
+                    If the customer asks for medical diagnosis, prescription decisions, dosage changes, or emergency advice, tell them to consult a licensed doctor or pharmacist.
+                    Keep answers concise and practical.
+                    """),
+                new(ChatRole.User, $"""
+                    Pharmacy database context:
+                    {medicineInfo}
 
-Use ONLY the following database information if available.
+                    Customer question:
+                    {prompt}
+                    """)
+            };
 
-{medicineInfo}
+            try
+            {
+                var response = await _chatClient.GetResponseAsync(
+                    messages,
+                    new ChatOptions
+                    {
+                        Temperature = 0.3f
+                    },
+                    cancellationToken);
 
-Customer Question:
-
-{prompt}
-
-Answer professionally.
-
-""";
-
-            return await AskGemini(finalPrompt);
+                return response.Text;
+            }
+            catch (Exception ex)
+            {
+                return ex.ToString();
+            }
         }
-
-
-       
-private async Task<string> AskGemini(string prompt)
-    {
-        var key = _configuration["Gemini:ApiKey"];
-
-            /*
-             Since you're using Google.GenAI 1.12.0, the problem is that the SDK API has changed. There is no GoogleGenAIClient class in this version. Instead, you should use the Client class.
-
-             */
-            var ai = new Client(apiKey: key);
-
-        var response = await ai.Models.GenerateContentAsync(
-
-            model: "gemini-2.5-flash",
-
-            contents: prompt
-
-        );
-
-        return response.Text;
     }
-
-}
 }

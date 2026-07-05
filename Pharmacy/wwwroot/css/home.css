@@ -322,3 +322,138 @@ footer {
         margin-bottom: 20px;
     }
 }
+
+/* ================= AI Chat ================= */
+
+.ai-chat {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1050;
+}
+
+.ai-chat-toggle {
+    width: 58px;
+    height: 58px;
+    border: 0;
+    border-radius: 50%;
+    background: #15803D;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(21,128,61,.28);
+}
+
+.ai-chat-panel {
+    position: absolute;
+    right: 0;
+    bottom: 72px;
+    display: none;
+    width: min(360px, calc(100vw - 32px));
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 20px 45px rgba(17,24,39,.22);
+}
+
+.ai-chat.is-open .ai-chat-panel {
+    display: block;
+}
+
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #111827;
+    color: white;
+}
+
+.ai-chat-header span {
+    display: block;
+    margin-top: 2px;
+    color: #A7F3D0;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ai-chat-header button {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    color: white;
+    line-height: 1;
+}
+
+.ai-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 320px;
+    padding: 16px;
+    overflow-y: auto;
+    background: #F8FAFC;
+}
+
+.ai-chat-message {
+    max-width: 86%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.ai-chat-message-bot {
+    align-self: flex-start;
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.ai-chat-message-user {
+    align-self: flex-end;
+    background: #15803D;
+    color: white;
+}
+
+.ai-chat-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: white;
+}
+
+.ai-chat-form input {
+    min-width: 0;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 12px;
+}
+
+.ai-chat-form button {
+    height: 42px;
+    border: 0;
+    border-radius: 8px;
+    padding: 0 16px;
+    background: #15803D;
+    color: white;
+    font-weight: 600;
+}
+
+@media(max-width:576px) {
+    .ai-chat {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .ai-chat-panel {
+        bottom: 68px;
+    }
+}
