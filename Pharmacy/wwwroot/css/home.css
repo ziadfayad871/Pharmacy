@@ -1,0 +1,324 @@
+﻿/* =========================================
+   Pharmacy Customer Theme
+   Same Design System as Dashboard
+========================================= */
+
+:root {
+    --primary: #1E3A8A;
+    --primary-light: #2563EB;
+    --background: #F4F7FE;
+    --white: #ffffff;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --shadow: 0 8px 24px rgba(30,58,138,.08);
+    --shadow-hover: 0 15px 35px rgba(30,58,138,.15);
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: 'Poppins','Segoe UI',sans-serif;
+}
+
+section {
+    padding: 80px 0;
+}
+
+h1, h2, h3, h4, h5 {
+    font-weight: 700;
+}
+
+/* ================= Navbar ================= */
+
+.navbar {
+    background: var(--white) !important;
+    box-shadow: var(--shadow);
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-size: 28px;
+    color: var(--primary) !important;
+    font-weight: 700;
+}
+
+.nav-link {
+    color: var(--text) !important;
+    font-weight: 500;
+}
+
+    .nav-link:hover {
+        color: var(--primary) !important;
+    }
+
+/* ================= Hero ================= */
+
+.hero {
+    background: linear-gradient(135deg,#1E3A8A,#2563EB);
+    color: white;
+    padding: 100px 0;
+}
+
+    .hero h1 {
+        font-size: 52px;
+        font-weight: 700;
+    }
+
+    .hero p {
+        opacity: .9;
+        font-size: 18px;
+    }
+
+    .hero .input-group {
+        box-shadow: none;
+    }
+
+    .hero input {
+        height: 56px;
+        border: none;
+        border-radius: 8px 0 0 8px;
+    }
+
+    .hero button {
+        border-radius: 0 8px 8px 0;
+    }
+
+/* ================= Buttons ================= */
+
+.btn-primary {
+    background: var(--primary);
+    border: none;
+    border-radius: 8px;
+    transition: .3s;
+}
+
+    .btn-primary:hover {
+        background: var(--primary-light);
+        transform: translateY(-2px);
+    }
+
+.btn-outline-primary {
+    border-radius: 8px;
+}
+
+/* ================= Medicine Cards ================= */
+
+.medicine-card {
+    background: var(--white);
+    border: none;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: .3s;
+}
+
+    .medicine-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+.medicine-image {
+    height: 220px;
+    object-fit: cover;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+    .card-body h5 {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .card-body p {
+        color: var(--muted);
+    }
+
+.card-footer {
+    background: white;
+    border: none;
+    padding: 20px;
+}
+
+/* ================= Categories ================= */
+
+.category-box {
+    background: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 35px;
+    text-align: center;
+    transition: .3s;
+    cursor: pointer;
+}
+
+    .category-box:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-6px);
+    }
+
+    .category-box i {
+        font-size: 45px;
+        margin-bottom: 15px;
+        color: var(--primary);
+    }
+
+    .category-box:hover i {
+        color: white;
+    }
+
+/* ================= Offers ================= */
+
+.offer-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 40px;
+    transition: .3s;
+}
+
+    .offer-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+/* ================= Why Us ================= */
+
+.feature-box {
+    background: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 35px;
+    text-align: center;
+    transition: .3s;
+    height: 100%;
+}
+
+    .feature-box:hover {
+        transform: translateY(-8px);
+    }
+
+.feature-icon {
+    font-size: 55px;
+    color: var(--primary);
+    margin-bottom: 20px;
+}
+
+/* ================= Testimonials ================= */
+
+.card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+    .card img {
+        border: 4px solid var(--primary);
+    }
+
+/* ================= Newsletter ================= */
+
+.newsletter {
+    background: linear-gradient(135deg,#1E3A8A,#2563EB);
+    color: white;
+}
+
+    .newsletter input {
+        height: 55px;
+        border: none;
+    }
+
+    .newsletter button {
+        width: 180px;
+    }
+
+/* ================= Footer ================= */
+
+footer {
+    background: #111827;
+    color: white;
+}
+
+    footer h5 {
+        margin-bottom: 20px;
+    }
+
+    footer a {
+        color: #d1d5db;
+        text-decoration: none;
+        transition: .3s;
+    }
+
+        footer a:hover {
+            color: #60A5FA;
+            padding-left: 5px;
+        }
+
+    footer hr {
+        border-color: #374151;
+    }
+
+/* ================= Search ================= */
+
+.input-group {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+/* ================= Animation ================= */
+
+.medicine-card,
+.category-box,
+.offer-card,
+.feature-box {
+    animation: fadeUp .5s ease;
+}
+
+@keyframes fadeUp {
+
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================= Responsive ================= */
+
+@media(max-width:992px) {
+
+    .hero {
+        text-align: center;
+    }
+
+        .hero h1 {
+            font-size: 40px;
+        }
+}
+
+@media(max-width:768px) {
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .medicine-image {
+        height: 180px;
+    }
+
+    .category-box {
+        margin-bottom: 20px;
+    }
+
+    .offer-card {
+        margin-bottom: 20px;
+    }
+}

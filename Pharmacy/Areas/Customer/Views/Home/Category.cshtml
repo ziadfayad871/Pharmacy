@@ -1,0 +1,42 @@
+﻿@model Pharmacy.Models.Categories
+
+<h2 class="mb-4">
+
+    @Model.Name
+
+</h2>
+
+<div class="row">
+
+    @foreach (var item in Model.Medicines)
+    {
+        <div class="col-md-3 mb-4">
+
+            <div class="card shadow">
+
+                <img src="~/uploads/@item.Image"
+                     class="card-img-top"
+                     style="height:220px;object-fit:cover;">
+
+                <div class="card-body">
+
+                    <h5>@item.Name</h5>
+
+                    <p>@item.Price EGP</p>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id"
+                       class="btn btn-success w-100">
+
+                        Details
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

@@ -4,6 +4,7 @@ using Pharmacy.Data;
 using Pharmacy.Repository.Interfaces;
 using Pharmacy.Repository.Implementations;
 using Pharmacy.Services;
+using Pharmacy.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -11,6 +12,7 @@ builder.Logging.AddConsole();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();
 builder.Services.AddHttpClient<RxNavMedicineService>(client =>
 {
     client.BaseAddress = new Uri("https://rxnav.nlm.nih.gov/");
@@ -73,8 +75,10 @@ app.MapControllerRoute(
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Store}/{action=Index}/{id?}",
+    pattern: "{controller=Home}/{action=Index}/{id?}",
     defaults: new { area = "Customer" })
     .WithStaticAssets();
+
+app.MapHub<PharmacyHub>("/pharmacyHub");
 
 app.Run();

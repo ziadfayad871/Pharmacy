@@ -18,6 +18,7 @@ namespace Pharmacy.Data
         public DbSet<PurchaseDetails> PurchaseDetails { get; set; }
         public DbSet<InventoryLogs> InventoryLogs { get; set; }
         public DbSet<Notifications> Notifications { get; set; }
+        public DbSet<ChatMessage> ChatMessages { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
