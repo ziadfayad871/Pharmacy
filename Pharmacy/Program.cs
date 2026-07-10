@@ -20,6 +20,8 @@ builder.Services.AddSignalR();
 
 // Gemini API Key
 var apiKey = builder.Configuration["Gemini:ApiKey"];
+// model name : 
+var modelName = builder.Configuration["Gemini:ModelName"] ?? "Gemma 4 26B";
 
 if (string.IsNullOrWhiteSpace(apiKey))
 {
