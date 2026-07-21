@@ -1,0 +1,48 @@
+@if (TempData["Message"] != null)
+{
+    <div id="toastData" data-message="@TempData["Message"]" data-type="success"></div>
+}
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index:9999">
+</div>
+
+<script>
+    (() => {
+        const data = document.getElementById('toastData');
+        if (!data) return;
+
+        const message = data.getAttribute('data-message');
+        const type = data.getAttribute('data-type') || 'success';
+
+        const container = document.getElementById('toastContainer');
+        const toastId = 'toast-' + Date.now();
+
+        const colors = {
+            success: '#10B981',
+            danger: '#EF4444',
+            warning: '#F59E0B',
+            info: '#2563EB'
+        };
+
+        const bgColor = colors[type] || colors.success;
+
+        const html = `
+            <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true" style="min-width:320px">
+                <div class="d-flex align-items-center" style="background:${bgColor};color:white;border-radius:0.375rem">
+                    <div class="toast-body d-flex align-items-center gap-2" style="font-size:14px">
+                        <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : type === 'danger' ? 'bi-x-circle-fill' : type === 'warning' ? 'bi-exclamation-circle-fill' : 'bi-info-circle-fill'}"></i>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2" data-bs-dismiss="toast"></button>
+                </div>
+            </div>`;
+
+        container.insertAdjacentHTML('beforeend', html);
+
+        const toastEl = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastEl, { delay: 4000, animation: true });
+        toast.show();
+
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    })();
+</script>

@@ -1,3 +1,5 @@
+using Pharmacy.Domain.Entities;
+
 namespace Pharmacy.Models
 {
     public class DashboardViewModel

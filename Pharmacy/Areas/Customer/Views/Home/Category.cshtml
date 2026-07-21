@@ -1,42 +1,41 @@
-﻿@model Pharmacy.Models.Categories
+﻿@model Pharmacy.Domain.Entities.Categories
 
-<h2 class="mb-4">
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
 
-    @Model.Name
+    <h2 class="section-title mb-4">
+        <i class="bi bi-grid-fill" style="color:var(--primary-light)"></i> @Model.Name
+    </h2>
 
-</h2>
-
-<div class="row">
-
-    @foreach (var item in Model.Medicines)
+    @if (!Model.Medicines.Any())
     {
-        <div class="col-md-3 mb-4">
-
-            <div class="card shadow">
-
-                <img src="~/uploads/@item.Image"
-                     class="card-img-top"
-                     style="height:220px;object-fit:cover;">
-
-                <div class="card-body">
-
-                    <h5>@item.Name</h5>
-
-                    <p>@item.Price EGP</p>
-
-                    <a asp-action="Details"
-                       asp-route-id="@item.Id"
-                       class="btn btn-success w-100">
-
-                        Details
-
-                    </a>
-
-                </div>
-
-            </div>
-
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size:64px;color:var(--muted)"></i>
+            <p class="text-muted mt-3">لا توجد أدوية في هذا التصنيف حالياً</p>
         </div>
     }
-
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model.Medicines)
+            {
+                <div class="col-md-3 col-6">
+                    <div class="medicine-card">
+                        <img src="~/uploads/@item.Image" alt="@item.Name" />
+                        <div class="card-body">
+                            <h5>@item.Name</h5>
+                            <p class="stock">المخزون: @item.StockQuantity</p>
+                            <p class="price">@item.Price.ToString("0.00") ج.م</p>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">التفاصيل</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </div>

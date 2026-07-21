@@ -1,14 +1,14 @@
-﻿@model Pharmacy.Models.Medicines
+﻿@model Pharmacy.Domain.Entities.Medicines
 
 @{
-    ViewData["Title"] = "Delete Medicine";
+    ViewData["Title"] = "حذف الدواء";
 }
 
 <div class="card shadow">
 
     <div class="card-header bg-danger text-white">
 
-        <h3>Delete Medicine</h3>
+        <h3>حذف الدواء</h3>
 
     </div>
 
@@ -16,11 +16,11 @@
 
         <h4>
 
-            Are you sure you want to delete
+            هل أنت متأكد من حذف
 
             <strong>@Model.Name</strong>
 
-            ?
+            ؟
 
         </h4>
 
@@ -28,14 +28,14 @@
 
         <p>
 
-            Scientific Name :
+            الاسم العلمي :
             <strong>@Model.scientificName</strong>
 
         </p>
 
         <p>
 
-            Price :
+            السعر :
             <strong>@Model.Price</strong>
 
         </p>
@@ -46,14 +46,14 @@
 
             <button class="btn btn-danger">
 
-                Delete
+                حذف
 
             </button>
 
             <a asp-action="Index"
                class="btn btn-secondary">
 
-                Cancel
+                إلغاء
 
             </a>
 

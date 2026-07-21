@@ -1,7 +1,7 @@
 @model Pharmacy.Models.LoginViewModel
 
 @{
-    ViewData["Title"] = "Admin Login";
+    ViewData["Title"] = "تسجيل دخول الإدارة";
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
@@ -10,21 +10,21 @@
         <div class="auth-brand">
             <i class="bi bi-capsule-pill"></i>
             <div>
-                <span>Monester Pharmacy</span>
+                <span>صيدلية الوليد</span>
                 <strong>Admin Portal</strong>
             </div>
         </div>
 
         <form asp-area="Admin" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="auth-card">
             <div class="auth-heading">
-                <h1>Welcome back</h1>
-                <p>Sign in to manage medicines, inventory, sales, and reports.</p>
+                <h1>مرحباً بعودتك</h1>
+                <p>سجل الدخول لإدارة الأدوية والمخزون والمبيعات والتقارير.</p>
             </div>
 
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label asp-for="UserName" class="form-label">Username</label>
+                <label asp-for="UserName" class="form-label">اسم المستخدم</label>
                 <div class="input-with-icon">
                     <i class="bi bi-person"></i>
                     <input asp-for="UserName" class="form-control" autocomplete="username" />
@@ -33,7 +33,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Password" class="form-label">Password</label>
+                <label asp-for="Password" class="form-label">كلمة المرور</label>
                 <div class="input-with-icon">
                     <i class="bi bi-lock"></i>
                     <input asp-for="Password" class="form-control" autocomplete="current-password" />
@@ -43,17 +43,17 @@
 
             <div class="form-check auth-check">
                 <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                <label asp-for="RememberMe" class="form-check-label">تذكرني</label>
             </div>
 
             <button type="submit" class="btn btn-primary auth-submit">
                 <i class="bi bi-box-arrow-in-right"></i>
-                Login
+                تسجيل الدخول
             </button>
 
             <a asp-area="Customer" asp-controller="Store" asp-action="Index" class="auth-link">
-                <i class="bi bi-arrow-left"></i>
-                Back to customer store
+                <i class="bi bi-arrow-right"></i>
+                العودة إلى متجر العملاء
             </a>
         </form>
     </section>

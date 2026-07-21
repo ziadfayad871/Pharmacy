@@ -1,28 +1,28 @@
 @{
-    var lowStockMedicines = ViewBag.LowStockMedicines as IEnumerable<Pharmacy.Models.Medicines>
-        ?? Enumerable.Empty<Pharmacy.Models.Medicines>();
+    var lowStockMedicines = ViewBag.LowStockMedicines as IEnumerable<Pharmacy.Domain.Entities.Medicines>
+        ?? Enumerable.Empty<Pharmacy.Domain.Entities.Medicines>();
 }
 
 <div class="row mt-4">
     <div class="col-lg-8">
         <div class="table-card">
             <div class="table-header">
-                <h4>Latest Sales</h4>
+                <h4>آخر المبيعات</h4>
             </div>
 
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Invoice</th>
-                        <th>Customer</th>
-                        <th>Total</th>
-                        <th>Status</th>
+                        <th>الفاتورة</th>
+                        <th>العميل</th>
+                        <th>الإجمالي</th>
+                        <th>الحالة</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     <tr>
-                        <td colspan="4" class="text-muted">No sales activity yet</td>
+                        <td colspan="4" class="text-muted">لا توجد مبيعات حتى الآن</td>
                     </tr>
                 </tbody>
             </table>
@@ -31,13 +31,13 @@
 
     <div class="col-lg-4">
         <div class="table-card">
-            <h4>Low Stock</h4>
+            <h4>مخزون منخفض</h4>
 
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Medicine</th>
-                        <th>Stock</th>
+                        <th>الدواء</th>
+                        <th>المخزون</th>
                     </tr>
                 </thead>
 
@@ -45,7 +45,7 @@
                     @if (!lowStockMedicines.Any())
                     {
                         <tr>
-                            <td colspan="2" class="text-muted">No low stock medicines</td>
+                            <td colspan="2" class="text-muted">لا توجد أدوية منخفضة المخزون</td>
                         </tr>
                     }
                     else

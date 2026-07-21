@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Pharmacy.Data;
+using Pharmacy.Infrastructure.Data;
+using Pharmacy.Domain.Entities;
+using Pharmacy.Domain.Interfaces;
 using Pharmacy.Models;
-using Pharmacy.Repository.Interfaces;
-using Pharmacy.Services;
+using Pharmacy.Application.Services;
+using Pharmacy.Infrastructure.ExternalServices;
 
 namespace Pharmacy.Areas.Admin.Controllers
 {
@@ -42,7 +44,12 @@ namespace Pharmacy.Areas.Admin.Controllers
         public IActionResult Create()
         {
             PopulateMedicineLookups();
-            return View("CreateMedicine");
+            return View("CreateMedicine", new Medicines
+            {
+                ExpiryDate = DateTime.Today.AddYears(1),
+                Price = 0.01m,
+                StockQuantity = 1
+            });
         }
 
         [HttpGet]
@@ -93,7 +100,7 @@ namespace Pharmacy.Areas.Admin.Controllers
                 };
 
                 _medicineService.AddMedicine(medicine);
-                TempData["Message"] = "Medicine added to stock successfully.";
+                TempData["Message"] = "تم إضافة الدواء إلى المخزون بنجاح.";
             }
             else
             {
@@ -110,7 +117,7 @@ namespace Pharmacy.Areas.Admin.Controllers
                 existingMedicine.ManufacturerId = model.ManufacturerId;
 
                 _context.SaveChanges();
-                TempData["Message"] = "Medicine stock updated successfully.";
+                TempData["Message"] = "تم تحديث مخزون الدواء بنجاح.";
             }
 
             return RedirectToAction(nameof(Index));
@@ -120,32 +127,15 @@ namespace Pharmacy.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Medicines medicine, IFormFile? imageFile)
         {
-            try
-            {
-                if (!ModelState.IsValid)
-                {
-                    PopulateMedicineLookups(medicine.CategoryId, medicine.ManufacturerId);
-                    return View("CreateMedicine", medicine);
-                }
-
+            
+            
                 medicine.Image = await SaveMedicineImageAsync(imageFile);
                 _medicineService.AddMedicine(medicine);
 
-                TempData["Message"] = "Medicine added successfully.";
+                TempData["Message"] = "تم إضافة الدواء بنجاح.";
                 return RedirectToAction(nameof(Index));
-            }
-            catch (ArgumentException ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.Message);
-                PopulateMedicineLookups(medicine.CategoryId, medicine.ManufacturerId);
-                return View("CreateMedicine", medicine);
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.InnerException?.Message ?? ex.Message);
-                PopulateMedicineLookups(medicine.CategoryId, medicine.ManufacturerId);
-                return View("CreateMedicine", medicine);
-            }
+            
+            
         }
 
         [HttpGet]
@@ -164,14 +154,6 @@ namespace Pharmacy.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Medicines medicine, IFormFile? imageFile)
         {
-            if (!ModelState.IsValid)
-            {
-                PopulateMedicineLookups(medicine.CategoryId, medicine.ManufacturerId);
-                return View("EditMedicine", medicine);
-            }
-
-            try
-            {
                 if (imageFile != null && imageFile.Length > 0)
                 {
                     var oldImage = medicine.Image;
@@ -180,15 +162,10 @@ namespace Pharmacy.Areas.Admin.Controllers
                 }
 
                 _medicineService.UpdateMedicine(medicine);
-            }
-            catch (ArgumentException ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.Message);
-                PopulateMedicineLookups(medicine.CategoryId, medicine.ManufacturerId);
-                return View("EditMedicine", medicine);
-            }
+            
 
-            TempData["Message"] = "Medicine updated successfully.";
+        TempData["Message"] = "تم إضافة الدواء بنجاح.";
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -230,7 +207,7 @@ namespace Pharmacy.Areas.Admin.Controllers
         private static string BuildRxNavDescription(StockUpdateViewModel model)
         {
             var description = string.IsNullOrWhiteSpace(model.Description)
-                ? "Imported from RxNav."
+                ? "مستورد من RxNav."
                 : model.Description.Trim();
 
             if (!string.IsNullOrWhiteSpace(model.RxCui))
@@ -274,3 +251,4 @@ namespace Pharmacy.Areas.Admin.Controllers
         }
     }
 }
+

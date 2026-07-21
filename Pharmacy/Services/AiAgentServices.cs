@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
-using Pharmacy.Data;
+using Pharmacy.Infrastructure.Data;
 
 namespace Pharmacy.Services
 {
@@ -21,7 +21,7 @@ namespace Pharmacy.Services
         {
             if (string.IsNullOrWhiteSpace(prompt))
             {
-                return "Please write your question so I can help you.";
+                return "يرجى كتابة سؤالك حتى أتمكن من مساعدتك.";
             }
 
             prompt = prompt.Trim();
@@ -71,22 +71,22 @@ namespace Pharmacy.Services
                   Category: {m.Category.Name}
                   Manufacturer: {m.Manufacturer.Name}
                   """))
-                : "No matching medicine was found in the pharmacy database.";
+                : "لم يتم العثور على دواء مطابق في قاعدة بيانات الصيدلية.";
 
             var messages = new List<ChatMessage>
             {
                 new(ChatRole.System, """
-                    You are Monester Pharmacy's customer support AI assistant.
-                    Answer customers clearly and professionally.
-                    Use only the pharmacy database context when discussing medicine availability, stock, prices, expiry dates, categories, or manufacturers.
-                    If the customer asks for medical diagnosis, prescription decisions, dosage changes, or emergency advice, tell them to consult a licensed doctor or pharmacist.
-                    Keep answers concise and practical.
+                    أنت مساعد الذكاء الاصطناعي لخدمة عملاء صيدلية الوليد.
+                    أجب العملاء بوضوح واحترافية.
+                    استخدم فقط سياق قاعدة بيانات الصيدلية عند مناقشة توفر الأدوية والمخزون والأسعار وتواريخ انتهاء الصلاحية والتصنيفات والمصنعين.
+                    إذا طلب العميل تشخيصاً طبياً أو قرارات وصفات طبية أو تغيير جرعات أو نصائح طارئة، أخبره باستشارة طبيب أو صيدلي مرخص.
+                    حافظ على الإجابات موجزة وعملية.
                     """),
                 new(ChatRole.User, $"""
-                    Pharmacy database context:
+                    سياق قاعدة بيانات الصيدلية:
                     {medicineInfo}
 
-                    Customer question:
+                    سؤال العميل:
                     {prompt}
                     """)
             };

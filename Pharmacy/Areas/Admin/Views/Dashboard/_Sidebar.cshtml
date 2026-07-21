@@ -3,11 +3,16 @@
     var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
 }
 
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
 
-    <div class="logo">
-        <i class="bi bi-capsule-pill"></i>
-        <span>Monester Pharmacy</span>
+    <div class="sidebar-header">
+        <div class="logo">
+            <i class="bi bi-capsule-pill"></i>
+            <span class="sidebar-text">صيدلية الوليد</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" title="فتح/إغلاق القائمة">
+            <i class="bi bi-list" id="sidebarToggleIcon"></i>
+        </button>
     </div>
 
     <ul class="menu">
@@ -15,91 +20,91 @@
         <li class="@(currentController == "Dashboard" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
                 <i class="bi bi-speedometer2"></i>
-                Dashboard
+                <span class="sidebar-text">لوحة التحكم</span>
             </a>
         </li>
 
         <li class="@(currentController == "Medicines" && currentAction != "StockUpdate" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Medicines" asp-action="Index">
                 <i class="bi bi-capsule"></i>
-                Medicines
+                <span class="sidebar-text">الأدوية</span>
             </a>
         </li>
 
         <li class="@(currentController == "Medicines" && currentAction == "StockUpdate" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Medicines" asp-action="StockUpdate">
                 <i class="bi bi-cloud-plus"></i>
-                Stock Update
+                <span class="sidebar-text">تحديث المخزون</span>
             </a>
         </li>
 
         <li class="@(currentController == "Categories" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Categories" asp-action="Index">
                 <i class="bi bi-grid"></i>
-                Categories
+                <span class="sidebar-text">التصنيفات</span>
             </a>
         </li>
 
         <li class="@(currentController == "Manufacturers" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Manufacturers" asp-action="Index">
                 <i class="bi bi-building"></i>
-                Manufacturers
+                <span class="sidebar-text">المصنعون</span>
             </a>
         </li>
 
         <li class="@(currentController == "Suppliers" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Suppliers" asp-action="Index">
                 <i class="bi bi-truck"></i>
-                Suppliers
+                <span class="sidebar-text">الموردون</span>
             </a>
         </li>
 
         <li class="@(currentController == "Customers" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Customers" asp-action="Index">
                 <i class="bi bi-people"></i>
-                Customers
+                <span class="sidebar-text">العملاء</span>
             </a>
         </li>
 
         <li class="@(currentController == "Sales" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Sales" asp-action="Index">
                 <i class="bi bi-cart-check"></i>
-                Sales
+                <span class="sidebar-text">المبيعات</span>
             </a>
         </li>
 
         <li class="@(currentController == "Purchases" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Purchases" asp-action="Index">
                 <i class="bi bi-bag-check"></i>
-                Purchases
+                <span class="sidebar-text">المشتريات</span>
             </a>
         </li>
 
         <li class="@(currentController == "Inventory" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Inventory" asp-action="Index">
                 <i class="bi bi-box-seam"></i>
-                Inventory
+                <span class="sidebar-text">المخزون</span>
             </a>
         </li>
 
         <li class="@(currentController == "Reports" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Reports" asp-action="Index">
                 <i class="bi bi-graph-up"></i>
-                Reports
+                <span class="sidebar-text">التقارير</span>
             </a>
         </li>
 
         <li class="@(currentController == "Employees" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Employees" asp-action="Index">
                 <i class="bi bi-person-badge"></i>
-                Employees
+                <span class="sidebar-text">الموظفون</span>
             </a>
         </li>
 
         <li>
             <a asp-area="Customer" asp-controller="Store" asp-action="Index">
                 <i class="bi bi-shop"></i>
-                Customer View
+                <span class="sidebar-text">واجهة العميل</span>
             </a>
         </li>
 

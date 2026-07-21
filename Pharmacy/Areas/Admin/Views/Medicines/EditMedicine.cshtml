@@ -1,7 +1,7 @@
-@model Pharmacy.Models.Medicines
+@model Pharmacy.Domain.Entities.Medicines
 
 @{
-    ViewData["Title"] = "Edit Medicine";
+    ViewData["Title"] = "تعديل الدواء";
 }
 
 <div class="dashboard">
@@ -16,8 +16,8 @@
             <div class="page-title">
                 <i class="bi bi-pencil-square"></i>
                 <div>
-                    <h2>Edit Medicine</h2>
-                    <span>Update medicine details and stock settings</span>
+                    <h2>تعديل الدواء</h2>
+                    <span>تحديث تفاصيل الدواء وإعدادات المخزون</span>
                 </div>
             </div>
         </div>
@@ -79,13 +79,13 @@
                     </div>
 
                     <div class="full-width">
-                        <label class="form-label">Medicine Image</label>
+                        <label class="form-label">صورة الدواء</label>
                         <label class="upload-dropzone" for="ImageFile">
                             <input id="ImageFile" name="imageFile" type="file" accept="image/*" />
                             <i class="bi bi-cloud-arrow-up"></i>
-                            <strong>Drop a new image here or browse files</strong>
+                            <strong>أسقط صورة جديدة هنا أو تصفح الملفات</strong>
                             <span id="imageFileName">
-                                @(string.IsNullOrEmpty(Model.Image) ? "JPG, PNG, GIF, or WEBP" : Model.Image)
+                                @(string.IsNullOrEmpty(Model.Image) ? "JPG, PNG, GIF, أو WEBP" : Model.Image)
                             </span>
                         </label>
                     </div>
@@ -93,7 +93,7 @@
                     <div>
                         <label asp-for="CategoryId" class="form-label"></label>
                         <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
-                            <option value="">Select category</option>
+                            <option value="0">اختر التصنيف</option>
                         </select>
                         <span asp-validation-for="CategoryId" class="text-danger"></span>
                     </div>
@@ -101,7 +101,7 @@
                     <div>
                         <label asp-for="ManufacturerId" class="form-label"></label>
                         <select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" class="form-select">
-                            <option value="">Select manufacturer</option>
+                            <option value="0">اختر المصنع</option>
                         </select>
                         <span asp-validation-for="ManufacturerId" class="text-danger"></span>
                     </div>
@@ -109,12 +109,12 @@
 
                 <div class="form-actions">
                     <a asp-action="Index" class="btn btn-light">
-                        Cancel
+                        إلغاء
                     </a>
 
                     <button class="btn btn-primary">
                         <i class="bi bi-check-lg"></i>
-                        Update
+                        تحديث
                     </button>
                 </div>
             </form>

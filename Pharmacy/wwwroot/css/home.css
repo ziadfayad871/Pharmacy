@@ -1,24 +1,21 @@
-﻿/* =========================================
-   Pharmacy Customer Theme
-   Same Design System as Dashboard
-========================================= */
-
-:root {
+﻿:root {
     --primary: #1E3A8A;
     --primary-light: #2563EB;
-    --background: #F4F7FE;
+    --primary-lighter: #60A5FA;
+    --bg: #F4F7FE;
     --white: #ffffff;
     --text: #1F2937;
     --muted: #6B7280;
     --border: #E5E7EB;
     --shadow: 0 8px 24px rgba(30,58,138,.08);
     --shadow-hover: 0 15px 35px rgba(30,58,138,.15);
+    --radius: 12px;
 }
 
 body {
-    background: var(--background);
+    background: var(--bg);
     color: var(--text);
-    font-family: 'Poppins','Segoe UI',sans-serif;
+    font-family: 'Cairo', 'Segoe UI', sans-serif;
 }
 
 section {
@@ -33,303 +30,512 @@ h1, h2, h3, h4, h5 {
 
 .navbar {
     background: var(--white) !important;
-    box-shadow: var(--shadow);
-    padding: 15px 0;
+    box-shadow: 0 2px 20px rgba(30,58,138,.06);
+    padding: 12px 0;
+    direction: rtl;
 }
 
 .navbar-brand {
-    font-size: 28px;
+    font-size: 26px;
     color: var(--primary) !important;
-    font-weight: 700;
+    font-weight: 800;
+}
+
+.navbar-brand i {
+    color: var(--primary-light);
+    margin-left: 8px;
 }
 
 .nav-link {
     color: var(--text) !important;
-    font-weight: 500;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 8px 16px !important;
+    border-radius: 8px;
+    transition: .2s;
 }
 
-    .nav-link:hover {
-        color: var(--primary) !important;
-    }
+.nav-link:hover {
+    color: var(--primary) !important;
+    background: rgba(37,99,235,.06);
+}
+
+.btn-cart {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: .3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-cart:hover {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.btn-cart .badge {
+    background: #EF4444;
+    color: white;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
 
 /* ================= Hero ================= */
 
 .hero {
-    background: linear-gradient(135deg,#1E3A8A,#2563EB);
+    background: linear-gradient(135deg, #1E3A8A, #2563EB);
     color: white;
     padding: 100px 0;
+    position: relative;
+    overflow: hidden;
 }
 
-    .hero h1 {
-        font-size: 52px;
-        font-weight: 700;
-    }
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: rgba(255,255,255,.03);
+    border-radius: 50%;
+}
 
-    .hero p {
-        opacity: .9;
-        font-size: 18px;
-    }
+.hero h1 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+}
 
-    .hero .input-group {
-        box-shadow: none;
-    }
+.hero p {
+    font-size: 18px;
+    opacity: .9;
+    margin-bottom: 32px;
+}
 
-    .hero input {
-        height: 56px;
-        border: none;
-        border-radius: 8px 0 0 8px;
-    }
+.hero .input-group {
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    border-radius: var(--radius);
+    overflow: hidden;
+    max-width: 500px;
+}
 
-    .hero button {
-        border-radius: 0 8px 8px 0;
-    }
-
-/* ================= Buttons ================= */
-
-.btn-primary {
-    background: var(--primary);
+.hero input {
+    height: 56px;
     border: none;
-    border-radius: 8px;
+    padding: 0 20px;
+    font-size: 16px;
+}
+
+.hero .input-group button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0 32px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
     transition: .3s;
 }
 
-    .btn-primary:hover {
-        background: var(--primary-light);
-        transform: translateY(-2px);
-    }
+.hero .input-group button:hover {
+    background: #1E40AF;
+}
 
-.btn-outline-primary {
-    border-radius: 8px;
+.hero-image {
+    max-height: 400px;
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,.2));
+}
+
+/* ================= Section Titles ================= */
+
+.section-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+.section-sub {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 40px;
 }
 
 /* ================= Medicine Cards ================= */
 
 .medicine-card {
     background: var(--white);
-    border: none;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     overflow: hidden;
     transition: .3s;
+    height: 100%;
 }
 
-    .medicine-card:hover {
-        transform: translateY(-8px);
-        box-shadow: var(--shadow-hover);
-    }
+.medicine-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--primary-lighter);
+}
 
-.medicine-image {
-    height: 220px;
+.medicine-card img {
+    height: 200px;
+    width: 100%;
     object-fit: cover;
 }
 
-.card-body {
+.medicine-card .card-body {
     padding: 20px;
 }
 
-    .card-body h5 {
-        font-size: 18px;
-        margin-bottom: 10px;
-    }
+.medicine-card h5 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
 
-    .card-body p {
-        color: var(--muted);
-    }
+.medicine-card .price {
+    color: var(--primary-light);
+    font-size: 20px;
+    font-weight: 700;
+}
 
-.card-footer {
-    background: white;
-    border: none;
-    padding: 20px;
+.medicine-card .stock {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.medicine-card .btn {
+    width: 100%;
+    border-radius: 8px;
+    font-weight: 600;
 }
 
 /* ================= Categories ================= */
 
-.category-box {
-    background: white;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-    padding: 35px;
+.categories-section {
+    background: var(--white);
+}
+
+.category-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 30px 20px;
     text-align: center;
     transition: .3s;
     cursor: pointer;
+    border: 1px solid transparent;
 }
 
-    .category-box:hover {
-        background: var(--primary);
-        color: white;
-        transform: translateY(-6px);
-    }
+.category-card:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(30,58,138,.2);
+}
 
-    .category-box i {
-        font-size: 45px;
-        margin-bottom: 15px;
-        color: var(--primary);
-    }
+.category-card i {
+    font-size: 40px;
+    color: var(--primary-light);
+    margin-bottom: 12px;
+    display: block;
+}
 
-    .category-box:hover i {
-        color: white;
-    }
+.category-card:hover i {
+    color: white;
+}
+
+.category-card h6 {
+    font-weight: 700;
+    font-size: 15px;
+    margin: 0;
+}
 
 /* ================= Offers ================= */
 
-.offer-card {
-    background: white;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-    padding: 40px;
-    transition: .3s;
+.offers-section {
+    background: var(--bg);
 }
 
-    .offer-card:hover {
-        transform: translateY(-8px);
-        box-shadow: var(--shadow-hover);
-    }
+.offer-card {
+    border-radius: var(--radius);
+    padding: 40px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    transition: .3s;
+    height: 100%;
+}
+
+.offer-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+}
+
+.offer-card h3 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.offer-card p {
+    opacity: .9;
+    margin-bottom: 20px;
+}
+
+.offer-card .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 10px 24px;
+}
+
+.offer-blue { background: linear-gradient(135deg, #1E3A8A, #3B82F6); }
+.offer-teal { background: linear-gradient(135deg, #065F46, #10B981); }
+.offer-rose { background: linear-gradient(135deg, #9F1239, #F43F5E); }
 
 /* ================= Why Us ================= */
 
-.feature-box {
-    background: white;
-    border-radius: 8px;
+.why-us {
+    background: var(--white);
+}
+
+.feature-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 36px 24px;
+    text-align: center;
+    transition: .3s;
+    height: 100%;
+    border: 1px solid transparent;
+}
+
+.feature-card:hover {
+    border-color: var(--primary-lighter);
+    transform: translateY(-4px);
     box-shadow: var(--shadow);
-    padding: 35px;
+}
+
+.feature-card .icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(37,99,235,.1);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 28px;
+}
+
+.feature-card h5 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* ================= Testimonials ================= */
+
+.testimonials-section {
+    background: var(--bg);
+}
+
+.testimonial-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
     text-align: center;
     transition: .3s;
     height: 100%;
 }
 
-    .feature-box:hover {
-        transform: translateY(-8px);
-    }
-
-.feature-icon {
-    font-size: 55px;
-    color: var(--primary);
-    margin-bottom: 20px;
+.testimonial-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-4px);
 }
 
-/* ================= Testimonials ================= */
-
-.card {
-    border: none;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
+.testimonial-card img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--primary-lighter);
+    margin-bottom: 12px;
 }
 
-    .card img {
-        border: 4px solid var(--primary);
-    }
+.testimonial-card h5 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.testimonial-card .stars {
+    color: #F59E0B;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.testimonial-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.7;
+}
 
 /* ================= Newsletter ================= */
 
 .newsletter {
-    background: linear-gradient(135deg,#1E3A8A,#2563EB);
+    background: linear-gradient(135deg, #1E3A8A, #2563EB);
     color: white;
+    padding: 80px 0;
 }
 
-    .newsletter input {
-        height: 55px;
-        border: none;
-    }
+.newsletter h2 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
 
-    .newsletter button {
-        width: 180px;
-    }
+.newsletter p {
+    opacity: .9;
+    margin-bottom: 28px;
+}
+
+.newsletter .input-group {
+    max-width: 500px;
+    margin: 0 auto;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+}
+
+.newsletter input {
+    height: 54px;
+    border: none;
+    padding: 0 20px;
+    font-size: 15px;
+}
+
+.newsletter button {
+    background: #1E293B;
+    color: white;
+    border: none;
+    padding: 0 28px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.newsletter button:hover {
+    background: #0F172A;
+}
 
 /* ================= Footer ================= */
 
 footer {
-    background: #111827;
+    background: #0F172A;
     color: white;
+    padding: 60px 0 0;
 }
 
-    footer h5 {
-        margin-bottom: 20px;
-    }
-
-    footer a {
-        color: #d1d5db;
-        text-decoration: none;
-        transition: .3s;
-    }
-
-        footer a:hover {
-            color: #60A5FA;
-            padding-left: 5px;
-        }
-
-    footer hr {
-        border-color: #374151;
-    }
-
-/* ================= Search ================= */
-
-.input-group {
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
+footer h3 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 16px;
 }
 
-/* ================= Animation ================= */
-
-.medicine-card,
-.category-box,
-.offer-card,
-.feature-box {
-    animation: fadeUp .5s ease;
+footer h3 i {
+    color: var(--primary-lighter);
+    margin-left: 8px;
 }
 
-@keyframes fadeUp {
-
-    from {
-        opacity: 0;
-        transform: translateY(25px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+footer h5 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #94A3B8;
 }
 
-/* ================= Responsive ================= */
-
-@media(max-width:992px) {
-
-    .hero {
-        text-align: center;
-    }
-
-        .hero h1 {
-            font-size: 40px;
-        }
+footer p {
+    color: #94A3B8;
+    font-size: 14px;
+    margin-bottom: 8px;
 }
 
-@media(max-width:768px) {
+footer ul {
+    list-style: none;
+    padding: 0;
+}
 
-    .hero h1 {
-        font-size: 30px;
-    }
+footer ul li {
+    margin-bottom: 10px;
+}
 
-    .medicine-image {
-        height: 180px;
-    }
+footer ul a {
+    color: #94A3B8;
+    text-decoration: none;
+    transition: .2s;
+    font-size: 14px;
+}
 
-    .category-box {
-        margin-bottom: 20px;
-    }
+footer ul a:hover {
+    color: var(--primary-lighter);
+    padding-right: 5px;
+}
 
-    .offer-card {
-        margin-bottom: 20px;
-    }
+footer .social span {
+    width: 42px;
+    height: 42px;
+    background: rgba(255,255,255,.08);
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+footer .social span:hover {
+    background: var(--primary-light);
+}
+
+footer hr {
+    border-color: #1E293B;
+    margin: 40px 0 20px;
+}
+
+footer .copyright {
+    color: #64748B;
+    font-size: 14px;
+    padding-bottom: 24px;
 }
 
 /* ================= AI Chat ================= */
 
 .ai-chat {
     position: fixed;
-    right: 24px;
+    left: 24px;
     bottom: 24px;
     z-index: 1050;
+    direction: rtl;
 }
 
 .ai-chat-toggle {
@@ -337,21 +543,29 @@ footer {
     height: 58px;
     border: 0;
     border-radius: 50%;
-    background: #15803D;
+    background: var(--primary);
     color: white;
     font-weight: 700;
-    box-shadow: 0 12px 28px rgba(21,128,61,.28);
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(30,58,138,.3);
+    transition: .3s;
+}
+
+.ai-chat-toggle:hover {
+    background: var(--primary-light);
+    transform: scale(1.05);
 }
 
 .ai-chat-panel {
     position: absolute;
-    right: 0;
+    left: 0;
     bottom: 72px;
     display: none;
     width: min(360px, calc(100vw - 32px));
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius);
     background: white;
     box-shadow: 0 20px 45px rgba(17,24,39,.22);
 }
@@ -366,14 +580,18 @@ footer {
     justify-content: space-between;
     gap: 12px;
     padding: 14px 16px;
-    background: #111827;
+    background: var(--primary);
     color: white;
+}
+
+.ai-chat-header strong {
+    font-size: 15px;
 }
 
 .ai-chat-header span {
     display: block;
     margin-top: 2px;
-    color: #A7F3D0;
+    color: var(--primary-lighter);
     font-size: 12px;
     font-weight: 500;
 }
@@ -386,6 +604,12 @@ footer {
     background: rgba(255,255,255,.12);
     color: white;
     line-height: 1;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ai-chat-header button:hover {
+    background: rgba(255,255,255,.25);
 }
 
 .ai-chat-messages {
@@ -400,10 +624,10 @@ footer {
 
 .ai-chat-message {
     max-width: 86%;
-    padding: 10px 12px;
-    border-radius: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.5;
     word-break: break-word;
 }
 
@@ -416,7 +640,7 @@ footer {
 
 .ai-chat-message-user {
     align-self: flex-end;
-    background: #15803D;
+    background: var(--primary);
     color: white;
 }
 
@@ -435,25 +659,52 @@ footer {
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0 12px;
+    font-size: 14px;
 }
 
 .ai-chat-form button {
     height: 42px;
     border: 0;
     border-radius: 8px;
-    padding: 0 16px;
-    background: #15803D;
+    padding: 0 18px;
+    background: var(--primary);
     color: white;
     font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
 }
 
-@media(max-width:576px) {
-    .ai-chat {
-        right: 16px;
-        bottom: 16px;
-    }
+.ai-chat-form button:hover {
+    background: var(--primary-light);
+}
 
-    .ai-chat-panel {
-        bottom: 68px;
-    }
+/* ================= Animations ================= */
+
+.medicine-card,
+.category-card,
+.offer-card,
+.feature-card,
+.testimonial-card {
+    animation: fadeUp .5s ease both;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= Responsive ================= */
+
+@media(max-width:992px) {
+    .hero { text-align: center; padding: 60px 0; }
+    .hero h1 { font-size: 40px; }
+    .hero-image { display: none; }
+    section { padding: 60px 0; }
+}
+
+@media(max-width:768px) {
+    .hero h1 { font-size: 30px; }
+    .hero p { font-size: 16px; }
+    .section-title { font-size: 26px; }
+    .ai-chat { left: 16px; bottom: 16px; }
 }

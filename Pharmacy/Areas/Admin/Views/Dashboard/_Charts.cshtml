@@ -1,10 +1,20 @@
-﻿<div class="row mt-4">
+﻿@using System.Text.Json
+@model DashboardViewModel
+
+@{
+    var monthlySalesJson = JsonSerializer.Serialize(Model.MonthlySales.Select(m => m.Total));
+    var monthlyLabelsJson = JsonSerializer.Serialize(Model.MonthlySales.Select(m => m.Month));
+    var categoryLabelsJson = JsonSerializer.Serialize(Model.CategoryCounts.Select(c => c.Category));
+    var categoryCountsJson = JsonSerializer.Serialize(Model.CategoryCounts.Select(c => c.Count));
+}
+
+<div class="row mt-4">
 
     <div class="col-lg-8">
 
         <div class="chart-card">
 
-            <h4>Monthly Sales</h4>
+            <h4>المبيعات الشهرية</h4>
 
             <canvas id="salesChart"></canvas>
 
@@ -16,7 +26,7 @@
 
         <div class="chart-card">
 
-            <h4>Medicine Categories</h4>
+            <h4>تصنيفات الأدوية</h4>
 
             <canvas id="categoryChart"></canvas>
 
@@ -25,3 +35,31 @@
     </div>
 
 </div>
+
+<script>
+    new Chart(document.getElementById("salesChart"), {
+        type: 'line',
+        data: {
+            labels: @Html.Raw(monthlyLabelsJson),
+            datasets: [{
+                label: "المبيعات",
+                data: @Html.Raw(monthlySalesJson),
+                borderWidth: 3,
+                tension: .4,
+                fill: false,
+                borderColor: '#2563EB'
+            }]
+        }
+    });
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: 'doughnut',
+        data: {
+            labels: @Html.Raw(categoryLabelsJson),
+            datasets: [{
+                data: @Html.Raw(categoryCountsJson),
+                backgroundColor: ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6']
+            }]
+        }
+    });
+</script>

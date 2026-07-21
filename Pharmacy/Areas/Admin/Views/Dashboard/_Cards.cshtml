@@ -1,4 +1,6 @@
-﻿<div class="cards">
+﻿@model DashboardViewModel
+
+<div class="cards">
 
     <div class="card-item">
         <div class="card-icon bg-primary">
@@ -6,8 +8,8 @@
         </div>
 
         <div class="card-info">
-            <h5>Total Medicines</h5>
-            <h2>@(ViewBag.TotalMedicines ?? 0)</h2>
+            <h5>إجمالي الأدوية</h5>
+            <h2>@Model.TotalMedicines</h2>
         </div>
     </div>
 
@@ -17,8 +19,8 @@
         </div>
 
         <div class="card-info">
-            <h5>Customer Store</h5>
-            <h2>@(ViewBag.AvailableMedicines ?? 0)</h2>
+            <h5>متجر العملاء</h5>
+            <h2>@Model.AvailableMedicines</h2>
         </div>
     </div>
 
@@ -28,8 +30,8 @@
         </div>
 
         <div class="card-info">
-            <h5>Low Stock</h5>
-            <h2>@(ViewBag.LowStockCount ?? 0)</h2>
+            <h5>مخزون منخفض</h5>
+            <h2>@Model.LowStockCount</h2>
         </div>
     </div>
 
@@ -39,8 +41,8 @@
         </div>
 
         <div class="card-info">
-            <h5>Revenue</h5>
-            <h2>0</h2>
+            <h5>الإيرادات</h5>
+            <h2>@Model.Revenue.ToString("N2")</h2>
         </div>
     </div>
 

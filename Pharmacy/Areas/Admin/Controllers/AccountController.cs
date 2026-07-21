@@ -44,7 +44,7 @@ namespace Pharmacy.Areas.Admin.Controllers
             if (!string.Equals(model.UserName, adminUserName, StringComparison.OrdinalIgnoreCase) ||
                 model.Password != adminPassword)
             {
-                ModelState.AddModelError(string.Empty, "Invalid admin username or password.");
+                ModelState.AddModelError(string.Empty, "اسم المستخدم أو كلمة المرور غير صحيحة.");
                 return View(model);
             }
 
@@ -78,7 +78,8 @@ namespace Pharmacy.Areas.Admin.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Index", "Store", new { area = "Customer" });
+            return RedirectToAction("Login", "Account", new { area = "Admin" });
         }
     }
 }
+

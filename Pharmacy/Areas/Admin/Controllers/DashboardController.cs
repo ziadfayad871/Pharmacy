@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Pharmacy.Data;
+using Pharmacy.Infrastructure.Data;
 using Pharmacy.Hubs;
+using Pharmacy.Domain.Entities;
 using Pharmacy.Models;
 using System.Diagnostics;
 
@@ -67,7 +68,7 @@ namespace Pharmacy.Areas.Admin.Controllers
                     .Select(s => new DashboardSaleRow
                     {
                         InvoiceId = s.Id,
-                        CustomerName = s.Customer != null ? s.Customer.Name : "Walk-in Customer",
+                        CustomerName = s.Customer != null ? s.Customer.Name : "عميل نقدي",
                         Total = s.TotalAmount,
                         Date = s.Date
                     })
@@ -158,8 +159,8 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             foreach (var medicine in lowStockMedicines)
             {
-                var title = "Low stock";
-                var message = $"{medicine.Name} has {medicine.StockQuantity} item(s) left.";
+                var title = "مخزون منخفض";
+                var message = $"{medicine.Name} متبقي {medicine.StockQuantity} قطعة.";
 
                 var exists = await _context.Notifications.AnyAsync(n =>
                     n.Title == title &&
@@ -188,3 +189,4 @@ namespace Pharmacy.Areas.Admin.Controllers
         }
     }
 }
+

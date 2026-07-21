@@ -1,8 +1,13 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Pharmacy.Data;
-using Pharmacy.Repository.Interfaces;
-using Pharmacy.Repository.Implementations;
+using Microsoft.AspNetCore.Localization;
+using Pharmacy.Infrastructure.Data;
+using Pharmacy.Domain.Interfaces;
+
+using Pharmacy.Application.Services;
+using Pharmacy.Infrastructure.Repositories;
+using Pharmacy.Infrastructure.ExternalServices;
 using Pharmacy.Services;
 using Pharmacy.Hubs;
 using GenerativeAI.Microsoft;
@@ -80,6 +85,16 @@ using (var scope = app.Services.CreateScope())
     context.Database.Migrate();
     DbInitializer.Seed(context);
 }
+
+// ================= Localization =================
+
+var arabicCulture = new CultureInfo("ar-EG");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(arabicCulture),
+    SupportedCultures = new[] { arabicCulture },
+    SupportedUICultures = new[] { arabicCulture }
+});
 
 // ================= Middleware =================
 

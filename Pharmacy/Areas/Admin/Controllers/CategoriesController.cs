@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Nest;
-using Pharmacy.Models;
-using Pharmacy.Repository.Interfaces;
+using Pharmacy.Domain.Entities;
+using Pharmacy.Domain.Interfaces;
 
 namespace Pharmacy.Areas.Admin.Controllers
 {
@@ -10,8 +9,8 @@ namespace Pharmacy.Areas.Admin.Controllers
     [Authorize]
     public class CategoriesController : Controller
     {
-        private readonly Repository.Interfaces.IRepository<Categories> _categoryRepository;
-        public CategoriesController(Repository.Interfaces.IRepository<Categories> categoryRepository)
+        private readonly IRepository<Categories> _categoryRepository;
+        public CategoriesController(IRepository<Categories> categoryRepository)
         {
             _categoryRepository = categoryRepository;
         }
@@ -106,3 +105,4 @@ namespace Pharmacy.Areas.Admin.Controllers
         }
     }
 }
+

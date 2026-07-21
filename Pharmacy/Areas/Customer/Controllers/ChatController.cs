@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Pharmacy.Models;
+using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Application.DTOs;
 using Pharmacy.Services;
 
 namespace Pharmacy.Controllers
@@ -22,7 +22,7 @@ namespace Pharmacy.Controllers
             {
                 return BadRequest(new ChatResponse
                 {
-                    Response = "Please write a message first."
+                    Response = "���� ����� ����� �����."
                 });
             }
 
@@ -35,3 +35,4 @@ namespace Pharmacy.Controllers
         }
     }
 }
+

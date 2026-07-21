@@ -1,8 +1,10 @@
 ﻿<div class="topbar">
 
-    <div class="search-box">
-        <i class="bi bi-search"></i>
-        <input type="text" placeholder="Search..." />
+    <div class="topbar-left">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="بحث..." />
+        </div>
     </div>
 
     <div class="topbar-right">
@@ -23,16 +25,16 @@
 
             <div>
 
-                <h6>@(User.Identity?.Name ?? "Admin")</h6>
+                <h6>@(User.Identity?.Name ?? "مدير")</h6>
 
-                <small>Pharmacist</small>
+                <small>صيدلي</small>
 
             </div>
 
         </div>
 
         <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
-            <button type="submit" class="btn btn-outline-primary logout-btn" title="Logout">
+            <button type="submit" class="btn btn-outline-primary logout-btn" title="تسجيل الخروج">
                 <i class="bi bi-box-arrow-right"></i>
             </button>
         </form>

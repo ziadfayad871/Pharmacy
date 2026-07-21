@@ -1,7 +1,7 @@
-@model Pharmacy.Models.Medicines
+@model Pharmacy.Domain.Entities.Medicines
 
 @{
-    ViewData["Title"] = "Add Medicine";
+    ViewData["Title"] = "إضافة دواء";
 }
 
 <div class="dashboard">
@@ -16,15 +16,15 @@
             <div class="page-title">
                 <i class="bi bi-plus-lg"></i>
                 <div>
-                    <h2>Add Medicine</h2>
-                    <span>Create a new medicine record</span>
+                    <h2>إضافة دواء</h2>
+                    <span>إنشاء سجل دواء جديد</span>
                 </div>
             </div>
         </div>
 
         <section class="table-card">
-            <form asp-action="Create" method="post" enctype="multipart/form-data">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <form asp-action="Create" method="post" enctype="multipart/form-data" id="createForm">
+                <div asp-validation-summary="All" class="alert alert-danger mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
 
                 <div class="form-grid">
                     <div>
@@ -76,19 +76,19 @@
                     </div>
 
                     <div class="full-width">
-                        <label class="form-label">Medicine Image</label>
+                        <label class="form-label">صورة الدواء</label>
                         <label class="upload-dropzone" for="ImageFile">
                             <input id="ImageFile" name="imageFile" type="file" accept="image/*" />
                             <i class="bi bi-cloud-arrow-up"></i>
-                            <strong>Drop image here or browse files</strong>
-                            <span id="imageFileName">JPG, PNG, GIF, or WEBP</span>
+                            <strong>أسقط الصورة هنا أو تصفح الملفات</strong>
+                            <span id="imageFileName">JPG, PNG, GIF, أو WEBP</span>
                         </label>
                     </div>
 
                     <div>
                         <label asp-for="CategoryId" class="form-label"></label>
                         <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
-                            <option value="">Select category</option>
+                            <option value="0">اختر التصنيف</option>
                         </select>
                         <span asp-validation-for="CategoryId" class="text-danger"></span>
                     </div>
@@ -96,7 +96,7 @@
                     <div>
                         <label asp-for="ManufacturerId" class="form-label"></label>
                         <select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" class="form-select">
-                            <option value="">Select manufacturer</option>
+                            <option value="0">اختر المصنع</option>
                         </select>
                         <span asp-validation-for="ManufacturerId" class="text-danger"></span>
                     </div>
@@ -104,12 +104,12 @@
 
                 <div class="form-actions">
                     <a asp-action="Index" class="btn btn-light">
-                        Cancel
+                        إلغاء
                     </a>
 
-                    <button class="btn btn-success">
+                    <button type="submit" class="btn btn-success">
                         <i class="bi bi-check-lg"></i>
-                        Save
+                        حفظ
                     </button>
                 </div>
             </form>
@@ -152,5 +152,18 @@
 
             input.addEventListener('change', () => setFile(input.files));
         })();
+
+        document.getElementById('createForm')?.addEventListener('submit', function(e) {
+            var catVal = document.getElementById('CategoryId').value;
+            var manVal = document.getElementById('ManufacturerId').value;
+            console.log('CategoryId value:', catVal);
+            console.log('ManufacturerId value:', manVal);
+            console.log('Form submitted');
+            if (!$(this).valid()) {
+                console.log('Validation failed');
+                var errors = $(this).validate().errorList;
+                errors.forEach(function(err) { console.log(err.message, err.element ? err.element.name : 'unknown'); });
+            }
+        });
     </script>
 }
