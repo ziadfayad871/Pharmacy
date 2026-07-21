@@ -8,9 +8,9 @@
     <div class="sidebar-header">
         <div class="logo">
             <i class="bi bi-capsule-pill"></i>
-            <span class="sidebar-text">صيدلية الوليد</span>
+            <span class="sidebar-text">@ViewLocalizer["صيدلية الوليد"]</span>
         </div>
-        <button class="sidebar-toggle" id="sidebarToggle" type="button" title="فتح/إغلاق القائمة">
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" title="@ViewLocalizer["فتح/إغلاق القائمة"]">
             <i class="bi bi-list" id="sidebarToggleIcon"></i>
         </button>
     </div>
@@ -20,91 +20,91 @@
         <li class="@(currentController == "Dashboard" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
                 <i class="bi bi-speedometer2"></i>
-                <span class="sidebar-text">لوحة التحكم</span>
+                <span class="sidebar-text">@ViewLocalizer["لوحة التحكم"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Medicines" && currentAction != "StockUpdate" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Medicines" asp-action="Index">
                 <i class="bi bi-capsule"></i>
-                <span class="sidebar-text">الأدوية</span>
+                <span class="sidebar-text">@ViewLocalizer["الأدوية"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Medicines" && currentAction == "StockUpdate" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Medicines" asp-action="StockUpdate">
                 <i class="bi bi-cloud-plus"></i>
-                <span class="sidebar-text">تحديث المخزون</span>
+                <span class="sidebar-text">@ViewLocalizer["تحديث المخزون"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Categories" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Categories" asp-action="Index">
                 <i class="bi bi-grid"></i>
-                <span class="sidebar-text">التصنيفات</span>
+                <span class="sidebar-text">@ViewLocalizer["التصنيفات"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Manufacturers" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Manufacturers" asp-action="Index">
                 <i class="bi bi-building"></i>
-                <span class="sidebar-text">المصنعون</span>
+                <span class="sidebar-text">@ViewLocalizer["المصنعون"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Suppliers" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Suppliers" asp-action="Index">
                 <i class="bi bi-truck"></i>
-                <span class="sidebar-text">الموردون</span>
+                <span class="sidebar-text">@ViewLocalizer["الموردون"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Customers" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Customers" asp-action="Index">
                 <i class="bi bi-people"></i>
-                <span class="sidebar-text">العملاء</span>
+                <span class="sidebar-text">@ViewLocalizer["العملاء"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Sales" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Sales" asp-action="Index">
                 <i class="bi bi-cart-check"></i>
-                <span class="sidebar-text">المبيعات</span>
+                <span class="sidebar-text">@ViewLocalizer["المبيعات"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Purchases" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Purchases" asp-action="Index">
                 <i class="bi bi-bag-check"></i>
-                <span class="sidebar-text">المشتريات</span>
+                <span class="sidebar-text">@ViewLocalizer["المشتريات"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Inventory" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Inventory" asp-action="Index">
                 <i class="bi bi-box-seam"></i>
-                <span class="sidebar-text">المخزون</span>
+                <span class="sidebar-text">@ViewLocalizer["المخزون"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Reports" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Reports" asp-action="Index">
                 <i class="bi bi-graph-up"></i>
-                <span class="sidebar-text">التقارير</span>
+                <span class="sidebar-text">@ViewLocalizer["التقارير"]</span>
             </a>
         </li>
 
         <li class="@(currentController == "Employees" ? "active" : "")">
             <a asp-area="Admin" asp-controller="Employees" asp-action="Index">
                 <i class="bi bi-person-badge"></i>
-                <span class="sidebar-text">الموظفون</span>
+                <span class="sidebar-text">@ViewLocalizer["الموظفون"]</span>
             </a>
         </li>
 
         <li>
             <a asp-area="Customer" asp-controller="Store" asp-action="Index">
                 <i class="bi bi-shop"></i>
-                <span class="sidebar-text">واجهة العميل</span>
+                <span class="sidebar-text">@ViewLocalizer["واجهة العميل"]</span>
             </a>
         </li>
 

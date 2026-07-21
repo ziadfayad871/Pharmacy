@@ -1,4 +1,24 @@
-﻿<div class="topbar">
+﻿@using Microsoft.EntityFrameworkCore
+@inject Pharmacy.Infrastructure.Data.PharmacyDbContext _context
+
+@{
+    var culture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var unreadNotifCount = await _context.Notifications.CountAsync(n => !n.IsRead);
+    var recentNotifs = await _context.Notifications
+        .AsNoTracking()
+        .OrderByDescending(n => n.CreatedAt)
+        .Take(5)
+        .ToListAsync();
+    var unreadMsgCount = await _context.ChatMessages.CountAsync(m => !m.IsRead);
+    var recentMsgs = await _context.ChatMessages
+        .AsNoTracking()
+        .OrderByDescending(m => m.CreatedAt)
+        .Take(5)
+        .ToListAsync();
+}
+
+<div class="topbar">
 
     <div class="topbar-left">
         <div class="search-box">
@@ -9,14 +29,90 @@
 
     <div class="topbar-right">
 
-        <div class="icon">
-            <i class="bi bi-bell"></i>
-            <span class="badge">3</span>
+        <div class="notif-container">
+            <div class="icon notif-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-bell"></i>
+                <span class="badge notif-badge" id="notifBadge">@unreadNotifCount</span>
+            </div>
+            <div class="dropdown-menu dropdown-menu-end notif-dropdown" aria-labelledby="notifToggle">
+                <div class="notif-header">
+                    <h6>@ViewLocalizer["الإشعارات"]</h6>
+                    @if (unreadNotifCount > 0)
+                    {
+                        <button class="btn btn-sm btn-link mark-read-btn" onclick="markNotificationsRead()">@ViewLocalizer["تحديد الكل كمقروء"]</button>
+                    }
+                </div>
+                <div class="notif-list" id="notifList">
+                    @if (!recentNotifs.Any())
+                    {
+                        <div class="notif-empty">@ViewLocalizer["لا توجد إشعارات"]</div>
+                    }
+                    else
+                    {
+                        @foreach (var n in recentNotifs)
+                        {
+                            <div class="notif-item @(n.IsRead ? "" : "unread")">
+                                <div class="notif-title">@n.Title</div>
+                                <div class="notif-msg">@n.Message</div>
+                                <small class="notif-time">@n.CreatedAt.ToString("g")</small>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
         </div>
 
-        <div class="icon">
-            <i class="bi bi-chat"></i>
-            <span class="badge">2</span>
+        <div class="notif-container">
+            <div class="icon notif-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-globe2"></i>
+            </div>
+            <div class="dropdown-menu dropdown-menu-end notif-dropdown" style="width:auto;min-width:140px">
+                <div class="notif-list">
+                    <a class="notif-item @(culture.StartsWith("ar") ? "unread" : "")"
+                       asp-area="Admin" asp-controller="Account" asp-action="SetLanguage"
+                       asp-route-culture="ar-EG" asp-route-returnUrl="@returnUrl">
+                        <span>&#x1F1F8;&#x1F1E6; @ViewLocalizer["العربية"]</span>
+                    </a>
+                    <a class="notif-item @(culture.StartsWith("en") ? "unread" : "")"
+                       asp-area="Admin" asp-controller="Account" asp-action="SetLanguage"
+                       asp-route-culture="en-US" asp-route-returnUrl="@returnUrl">
+                        <span>&#x1F1EC;&#x1F1E7; @ViewLocalizer["الإنجليزية"]</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="notif-container">
+            <div class="icon notif-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-chat"></i>
+                <span class="badge notif-badge" id="msgBadge">@unreadMsgCount</span>
+            </div>
+            <div class="dropdown-menu dropdown-menu-end notif-dropdown" aria-labelledby="msgToggle">
+                <div class="notif-header">
+                    <h6>@ViewLocalizer["الرسائل"]</h6>
+                    @if (unreadMsgCount > 0)
+                    {
+                        <button class="btn btn-sm btn-link mark-read-btn" onclick="markMessagesRead()">@ViewLocalizer["تحديد الكل كمقروء"]</button>
+                    }
+                </div>
+                <div class="notif-list" id="msgList">
+                    @if (!recentMsgs.Any())
+                    {
+                        <div class="notif-empty">@ViewLocalizer["لا توجد رسائل"]</div>
+                    }
+                    else
+                    {
+                        @foreach (var m in recentMsgs)
+                        {
+                            <div class="notif-item @(m.IsRead ? "" : "unread")">
+                                <div class="notif-title">@m.SenderName</div>
+                                <div class="notif-msg">@m.Message</div>
+                                <small class="notif-time">@m.CreatedAt.ToString("g")</small>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
         </div>
 
         <div class="profile">
@@ -25,16 +121,16 @@
 
             <div>
 
-                <h6>@(User.Identity?.Name ?? "مدير")</h6>
+                <h6>@(User.Identity?.Name ?? ViewLocalizer["مدير"].Value)</h6>
 
-                <small>صيدلي</small>
+                <small>@ViewLocalizer["صيدلي"]</small>
 
             </div>
 
         </div>
 
         <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post">
-            <button type="submit" class="btn btn-outline-primary logout-btn" title="تسجيل الخروج">
+            <button type="submit" class="btn btn-outline-primary logout-btn" title="@ViewLocalizer["تسجيل الخروج"]">
                 <i class="bi bi-box-arrow-right"></i>
             </button>
         </form>

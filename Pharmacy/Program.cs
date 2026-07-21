@@ -22,6 +22,7 @@ builder.Logging.AddConsole();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
+builder.Services.AddLocalization();
 
 // Gemini API Key
 var apiKey = builder.Configuration["Gemini:ApiKey"];
@@ -67,7 +68,7 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
 builder.Services.AddScoped<ISuppliersRepository, SuppliersRepository>();
-
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<MedicineService>();
 builder.Services.AddScoped<SalesService>();
 builder.Services.AddScoped<PurchaseService>();
@@ -88,12 +89,13 @@ using (var scope = app.Services.CreateScope())
 
 // ================= Localization =================
 
-var arabicCulture = new CultureInfo("ar-EG");
+var supportedCultures = new[] { new CultureInfo("ar-EG"), new CultureInfo("en-US") };
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
-    DefaultRequestCulture = new RequestCulture(arabicCulture),
-    SupportedCultures = new[] { arabicCulture },
-    SupportedUICultures = new[] { arabicCulture }
+    DefaultRequestCulture = new RequestCulture("ar-EG"),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures,
+    RequestCultureProviders = new[] { new CookieRequestCultureProvider() }
 });
 
 // ================= Middleware =================

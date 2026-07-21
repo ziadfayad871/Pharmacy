@@ -1,7 +1,7 @@
 @model Pharmacy.Domain.Entities.Medicines
 
 @{
-    ViewData["Title"] = "إضافة دواء";
+    ViewData["Title"] = ViewLocalizer["إضافة دواء"];
 }
 
 <div class="dashboard">
@@ -16,8 +16,8 @@
             <div class="page-title">
                 <i class="bi bi-plus-lg"></i>
                 <div>
-                    <h2>إضافة دواء</h2>
-                    <span>إنشاء سجل دواء جديد</span>
+                    <h2>@ViewLocalizer["إضافة دواء"]</h2>
+                    <span>@ViewLocalizer["إنشاء سجل دواء جديد"]</span>
                 </div>
             </div>
         </div>
@@ -76,19 +76,19 @@
                     </div>
 
                     <div class="full-width">
-                        <label class="form-label">صورة الدواء</label>
+                        <label class="form-label">@ViewLocalizer["صورة الدواء"]</label>
                         <label class="upload-dropzone" for="ImageFile">
                             <input id="ImageFile" name="imageFile" type="file" accept="image/*" />
                             <i class="bi bi-cloud-arrow-up"></i>
-                            <strong>أسقط الصورة هنا أو تصفح الملفات</strong>
-                            <span id="imageFileName">JPG, PNG, GIF, أو WEBP</span>
+                            <strong>@ViewLocalizer["أسقط الصورة هنا أو تصفح الملفات"]</strong>
+                            <span id="imageFileName">@ViewLocalizer["JPG, PNG, GIF, أو WEBP"]</span>
                         </label>
                     </div>
 
                     <div>
                         <label asp-for="CategoryId" class="form-label"></label>
                         <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
-                            <option value="0">اختر التصنيف</option>
+                            <option value="0">@ViewLocalizer["اختر التصنيف"]</option>
                         </select>
                         <span asp-validation-for="CategoryId" class="text-danger"></span>
                     </div>
@@ -96,7 +96,7 @@
                     <div>
                         <label asp-for="ManufacturerId" class="form-label"></label>
                         <select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" class="form-select">
-                            <option value="0">اختر المصنع</option>
+                            <option value="0">@ViewLocalizer["اختر المصنع"]</option>
                         </select>
                         <span asp-validation-for="ManufacturerId" class="text-danger"></span>
                     </div>
@@ -104,12 +104,12 @@
 
                 <div class="form-actions">
                     <a asp-action="Index" class="btn btn-light">
-                        إلغاء
+                        @ViewLocalizer["إلغاء"]
                     </a>
 
                     <button type="submit" class="btn btn-success">
                         <i class="bi bi-check-lg"></i>
-                        حفظ
+                        @ViewLocalizer["حفظ"]
                     </button>
                 </div>
             </form>

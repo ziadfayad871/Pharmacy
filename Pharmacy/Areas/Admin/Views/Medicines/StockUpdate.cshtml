@@ -1,7 +1,7 @@
 @model Pharmacy.Models.StockUpdateViewModel
 
 @{
-    ViewData["Title"] = "تحديث المخزون";
+    ViewData["Title"] = ViewLocalizer["تحديث المخزون"];
 }
 
 <div class="dashboard">
@@ -14,21 +14,21 @@
             <div class="page-title">
                 <i class="bi bi-cloud-plus"></i>
                 <div>
-                    <h2>تحديث المخزون</h2>
-                    <span>ابحث في RxNav، اختر دواءً، ثم احفظ السعر والمخزون</span>
+                    <h2>@ViewLocalizer["تحديث المخزون"]</h2>
+                    <span>@ViewLocalizer["ابحث في RxNav، اختر دواءً، ثم احفظ السعر والمخزون"]</span>
                 </div>
             </div>
         </div>
 
         <section class="table-card stock-update-card">
             <div class="rx-search-panel">
-                <label for="rxSearchInput" class="form-label">ابحث عن دواء في RxNav</label>
+                <label for="rxSearchInput" class="form-label">@ViewLocalizer["ابحث عن دواء في RxNav"]</label>
                 <div class="rx-search-box">
                     <i class="bi bi-search"></i>
-                    <input id="rxSearchInput" type="text" class="form-control" placeholder="مثال: amoxicillin" autocomplete="off" />
+                    <input id="rxSearchInput" type="text" class="form-control" placeholder="@ViewLocalizer["مثال: amoxicillin"]" autocomplete="off" />
                     <button id="rxSearchButton" type="button" class="btn btn-primary">
                         <i class="bi bi-cloud-download"></i>
-                        بحث
+                        @ViewLocalizer["بحث"]
                     </button>
                 </div>
 
@@ -43,74 +43,74 @@
 
                 <div class="form-grid">
                     <div class="full-width">
-                        <label asp-for="Name" class="form-label">الدواء المختار</label>
+                        <label asp-for="Name" class="form-label">@ViewLocalizer["الدواء المختار"]</label>
                         <input asp-for="Name" class="form-control" readonly />
                         <span asp-validation-for="Name" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="ScientificName" class="form-label">الاسم العلمي</label>
+                        <label asp-for="ScientificName" class="form-label">@ViewLocalizer["الاسم العلمي"]</label>
                         <input asp-for="ScientificName" class="form-control" />
                         <span asp-validation-for="ScientificName" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="ExpiryDate" class="form-label">Expiry date</label>
+                        <label asp-for="ExpiryDate" class="form-label">@ViewLocalizer["Expiry date"]</label>
                         <input asp-for="ExpiryDate" type="date" class="form-control" />
                         <span asp-validation-for="ExpiryDate" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="Price" class="form-label">سعر البيع</label>
+                        <label asp-for="Price" class="form-label">@ViewLocalizer["سعر البيع"]</label>
                         <input asp-for="Price" class="form-control" />
                         <span asp-validation-for="Price" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="PurchasePrice" class="form-label">سعر الشراء</label>
+                        <label asp-for="PurchasePrice" class="form-label">@ViewLocalizer["سعر الشراء"]</label>
                         <input asp-for="PurchasePrice" class="form-control" />
                         <span asp-validation-for="PurchasePrice" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="StockToAdd" class="form-label">الكمية المضافة</label>
+                        <label asp-for="StockToAdd" class="form-label">@ViewLocalizer["الكمية المضافة"]</label>
                         <input asp-for="StockToAdd" class="form-control" />
                         <span asp-validation-for="StockToAdd" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="MinimumStock" class="form-label">الحد الأدنى للمخزون</label>
+                        <label asp-for="MinimumStock" class="form-label">@ViewLocalizer["الحد الأدنى للمخزون"]</label>
                         <input asp-for="MinimumStock" class="form-control" />
                         <span asp-validation-for="MinimumStock" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="CategoryId" class="form-label">التصنيف</label>
+                        <label asp-for="CategoryId" class="form-label">@ViewLocalizer["التصنيف"]</label>
                         <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
-                            <option value="0">اختر التصنيف</option>
+                            <option value="0">@ViewLocalizer["اختر التصنيف"]</option>
                         </select>
                         <span asp-validation-for="CategoryId" class="text-danger"></span>
                     </div>
 
                     <div>
-                        <label asp-for="ManufacturerId" class="form-label">المصنع</label>
+                        <label asp-for="ManufacturerId" class="form-label">@ViewLocalizer["المصنع"]</label>
                         <select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" class="form-select">
-                            <option value="0">اختر المصنع</option>
+                            <option value="0">@ViewLocalizer["اختر المصنع"]</option>
                         </select>
                         <span asp-validation-for="ManufacturerId" class="text-danger"></span>
                     </div>
 
                     <div class="full-width">
-                        <label asp-for="Description" class="form-label">ملاحظات</label>
+                        <label asp-for="Description" class="form-label">@ViewLocalizer["ملاحظات"]</label>
                         <textarea asp-for="Description" class="form-control" rows="3"></textarea>
                     </div>
                 </div>
 
                 <div class="form-actions">
-                    <a asp-action="Index" class="btn btn-light">إلغاء</a>
+                    <a asp-action="Index" class="btn btn-light">@ViewLocalizer["إلغاء"]</a>
                     <button type="submit" class="btn btn-success">
                         <i class="bi bi-check-lg"></i>
-                        حفظ في الأدوية
+                        @ViewLocalizer["حفظ في الأدوية"]
                     </button>
                 </div>
             </form>
@@ -141,7 +141,7 @@
                 scientificNameInput.value = medicine.synonym || medicine.name || '';
                 descriptionInput.value = `RxNav ${medicine.termType || ''} - RxCUI ${medicine.rxCui || ''}`.trim(); // Description kept in English for RxNav data
                 results.innerHTML = '';
-                setState(`تم الاختيار: ${medicine.name}`);
+                setState(`@ViewLocalizer["تم الاختيار:"] ${medicine.name}`);
             };
 
             const renderResults = medicines => {
@@ -152,7 +152,7 @@
                     return;
                 }
 
-                setState(`تم العثور على ${medicines.length} نتيجة.`);
+                setState(`@ViewLocalizer["تم العثور على"] ${medicines.length} @ViewLocalizer["نتيجة."]`);
 
                 medicines.forEach(medicine => {
                     const button = document.createElement('button');
@@ -165,7 +165,7 @@
                     const icon = document.createElement('i');
 
                     title.textContent = medicine.name || '';
-                    meta.textContent = `${medicine.synonym || 'لا يوجد مرادف'} · ${medicine.termType || 'RxNav'} · RxCUI ${medicine.rxCui || ''}`;
+                    meta.textContent = `${medicine.synonym || '@ViewLocalizer["لا يوجد مرادف"]'} · ${medicine.termType || 'RxNav'} · RxCUI ${medicine.rxCui || ''}`;
                     icon.className = 'bi bi-plus-circle';
 
                     text.append(title, meta);
@@ -179,19 +179,19 @@
                 const query = searchInput.value.trim();
 
                 if (query.length < 2) {
-                    setState('اكتب على الأقل حرفين.');
+                    setState('@ViewLocalizer["اكتب على الأقل حرفين."]');
                     return;
                 }
 
                 searchButton.disabled = true;
-                setState('جاري البحث في RxNav...');
+                setState('@ViewLocalizer["جاري البحث في RxNav..."]');
                 results.innerHTML = '';
 
                 try {
                     const response = await fetch(`@Url.Action("SearchRxNav", "Medicines", new { area = "Admin" })?name=${encodeURIComponent(query)}`);
 
                     if (!response.ok) {
-                        throw new Error('فشل طلب RxNav.');
+                        throw new Error('@ViewLocalizer["فشل طلب RxNav."]');
                     }
 
                     renderResults(await response.json());

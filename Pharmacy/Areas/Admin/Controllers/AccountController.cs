@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Models;
 
@@ -15,6 +16,21 @@ namespace Pharmacy.Areas.Admin.Controllers
         public AccountController(IConfiguration configuration)
         {
             _configuration = configuration;
+        }
+
+        [AllowAnonymous]
+        public IActionResult SetLanguage(string culture, string returnUrl = "/")
+        {
+            var supported = new[] { "ar-EG", "en-US" };
+            if (Array.IndexOf(supported, culture) < 0)
+                culture = "ar-EG";
+
+            HttpContext.Response.Cookies.Append(
+                CookieRequestCultureProvider.DefaultCookieName,
+                CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+                new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) });
+
+            return LocalRedirect(returnUrl);
         }
 
         [HttpGet]
@@ -47,6 +63,8 @@ namespace Pharmacy.Areas.Admin.Controllers
                 ModelState.AddModelError(string.Empty, "اسم المستخدم أو كلمة المرور غير صحيحة.");
                 return View(model);
             }
+
+
 
             var claims = new List<Claim>
             {

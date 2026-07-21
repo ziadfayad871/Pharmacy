@@ -1,7 +1,7 @@
 @model Pharmacy.Models.LoginViewModel
 
 @{
-    ViewData["Title"] = "تسجيل دخول الإدارة";
+    ViewData["Title"] = ViewLocalizer["تسجيل دخول الإدارة"];
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
@@ -10,21 +10,21 @@
         <div class="auth-brand">
             <i class="bi bi-capsule-pill"></i>
             <div>
-                <span>صيدلية الوليد</span>
+                <span>@ViewLocalizer["صيدلية الوليد"]</span>
                 <strong>Admin Portal</strong>
             </div>
         </div>
 
         <form asp-area="Admin" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="auth-card">
             <div class="auth-heading">
-                <h1>مرحباً بعودتك</h1>
-                <p>سجل الدخول لإدارة الأدوية والمخزون والمبيعات والتقارير.</p>
+                <h1>@ViewLocalizer["مرحباً بعودتك"]</h1>
+                <p>@ViewLocalizer["سجل الدخول لإدارة الأدوية والمخزون والمبيعات والتقارير."]</p>
             </div>
 
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label asp-for="UserName" class="form-label">اسم المستخدم</label>
+                <label asp-for="UserName" class="form-label">@ViewLocalizer["اسم المستخدم"]</label>
                 <div class="input-with-icon">
                     <i class="bi bi-person"></i>
                     <input asp-for="UserName" class="form-control" autocomplete="username" />
@@ -33,7 +33,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Password" class="form-label">كلمة المرور</label>
+                <label asp-for="Password" class="form-label">@ViewLocalizer["كلمة المرور"]</label>
                 <div class="input-with-icon">
                     <i class="bi bi-lock"></i>
                     <input asp-for="Password" class="form-control" autocomplete="current-password" />
@@ -43,17 +43,17 @@
 
             <div class="form-check auth-check">
                 <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label">تذكرني</label>
+                <label asp-for="RememberMe" class="form-check-label">@ViewLocalizer["تذكرني"]</label>
             </div>
 
             <button type="submit" class="btn btn-primary auth-submit">
                 <i class="bi bi-box-arrow-in-right"></i>
-                تسجيل الدخول
+                @ViewLocalizer["تسجيل الدخول"]
             </button>
 
             <a asp-area="Customer" asp-controller="Store" asp-action="Index" class="auth-link">
                 <i class="bi bi-arrow-right"></i>
-                العودة إلى متجر العملاء
+                @ViewLocalizer["العودة إلى متجر العملاء"]
             </a>
         </form>
     </section>

@@ -1,25 +1,25 @@
 ﻿@model ErrorViewModel
 @{
-    ViewData["Title"] = "خطأ";
+    ViewData["Title"] = ViewLocalizer["خطأ"];
 }
 
-<h1 class="text-danger">خطأ</h1>
-<h2 class="text-danger">حدث خطأ أثناء معالجة طلبك.</h2>
+<h1 class="text-danger">@ViewLocalizer["خطأ"]</h1>
+<h2 class="text-danger">@ViewLocalizer["حدث خطأ أثناء معالجة طلبك."]</h2>
 
 @if (Model.ShowRequestId)
 {
     <p>
-        <strong>معرف الطلب:</strong> <code>@Model.RequestId</code>
+        <strong>@ViewLocalizer["معرف الطلب:"]</strong> <code>@Model.RequestId</code>
     </p>
 }
 
-<h3>وضع التطوير</h3>
+<h3>@ViewLocalizer["وضع التطوير"]</h3>
 <p>
-    التبديل إلى بيئة <strong>التطوير</strong> سيعرض معلومات أكثر تفصيلاً عن الخطأ الذي حدث.
+    @ViewLocalizer["التبديل إلى بيئة"] <strong>@ViewLocalizer["التطوير"]</strong> @ViewLocalizer["سيعرض معلومات أكثر تفصيلاً عن الخطأ الذي حدث."]
 </p>
 <p>
-    <strong>بيئة التطوير لا يجب تمكينها للتطبيقات المنشورة.</strong>
-    قد يؤدي ذلك إلى عرض معلومات حساسة من الاستثناءات للمستخدمين النهائيين.
-    للتصحيح المحلي، قم بتمكين بيئة <strong>التطوير</strong> عن طريق تعيين متغير البيئة <strong>ASPNETCORE_ENVIRONMENT</strong> إلى <strong>Development</strong>
-    وأعد تشغيل التطبيق.
+    <strong>@ViewLocalizer["بيئة التطوير لا يجب تمكينها للتطبيقات المنشورة."]</strong>
+    @ViewLocalizer["قد يؤدي ذلك إلى عرض معلومات حساسة من الاستثناءات للمستخدمين النهائيين."]
+    @ViewLocalizer["للتصحيح المحلي، قم بتمكين بيئة"] <strong>@ViewLocalizer["التطوير"]</strong> @ViewLocalizer["عن طريق تعيين متغير البيئة"] <strong>ASPNETCORE_ENVIRONMENT</strong> @ViewLocalizer["إلى"] <strong>Development</strong>
+    @ViewLocalizer["وأعد تشغيل التطبيق."]
 </p>

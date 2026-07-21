@@ -7,22 +7,22 @@
     <div class="col-lg-8">
         <div class="table-card">
             <div class="table-header">
-                <h4>آخر المبيعات</h4>
+                <h4>@ViewLocalizer["آخر المبيعات"]</h4>
             </div>
 
             <table class="table">
                 <thead>
                     <tr>
-                        <th>الفاتورة</th>
-                        <th>العميل</th>
-                        <th>الإجمالي</th>
-                        <th>الحالة</th>
+                        <th>@ViewLocalizer["الفاتورة"]</th>
+                        <th>@ViewLocalizer["العميل"]</th>
+                        <th>@ViewLocalizer["الإجمالي"]</th>
+                        <th>@ViewLocalizer["الحالة"]</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     <tr>
-                        <td colspan="4" class="text-muted">لا توجد مبيعات حتى الآن</td>
+                        <td colspan="4" class="text-muted">@ViewLocalizer["لا توجد مبيعات حتى الآن"]</td>
                     </tr>
                 </tbody>
             </table>
@@ -31,13 +31,13 @@
 
     <div class="col-lg-4">
         <div class="table-card">
-            <h4>مخزون منخفض</h4>
+            <h4>@ViewLocalizer["مخزون منخفض"]</h4>
 
             <table class="table">
                 <thead>
                     <tr>
-                        <th>الدواء</th>
-                        <th>المخزون</th>
+                        <th>@ViewLocalizer["الدواء"]</th>
+                        <th>@ViewLocalizer["المخزون"]</th>
                     </tr>
                 </thead>
 
@@ -45,7 +45,7 @@
                     @if (!lowStockMedicines.Any())
                     {
                         <tr>
-                            <td colspan="2" class="text-muted">لا توجد أدوية منخفضة المخزون</td>
+                            <td colspan="2" class="text-muted">@ViewLocalizer["لا توجد أدوية منخفضة المخزون"]</td>
                         </tr>
                     }
                     else

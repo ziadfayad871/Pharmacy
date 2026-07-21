@@ -14,7 +14,7 @@
 
         <div class="chart-card">
 
-            <h4>المبيعات الشهرية</h4>
+            <h4>@ViewLocalizer["المبيعات الشهرية"]</h4>
 
             <canvas id="salesChart"></canvas>
 
@@ -26,7 +26,7 @@
 
         <div class="chart-card">
 
-            <h4>تصنيفات الأدوية</h4>
+            <h4>@ViewLocalizer["تصنيفات الأدوية"]</h4>
 
             <canvas id="categoryChart"></canvas>
 
@@ -42,7 +42,7 @@
         data: {
             labels: @Html.Raw(monthlyLabelsJson),
             datasets: [{
-                label: "المبيعات",
+                label: "@ViewLocalizer["المبيعات"]",
                 data: @Html.Raw(monthlySalesJson),
                 borderWidth: 3,
                 tension: .4,

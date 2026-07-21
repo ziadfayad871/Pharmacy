@@ -10,11 +10,11 @@ namespace Pharmacy.Infrastructure.Data
             {
                 var categories = new List<Categories>
                 {
-                    new Categories { Name = "Pain Relief" },
-                    new Categories { Name = "Antibiotics" },
-                    new Categories { Name = "Vitamins" },
-                    new Categories { Name = "Diabetes" },
-                    new Categories { Name = "Heart" }
+                    new Categories { Name = "Pain Relief", Description = "مسكنات الألم ومضادات الالتهاب" },
+                    new Categories { Name = "Antibiotics", Description = "المضادات الحيوية لمكافحة البكتيريا" },
+                    new Categories { Name = "Vitamins", Description = "الفيتامينات والمكملات الغذائية" },
+                    new Categories { Name = "Diabetes", Description = "أدوية علاج السكري وضبط السكر" },
+                    new Categories { Name = "Heart", Description = "أدوية القلب وضغط الدم" }
                 };
 
                 context.Categories.AddRange(categories);

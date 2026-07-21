@@ -1,14 +1,14 @@
 ﻿@model Pharmacy.Domain.Entities.Medicines
 
 @{
-    ViewData["Title"] = "حذف الدواء";
+    ViewData["Title"] = ViewLocalizer["حذف الدواء"];
 }
 
 <div class="card shadow">
 
     <div class="card-header bg-danger text-white">
 
-        <h3>حذف الدواء</h3>
+        <h3>@ViewLocalizer["حذف الدواء"]</h3>
 
     </div>
 
@@ -16,11 +16,11 @@
 
         <h4>
 
-            هل أنت متأكد من حذف
+            @ViewLocalizer["هل أنت متأكد من حذف"]
 
             <strong>@Model.Name</strong>
 
-            ؟
+            @ViewLocalizer["؟"]
 
         </h4>
 
@@ -28,14 +28,14 @@
 
         <p>
 
-            الاسم العلمي :
+            @ViewLocalizer["الاسم العلمي :"]
             <strong>@Model.scientificName</strong>
 
         </p>
 
         <p>
 
-            السعر :
+            @ViewLocalizer["السعر :"]
             <strong>@Model.Price</strong>
 
         </p>
@@ -46,14 +46,14 @@
 
             <button class="btn btn-danger">
 
-                حذف
+                @ViewLocalizer["حذف"]
 
             </button>
 
             <a asp-action="Index"
                class="btn btn-secondary">
 
-                إلغاء
+                @ViewLocalizer["إلغاء"]
 
             </a>
 

@@ -1,7 +1,7 @@
 @model IEnumerable<Pharmacy.Domain.Entities.Medicines>
 
 @{
-    ViewData["Title"] = "الأدوية";
+    ViewData["Title"] = ViewLocalizer["الأدوية"];
 }
 
 <div class="dashboard">
@@ -16,20 +16,20 @@
             <div class="page-title">
                 <i class="bi bi-capsule"></i>
                 <div>
-                    <h2>الأدوية</h2>
-                    <span>إدارة المخزون والأسعار والتصنيفات وتواريخ انتهاء الصلاحية</span>
+                    <h2>@ViewLocalizer["الأدوية"]</h2>
+                    <span>@ViewLocalizer["إدارة المخزون والأسعار والتصنيفات وتواريخ انتهاء الصلاحية"]</span>
                 </div>
             </div>
 
             <div class="d-flex gap-2">
                 <a asp-action="StockUpdate" class="btn btn-primary">
                     <i class="bi bi-cloud-plus"></i>
-                    تحديث المخزون
+                    @ViewLocalizer["تحديث المخزون"]
                 </a>
 
                 <a asp-action="Create" class="btn btn-success">
                     <i class="bi bi-plus-lg"></i>
-                    إضافة دواء
+                    @ViewLocalizer["إضافة دواء"]
                 </a>
             </div>
         </div>
@@ -40,15 +40,15 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>الصورة</th>
-                            <th>الاسم</th>
-                            <th>الاسم العلمي</th>
-                            <th>التصنيف</th>
-                            <th>المصنع</th>
-                            <th>السعر</th>
-                            <th>المخزون</th>
-                            <th>تاريخ انتهاء الصلاحية</th>
-                            <th>الإجراءات</th>
+                            <th>@ViewLocalizer["الصورة"]</th>
+                            <th>@ViewLocalizer["الاسم"]</th>
+                            <th>@ViewLocalizer["الاسم العلمي"]</th>
+                            <th>@ViewLocalizer["التصنيف"]</th>
+                            <th>@ViewLocalizer["المصنع"]</th>
+                            <th>@ViewLocalizer["السعر"]</th>
+                            <th>@ViewLocalizer["المخزون"]</th>
+                            <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
+                            <th>@ViewLocalizer["الإجراءات"]</th>
                         </tr>
                     </thead>
 

@@ -1,0 +1,444 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="بحث..." xml:space="preserve">
+    <value>Search...</value>
+  </data>
+  <data name="الإشعارات" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="تحديد الكل كمقروء" xml:space="preserve">
+    <value>Mark All Read</value>
+  </data>
+  <data name="لا توجد إشعارات" xml:space="preserve">
+    <value>No notifications</value>
+  </data>
+  <data name="الرسائل" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="لا توجد رسائل" xml:space="preserve">
+    <value>No messages</value>
+  </data>
+  <data name="مدير" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="صيدلي" xml:space="preserve">
+    <value>Pharmacist</value>
+  </data>
+  <data name="تسجيل الخروج" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="صيدلية الوليد" xml:space="preserve">
+    <value>Alwaleed Pharmacy</value>
+  </data>
+  <data name="فتح/إغلاق القائمة" xml:space="preserve">
+    <value>Toggle menu</value>
+  </data>
+  <data name="لوحة التحكم" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="الأدوية" xml:space="preserve">
+    <value>Medicines</value>
+  </data>
+  <data name="تحديث المخزون" xml:space="preserve">
+    <value>Stock Update</value>
+  </data>
+  <data name="التصنيفات" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="المصنعون" xml:space="preserve">
+    <value>Manufacturers</value>
+  </data>
+  <data name="الموردون" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
+  <data name="العملاء" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="المبيعات" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="المشتريات" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="المخزون" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="التقارير" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="الموظفون" xml:space="preserve">
+    <value>Employees</value>
+  </data>
+  <data name="واجهة العميل" xml:space="preserve">
+    <value>Customer Store</value>
+  </data>
+  <data name="إجمالي الأدوية" xml:space="preserve">
+    <value>Total Medicines</value>
+  </data>
+  <data name="متجر العملاء" xml:space="preserve">
+    <value>Customer Store</value>
+  </data>
+  <data name="مخزون منخفض" xml:space="preserve">
+    <value>Low Stock</value>
+  </data>
+  <data name="الإيرادات" xml:space="preserve">
+    <value>Revenue</value>
+  </data>
+  <data name="المبيعات الشهرية" xml:space="preserve">
+    <value>Monthly Sales</value>
+  </data>
+  <data name="تصنيفات الأدوية" xml:space="preserve">
+    <value>Medicine Categories</value>
+  </data>
+  <data name="آخر المبيعات" xml:space="preserve">
+    <value>Latest Sales</value>
+  </data>
+  <data name="الفاتورة" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="العميل" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="الإجمالي" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="الحالة" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="لا توجد مبيعات حتى الآن" xml:space="preserve">
+    <value>No sales yet</value>
+  </data>
+  <data name="الدواء" xml:space="preserve">
+    <value>Medicine</value>
+  </data>
+  <data name="لا توجد أدوية منخفضة المخزون" xml:space="preserve">
+    <value>No low-stock medicines</value>
+  </data>
+  <data name="إدارة تصنيفات الأدوية" xml:space="preserve">
+    <value>Manage medicine categories</value>
+  </data>
+  <data name="إنشاء تصنيف" xml:space="preserve">
+    <value>Create Category</value>
+  </data>
+  <data name="#" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="اسم التصنيف" xml:space="preserve">
+    <value>Category Name</value>
+  </data>
+  <data name="الوصف" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="الإجراءات" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="إضافة تصنيف دوائي جديد" xml:space="preserve">
+    <value>Add a new medicine category</value>
+  </data>
+  <data name="إلغاء" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="حفظ" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="تعديل التصنيف" xml:space="preserve">
+    <value>Edit Category</value>
+  </data>
+  <data name="تحديث بيانات التصنيف الدوائي" xml:space="preserve">
+    <value>Update medicine category data</value>
+  </data>
+  <data name="تحديث" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="حذف التصنيف" xml:space="preserve">
+    <value>Delete Category</value>
+  </data>
+  <data name="هل أنت متأكد من حذف التصنيف" xml:space="preserve">
+    <value>Are you sure you want to delete the category</value>
+  </data>
+  <data name="الوصف :" xml:space="preserve">
+    <value>Description:</value>
+  </data>
+  <data name="حذف" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="إدارة المخزون والأسعار والتصنيفات وتواريخ انتهاء الصلاحية" xml:space="preserve">
+    <value>Manage inventory, prices, categories and expiry dates</value>
+  </data>
+  <data name="إضافة دواء" xml:space="preserve">
+    <value>Add Medicine</value>
+  </data>
+  <data name="الصورة" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="الاسم" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="الاسم العلمي" xml:space="preserve">
+    <value>Scientific Name</value>
+  </data>
+  <data name="التصنيف" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="المصنع" xml:space="preserve">
+    <value>Manufacturer</value>
+  </data>
+  <data name="السعر" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="تاريخ انتهاء الصلاحية" xml:space="preserve">
+    <value>Expiry Date</value>
+  </data>
+  <data name="إنشاء سجل دواء جديد" xml:space="preserve">
+    <value>Create a new medicine record</value>
+  </data>
+  <data name="صورة الدواء" xml:space="preserve">
+    <value>Medicine Image</value>
+  </data>
+  <data name="أسقط الصورة هنا أو تصفح الملفات" xml:space="preserve">
+    <value>Drop image here or browse files</value>
+  </data>
+  <data name="JPG, PNG, GIF, أو WEBP" xml:space="preserve">
+    <value>JPG, PNG, GIF, or WEBP</value>
+  </data>
+  <data name="اختر التصنيف" xml:space="preserve">
+    <value>Select Category</value>
+  </data>
+  <data name="اختر المصنع" xml:space="preserve">
+    <value>Select Manufacturer</value>
+  </data>
+  <data name="تعديل الدواء" xml:space="preserve">
+    <value>Edit Medicine</value>
+  </data>
+  <data name="تحديث تفاصيل الدواء وإعدادات المخزون" xml:space="preserve">
+    <value>Update medicine details and stock settings</value>
+  </data>
+  <data name="أسقط صورة جديدة هنا أو تصفح الملفات" xml:space="preserve">
+    <value>Drop a new image here or browse files</value>
+  </data>
+  <data name="حذف الدواء" xml:space="preserve">
+    <value>Delete Medicine</value>
+  </data>
+  <data name="هل أنت متأكد من حذف" xml:space="preserve">
+    <value>Are you sure you want to delete</value>
+  </data>
+  <data name="الاسم العلمي :" xml:space="preserve">
+    <value>Scientific Name:</value>
+  </data>
+  <data name="السعر :" xml:space="preserve">
+    <value>Price:</value>
+  </data>
+  <data name="ابحث في RxNav، اختر دواءً، ثم احفظ السعر والمخزون" xml:space="preserve">
+    <value>Search RxNav, select a medicine, then save price and stock</value>
+  </data>
+  <data name="ابحث عن دواء في RxNav" xml:space="preserve">
+    <value>Search for a medicine in RxNav</value>
+  </data>
+  <data name="مثال: amoxicillin" xml:space="preserve">
+    <value>Example: amoxicillin</value>
+  </data>
+  <data name="بحث" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="الدواء المختار" xml:space="preserve">
+    <value>Selected Medicine</value>
+  </data>
+  <data name="سعر البيع" xml:space="preserve">
+    <value>Selling Price</value>
+  </data>
+  <data name="سعر الشراء" xml:space="preserve">
+    <value>Purchase Price</value>
+  </data>
+  <data name="الكمية المضافة" xml:space="preserve">
+    <value>Quantity Added</value>
+  </data>
+  <data name="الكمية المضافة يجب أن تكون بين 1 و 999999" xml:space="preserve">
+    <value>Quantity added must be between 1 and 999999</value>
+  </data>
+  <data name="الحد الأدنى للمخزون" xml:space="preserve">
+    <value>Minimum Stock</value>
+  </data>
+  <data name="الحد الأدنى يجب أن يكون بين 0 و 999999" xml:space="preserve">
+    <value>Minimum stock must be between 0 and 999999</value>
+  </data>
+  <data name="ملاحظات" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="حفظ في الأدوية" xml:space="preserve">
+    <value>Save to Medicines</value>
+  </data>
+  <data name="اكتب على الأقل حرفين." xml:space="preserve">
+    <value>Type at least 2 characters.</value>
+  </data>
+  <data name="جاري البحث في RxNav..." xml:space="preserve">
+    <value>Searching RxNav...</value>
+  </data>
+  <data name="فشل طلب RxNav." xml:space="preserve">
+    <value>RxNav request failed.</value>
+  </data>
+  <data name="لا يوجد مرادف" xml:space="preserve">
+    <value>No synonym</value>
+  </data>
+  <data name="تم الاختيار:" xml:space="preserve">
+    <value>Selected:</value>
+  </data>
+  <data name="تم العثور على" xml:space="preserve">
+    <value>Found</value>
+  </data>
+  <data name="نتيجة." xml:space="preserve">
+    <value>result(s).</value>
+  </data>
+  <data name="تسجيل دخول الإدارة" xml:space="preserve">
+    <value>Admin Login</value>
+  </data>
+  <data name="مرحباً بعودتك" xml:space="preserve">
+    <value>Welcome Back</value>
+  </data>
+  <data name="سجل الدخول لإدارة الأدوية والمخزون والمبيعات والتقارير." xml:space="preserve">
+    <value>Login to manage medicines, inventory, sales and reports.</value>
+  </data>
+  <data name="اسم المستخدم" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="كلمة المرور" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="تذكرني" xml:space="preserve">
+    <value>Remember Me</value>
+  </data>
+  <data name="تسجيل الدخول" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="العودة إلى متجر العملاء" xml:space="preserve">
+    <value>Back to Customer Store</value>
+  </data>
+  <data name="اسم المستخدم أو كلمة المرور غير صحيحة." xml:space="preserve">
+    <value>Invalid username or password.</value>
+  </data>
+  <data name="خطأ" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="حدث خطأ أثناء معالجة طلبك." xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="معرف الطلب:" xml:space="preserve">
+    <value>Request ID:</value>
+  </data>
+  <data name="وضع التطوير" xml:space="preserve">
+    <value>Development Mode</value>
+  </data>
+  <data name="التبديل إلى بيئة التطوير سيعرض معلومات أكثر تفصيلاً عن الخطأ الذي حدث." xml:space="preserve">
+    <value>Switching to the development environment displays more detailed error information.</value>
+  </data>
+  <data name="بيئة التطوير لا يجب تمكينها للتطبيقات المنشورة." xml:space="preserve">
+    <value>The development environment shouldn't be enabled for deployed applications.</value>
+  </data>
+  <data name="قد يؤدي ذلك إلى عرض معلومات حساسة من الاستثناءات للمستخدمين النهائيين." xml:space="preserve">
+    <value>It can result in displaying sensitive information from exceptions to end users.</value>
+  </data>
+  <data name="للتصحيح المحلي، قم بتمكين بيئة التطوير عن طريق تعيين متغير البيئة ASPNETCORE_ENVIRONMENT إلى Development وأعد تشغيل التطبيق." xml:space="preserve">
+    <value>For local debugging, enable the development environment by setting the ASPNETCORE_ENVIRONMENT environment variable to Development and restarting the app.</value>
+  </data>
+  <data name="إدارة سجلات الموردين من هنا." xml:space="preserve">
+    <value>Manage supplier records from here.</value>
+  </data>
+  <data name="إدارة المبيعات والفواتير من هنا." xml:space="preserve">
+    <value>Manage sales and invoices from here.</value>
+  </data>
+  <data name="إدارة أوامر الشراء ومخزون الموردين من هنا." xml:space="preserve">
+    <value>Manage purchase orders and supplier inventory from here.</value>
+  </data>
+  <data name="إدارة مصنعي الأدوية من هنا." xml:space="preserve">
+    <value>Manage medicine manufacturers from here.</value>
+  </data>
+  <data name="إدارة موظفي الصيدلية من هنا." xml:space="preserve">
+    <value>Manage pharmacy employees from here.</value>
+  </data>
+  <data name="مراجعة تقارير الصيدلية وملخصات الأداء من هنا." xml:space="preserve">
+    <value>Review pharmacy reports and performance summaries from here.</value>
+  </data>
+  <data name="تتبع حركة المخزون والنشاط من هنا." xml:space="preserve">
+    <value>Track inventory movement and activity from here.</value>
+  </data>
+  <data name="اسم الدواء" xml:space="preserve">
+    <value>Medicine Name</value>
+  </data>
+  <data name="اسم الدواء مطلوب" xml:space="preserve">
+    <value>Medicine name is required</value>
+  </data>
+  <data name="سعر البيع مطلوب" xml:space="preserve">
+    <value>Selling price is required</value>
+  </data>
+  <data name="السعر يجب أن يكون بين 0.01 و 999999" xml:space="preserve">
+    <value>Price must be between 0.01 and 999999</value>
+  </data>
+  <data name="سعر الشراء يجب أن يكون بين 0 و 999999" xml:space="preserve">
+    <value>Purchase price must be between 0 and 999999</value>
+  </data>
+  <data name="كمية المخزون" xml:space="preserve">
+    <value>Stock Quantity</value>
+  </data>
+  <data name="كمية المخزون مطلوبة" xml:space="preserve">
+    <value>Stock quantity is required</value>
+  </data>
+  <data name="الكمية يجب أن تكون بين 0 و 999999" xml:space="preserve">
+    <value>Quantity must be between 0 and 999999</value>
+  </data>
+  <data name="تاريخ انتهاء الصلاحية مطلوب" xml:space="preserve">
+    <value>Expiry date is required</value>
+  </data>
+  <data name="يرجى اختيار تصنيف" xml:space="preserve">
+    <value>Please select a category</value>
+  </data>
+  <data name="يرجى اختيار مصنع" xml:space="preserve">
+    <value>Please select a manufacturer</value>
+  </data>
+  <data name="اسم التصنيف مطلوب" xml:space="preserve">
+    <value>Category name is required</value>
+  </data>
+  <data name="تم إضافة الدواء بنجاح." xml:space="preserve">
+    <value>Medicine added successfully.</value>
+  </data>
+  <data name="تم إضافة الدواء إلى المخزون بنجاح." xml:space="preserve">
+    <value>Medicine added to stock successfully.</value>
+  </data>
+  <data name="تم تحديث مخزون الدواء بنجاح." xml:space="preserve">
+    <value>Medicine stock updated successfully.</value>
+  </data>
+  <data name="Medicine deleted successfully." xml:space="preserve">
+    <value>Medicine deleted successfully.</value>
+  </data>
+  <data name="مستورد من RxNav." xml:space="preserve">
+    <value>Imported from RxNav.</value>
+  </data>
+  <data name="عميل نقدي" xml:space="preserve">
+    <value>Cash Customer</value>
+  </data>
+  <data name="اللغة" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="العربية" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+  <data name="الإنجليزية" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="اسم المستخدم مطلوب" xml:space="preserve">
+    <value>Username is required</value>
+  </data>
+  <data name="كلمة المرور مطلوبة" xml:space="preserve">
+    <value>Password is required</value>
+  </data>
+</root>

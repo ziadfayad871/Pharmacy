@@ -1,5 +1,63 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model Pharmacy.Domain.Entities.Categories
+
 @{
+    ViewData["Title"] = ViewLocalizer["تعديل التصنيف"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-pencil-square"></i>
+                <div>
+                    <h2>@ViewLocalizer["تعديل التصنيف"]</h2>
+                    <span>@ViewLocalizer["تحديث بيانات التصنيف الدوائي"]</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                <input asp-for="Id" hidden />
+
+                <div class="form-grid">
+                    <div>
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-light">
+                        @ViewLocalizer["إلغاء"]
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        @ViewLocalizer["تحديث"]
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }
