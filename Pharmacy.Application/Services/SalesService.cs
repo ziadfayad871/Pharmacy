@@ -47,5 +47,18 @@ namespace Pharmacy.Application.Services
 
             _medicineRepository.Save();
         }
+        public void Updatestock(Medicines medicine)
+        {
+            if (medicine == null)
+            {
+                throw new ArgumentNullException(nameof(medicine));
+            }
+
+            var med = medicine.StockQuantity - 1;
+
+            _medicineRepository.Update(medicine);
+            _medicineRepository.Save();
+        }
+
     }
 }

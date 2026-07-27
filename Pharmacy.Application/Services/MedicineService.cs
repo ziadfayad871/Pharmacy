@@ -53,5 +53,6 @@ namespace Pharmacy.Application.Services
             _medicineRepository.Update(medicine);
             _medicineRepository.Save();
         }
+       
     }
 }
