@@ -80,27 +80,18 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-        [HttpGet]
-        public IActionResult Delete(int id)
+        [HttpPost]
+        [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteConfirmed(int id)
         {
             var category = _categoryRepository.GetById(id);
             if (category == null)
-            {
                 return NotFound();
-            }
-            return View(category);
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Delete(int id, Categories category)
-        {
-            if (id != category.Id)
-            {
-                return NotFound();
-            }
 
-           _categoryRepository.DeleteById(category);
+            _categoryRepository.DeleteById(category);
             _categoryRepository.Save();
+            TempData["Message"] = "تم حذف التصنيف بنجاح.";
             return RedirectToAction(nameof(Index));
         }
     }

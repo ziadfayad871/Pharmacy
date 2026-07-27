@@ -1,4 +1,14 @@
 ﻿//==============================
+// Bootstrap Tooltips
+//==============================
+document.addEventListener('DOMContentLoaded', function () {
+    const tooltipTriggers = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltipTriggers.forEach(function (el) {
+        new bootstrap.Tooltip(el);
+    });
+});
+
+//==============================
 // Sidebar Toggle (Collapse)
 //==============================
 

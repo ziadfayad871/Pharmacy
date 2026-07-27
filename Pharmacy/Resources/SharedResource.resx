@@ -441,4 +441,100 @@
   <data name="كلمة المرور مطلوبة" xml:space="preserve">
     <value>كلمة المرور مطلوبة</value>
   </data>
+  <data name="تأكيد الحذف" xml:space="preserve">
+    <value>تأكيد الحذف</value>
+  </data>
+  <data name="تم حذف التصنيف بنجاح." xml:space="preserve">
+    <value>تم حذف التصنيف بنجاح.</value>
+  </data>
+  <data name="إدارة الأدوية" xml:space="preserve">
+    <value>إدارة الأدوية</value>
+  </data>
+  <data name="إضافة مصنع" xml:space="preserve">
+    <value>إضافة مصنع</value>
+  </data>
+  <data name="إضافة مصنع دوائي جديد" xml:space="preserve">
+    <value>إضافة مصنع دوائي جديد</value>
+  </data>
+  <data name="اسم المصنع" xml:space="preserve">
+    <value>اسم المصنع</value>
+  </data>
+  <data name="رقم الهاتف" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="تعديل المصنع" xml:space="preserve">
+    <value>تعديل المصنع</value>
+  </data>
+  <data name="تحديث بيانات المصنع الدوائي" xml:space="preserve">
+    <value>تحديث بيانات المصنع الدوائي</value>
+  </data>
+  <data name="حذف المصنع" xml:space="preserve">
+    <value>حذف المصنع</value>
+  </data>
+  <data name="هل أنت متأكد من حذف المصنع" xml:space="preserve">
+    <value>هل أنت متأكد من حذف المصنع</value>
+  </data>
+  <data name="رقم الهاتف :" xml:space="preserve">
+    <value>رقم الهاتف :</value>
+  </data>
+  <data name="اسم المصنع مطلوب" xml:space="preserve">
+    <value>اسم المصنع مطلوب</value>
+  </data>
+  <data name="تم إضافة المصنع بنجاح." xml:space="preserve">
+    <value>تم إضافة المصنع بنجاح.</value>
+  </data>
+  <data name="تم تحديث المصنع بنجاح." xml:space="preserve">
+    <value>تم تحديث المصنع بنجاح.</value>
+  </data>
+  <data name="تم حذف المصنع بنجاح." xml:space="preserve">
+    <value>تم حذف المصنع بنجاح.</value>
+  </data>
+  <data name="اسم المورد" xml:space="preserve">
+    <value>اسم المورد</value>
+  </data>
+  <data name="العنوان" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="إضافة مورد" xml:space="preserve">
+    <value>إضافة مورد</value>
+  </data>
+  <data name="إضافة مورد جديد" xml:space="preserve">
+    <value>إضافة مورد جديد</value>
+  </data>
+  <data name="تعديل المورد" xml:space="preserve">
+    <value>تعديل المورد</value>
+  </data>
+  <data name="تحديث بيانات المورد" xml:space="preserve">
+    <value>تحديث بيانات المورد</value>
+  </data>
+  <data name="حذف المورد" xml:space="preserve">
+    <value>حذف المورد</value>
+  </data>
+  <data name="هل أنت متأكد من حذف المورد" xml:space="preserve">
+    <value>هل أنت متأكد من حذف المورد</value>
+  </data>
+  <data name="تم إضافة المورد بنجاح." xml:space="preserve">
+    <value>تم إضافة المورد بنجاح.</value>
+  </data>
+  <data name="تم تحديث المورد بنجاح." xml:space="preserve">
+    <value>تم تحديث المورد بنجاح.</value>
+  </data>
+  <data name="تم حذف المورد بنجاح." xml:space="preserve">
+    <value>تم حذف المورد بنجاح.</value>
+  </data>
+  <data name="العنوان :" xml:space="preserve">
+    <value>العنوان :</value>
+  </data>
+  <data name="تم تحديث الدواء بنجاح." xml:space="preserve">
+    <value>تم تحديث الدواء بنجاح.</value>
+  </data>
+  <data name="إدارة التصنيفات والمصنعين" xml:space="preserve">
+    <value>إدارة التصنيفات والمصنعين</value>
+  </data>
+  <data name="المبيعات والعملاء" xml:space="preserve">
+    <value>المبيعات والعملاء</value>
+  </data>
+  <data name="المشتريات والموردين" xml:space="preserve">
+    <value>المشتريات والموردين</value>
+  </data>
 </root>

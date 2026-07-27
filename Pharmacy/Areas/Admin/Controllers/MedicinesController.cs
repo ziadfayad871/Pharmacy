@@ -127,15 +127,20 @@ namespace Pharmacy.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Medicines medicine, IFormFile? imageFile)
         {
-            
-            
+            try
+            {
                 medicine.Image = await SaveMedicineImageAsync(imageFile);
                 _medicineService.AddMedicine(medicine);
 
                 TempData["Message"] = "تم إضافة الدواء بنجاح.";
                 return RedirectToAction(nameof(Index));
-            
-            
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                PopulateMedicineLookups();
+                return View("CreateMedicine", medicine);
+            }
         }
 
         [HttpGet]
@@ -154,6 +159,8 @@ namespace Pharmacy.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Medicines medicine, IFormFile? imageFile)
         {
+            try
+            {
                 if (imageFile != null && imageFile.Length > 0)
                 {
                     var oldImage = medicine.Image;
@@ -162,22 +169,16 @@ namespace Pharmacy.Areas.Admin.Controllers
                 }
 
                 _medicineService.UpdateMedicine(medicine);
-            
 
-        TempData["Message"] = "تم إضافة الدواء بنجاح.";
-
-            return RedirectToAction(nameof(Index));
-        }
-
-        [HttpGet]
-        public IActionResult Delete(int id)
-        {
-            var medicine = _medicineRepository.GetById(id);
-
-            if (medicine == null)
-                return NotFound();
-
-            return View("DeleteMedicine", medicine);
+                TempData["Message"] = "تم تحديث الدواء بنجاح.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                PopulateMedicineLookups(medicine.CategoryId, medicine.ManufacturerId);
+                return View("EditMedicine", medicine);
+            }
         }
 
         [HttpPost]

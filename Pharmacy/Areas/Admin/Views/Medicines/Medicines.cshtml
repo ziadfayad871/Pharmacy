@@ -22,12 +22,12 @@
             </div>
 
             <div class="d-flex gap-2">
-                <a asp-action="StockUpdate" class="btn btn-primary">
+                <a asp-action="StockUpdate" class="btn btn-primary" title="@ViewLocalizer["تحديث المخزون"]" data-bs-toggle="tooltip">
                     <i class="bi bi-cloud-plus"></i>
                     @ViewLocalizer["تحديث المخزون"]
                 </a>
 
-                <a asp-action="Create" class="btn btn-success">
+                <a asp-action="Create" class="btn btn-success" title="@ViewLocalizer["إضافة دواء"]" data-bs-toggle="tooltip">
                     <i class="bi bi-plus-lg"></i>
                     @ViewLocalizer["إضافة دواء"]
                 </a>
@@ -91,13 +91,16 @@
                                 <td>@item.ExpiryDate.ToShortDateString()</td>
                                 <td>
                                     <div class="d-flex gap-2">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="@ViewLocalizer["تعديل الدواء"]" data-bs-toggle="tooltip">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
 
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">
+                                        <button type="button" class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-id="@item.Id" data-name="@item.Name"
+                                                title="@ViewLocalizer["حذف الدواء"]">
                                             <i class="bi bi-trash"></i>
-                                        </a>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -111,3 +114,38 @@
     </main>
 
 </div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">@ViewLocalizer["تأكيد الحذف"]</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>@ViewLocalizer["هل أنت متأكد من حذف"] <strong id="deleteItemName"></strong>@ViewLocalizer["؟"]</p>
+            </div>
+            <div class="modal-footer">
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" name="id" id="deleteItemId" />
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@ViewLocalizer["إلغاء"]</button>
+                    <button type="submit" class="btn btn-danger">@ViewLocalizer["حذف"]</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                document.getElementById('deleteItemId').value = button.getAttribute('data-id');
+                document.getElementById('deleteItemName').textContent = button.getAttribute('data-name');
+            });
+        }
+    </script>
+}

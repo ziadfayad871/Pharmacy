@@ -9,6 +9,11 @@ body {
     background: #f4f7fe;
 }
 
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
 /* ===========================
         Sidebar
 =========================== */
@@ -31,7 +36,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 40px;
+    margin-bottom: 24px;
 }
 
 .logo {
@@ -95,8 +100,10 @@ body {
 .content {
     margin-left: 260px;
     width: calc(100% - 260px);
-    padding: 30px;
+    padding: 20px 30px;
     transition: margin-left .3s ease, width .3s ease;
+    overflow-y: auto;
+    height: 100vh;
 }
 
 /*==========================
@@ -107,7 +114,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 35px;
+    margin-bottom: 20px;
 }
 
 .topbar-left {
@@ -301,9 +308,9 @@ body {
 
 .table-card {
     background: white;
-    padding: 25px;
+    padding: 20px;
     border-radius: 18px;
-    margin-top: 25px;
+    margin-top: 16px;
     box-shadow: 0 10px 25px rgba(0,0,0,.08);
 }
 
@@ -349,7 +356,7 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    margin-bottom: 22px;
+    margin-bottom: 14px;
 }
 
 .page-title {
@@ -997,6 +1004,7 @@ body.sidebar-collapsed .sidebar .menu a i {
 body.sidebar-collapsed .content {
     margin-left: 72px;
     width: calc(100% - 72px);
+    height: 100vh;
 }
 
 [dir="rtl"] body.sidebar-collapsed .content {
@@ -1021,7 +1029,9 @@ body.sidebar-collapsed .content {
     .content {
         width: 100%;
         margin-left: 0;
-        padding: 20px;
+        padding: 16px;
+        height: auto;
+        overflow-y: visible;
     }
 
     [dir="rtl"] .content {
@@ -1233,4 +1243,227 @@ body.sidebar-collapsed .content {
 [dir="rtl"] .notif-item.unread {
     border-right: none;
     border-left: 3px solid #2563EB;
+}
+
+/* ==========================
+        Sidebar Dropdown
+    ========================== */
+
+.nav-dropdown {
+    list-style: none;
+}
+
+.nav-dropdown details {
+    display: block;
+}
+
+.nav-dropdown summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+    padding: 14px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .3s;
+    white-space: nowrap;
+    list-style: none;
+    user-select: none;
+}
+
+.nav-dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-dropdown summary::marker {
+    display: none;
+    content: '';
+}
+
+.nav-dropdown summary:hover {
+    background: rgba(255, 255, 255, .12);
+    transform: translateX(5px);
+}
+
+.nav-dropdown summary i:first-child {
+    font-size: 20px;
+    flex-shrink: 0;
+    min-width: 20px;
+    text-align: center;
+}
+
+.dropdown-arrow {
+    margin-right: 0;
+    margin-left: auto;
+    font-size: 14px !important;
+    transition: transform .3s ease;
+    min-width: auto !important;
+    flex-shrink: 0;
+}
+
+.nav-dropdown details[open] .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.nav-dropdown.active > details > summary {
+    background: #2563EB;
+}
+
+.sub-menu {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0 10px;
+}
+
+.sub-menu li {
+    margin-bottom: 4px;
+}
+
+.sub-menu li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(255, 255, 255, .8);
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    transition: .3s;
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.sub-menu li a:hover {
+    color: white;
+    background: rgba(255, 255, 255, .1);
+}
+
+.sub-menu li.active a {
+    color: white;
+    background: rgba(37, 99, 235, .5);
+}
+
+.sub-menu li a i {
+    font-size: 17px;
+    flex-shrink: 0;
+    min-width: 18px;
+    text-align: center;
+}
+
+[dir="rtl"] .nav-dropdown summary:hover {
+    transform: translateX(-5px);
+}
+
+[dir="rtl"] .sub-menu {
+    margin: 4px 10px 0 0;
+}
+
+[dir="rtl"] .dropdown-arrow {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+/* Collapsed sidebar – dropdown */
+body.sidebar-collapsed .nav-dropdown details > summary > .sidebar-text {
+    display: none;
+}
+
+body.sidebar-collapsed .nav-dropdown details > summary > .dropdown-arrow {
+    display: none;
+}
+
+body.sidebar-collapsed .nav-dropdown details:not([open]) summary {
+    justify-content: center;
+    padding: 14px 0;
+    gap: 0;
+}
+
+body.sidebar-collapsed .nav-dropdown details[open] summary {
+    justify-content: center;
+    padding: 14px 0;
+    gap: 0;
+}
+
+body.sidebar-collapsed .nav-dropdown details[open] summary .sidebar-text {
+    display: none;
+}
+
+body.sidebar-collapsed .nav-dropdown details[open] summary .dropdown-arrow {
+    display: none;
+}
+
+body.sidebar-collapsed .sub-menu {
+    display: none;
+}
+
+body.sidebar-collapsed .nav-dropdown details[open] .sub-menu {
+    display: none;
+}
+
+/* ==========================
+        Modal Fixes
+    ========================== */
+
+.modal-dialog {
+    max-height: calc(100vh - 40px);
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.modal-content {
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    max-height: calc(100vh - 160px);
+}
+
+.modal-header,
+.modal-footer {
+    flex: 0 0 auto;
+}
+
+.form-actions {
+    margin-top: 16px;
+}
+
+.form-grid {
+    gap: 14px 18px;
+}
+
+.page-title i {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+}
+
+.page-title h2 {
+    font-size: 20px;
+}
+
+.table-card {
+    padding: 16px 20px;
+}
+
+.menu li {
+    margin-bottom: 6px;
+}
+
+.menu a {
+    padding: 10px 16px;
+}
+
+.sidebar-header {
+    margin-bottom: 18px;
+}
+
+.logo {
+    font-size: 18px;
+}
+
+.logo i {
+    font-size: 26px;
 }

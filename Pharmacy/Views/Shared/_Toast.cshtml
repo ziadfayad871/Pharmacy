@@ -3,7 +3,7 @@
     <div id="toastData" data-message="@TempData["Message"]" data-type="success"></div>
 }
 
-<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index:9999">
+<div id="toastContainer" style="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none">
 </div>
 
 <script>
@@ -15,34 +15,38 @@
         const type = data.getAttribute('data-type') || 'success';
 
         const container = document.getElementById('toastContainer');
-        const toastId = 'toast-' + Date.now();
 
         const colors = {
-            success: '#10B981',
-            danger: '#EF4444',
-            warning: '#F59E0B',
-            info: '#2563EB'
+            success: { bg: '#ECFDF5', border: '#10B981', icon: '#059669', text: '#065F46' },
+            danger: { bg: '#FEF2F2', border: '#EF4444', icon: '#DC2626', text: '#991B1B' },
+            warning: { bg: '#FFFBEB', border: '#F59E0B', icon: '#D97706', text: '#92400E' },
+            info: { bg: '#EFF6FF', border: '#3B82F6', icon: '#2563EB', text: '#1E40AF' }
         };
 
-        const bgColor = colors[type] || colors.success;
+        const c = colors[type] || colors.success;
 
-        const html = `
-            <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true" style="min-width:320px">
-                <div class="d-flex align-items-center" style="background:${bgColor};color:white;border-radius:0.375rem">
-                    <div class="toast-body d-flex align-items-center gap-2" style="font-size:14px">
-                        <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : type === 'danger' ? 'bi-x-circle-fill' : type === 'warning' ? 'bi-exclamation-circle-fill' : 'bi-info-circle-fill'}"></i>
-                        ${message}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2" data-bs-dismiss="toast"></button>
-                </div>
-            </div>`;
+        const el = document.createElement('div');
+        el.style.cssText = `display:flex;align-items:center;gap:10px;background:${c.bg};color:${c.text};border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.08);padding:12px 18px;min-width:340px;max-width:460px;border:1px solid ${c.border};font-size:14px;pointer-events:auto;opacity:0;transform:translateY(-8px);transition:all 0.25s ease`;
+        el.innerHTML = `
+            <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : type === 'danger' ? 'bi-x-circle-fill' : type === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill'}" style="color:${c.icon};font-size:18px;flex-shrink:0"></i>
+            <span style="flex:1;line-height:1.4">${message}</span>
+            <button onclick="this.parentElement.remove()" style="background:none;border:none;color:${c.text};font-size:16px;padding:0 0 0 8px;cursor:pointer;line-height:1;opacity:0.5;flex-shrink:0">&times;</button>
+        `;
 
-        container.insertAdjacentHTML('beforeend', html);
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        });
 
-        const toastEl = document.getElementById(toastId);
-        const toast = new bootstrap.Toast(toastEl, { delay: 4000, animation: true });
-        toast.show();
+        const hide = () => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-8px)';
+            setTimeout(() => el.remove(), 250);
+        };
 
-        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+        el.addEventListener('click', hide);
+
+        setTimeout(hide, 4000);
     })();
 </script>
