@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Pharmacy.Application.Services;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
@@ -50,20 +51,13 @@ namespace Pharmacy.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Sales sale )
         {
-           
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
                 return View(sale);
+                
             }
-            foreach (var item in sale.SaleDetails)
-            {
-                var medo = _medicineService.GetById(item.SaleId); 
-                medo.StockQuantity -= item.Quantity;
-                _medicineService.Update(medo);
-            }
-            _medicineService.Save();
-            _salesrepo.Add(sale);
-            _salesrepo.Save();
+            _SalesServices.AddSales(sale);
+
             return RedirectToAction(nameof(Index));
 
         }

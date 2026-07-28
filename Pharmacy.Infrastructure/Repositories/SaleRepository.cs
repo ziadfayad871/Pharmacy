@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pharmacy.Application.Services;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
 using Pharmacy.Infrastructure.Data;
@@ -7,6 +8,8 @@ namespace Pharmacy.Infrastructure.Repositories
 {
     public class SaleRepository : Repository<Sales>, ISaleRepository
     {
+      
+
         public SaleRepository(PharmacyDbContext context) : base(context)
         {
         }
@@ -38,5 +41,6 @@ namespace Pharmacy.Infrastructure.Repositories
                 .Where(s => s.Date.Date == today)
                 .ToList();
         }
+
     }
 }

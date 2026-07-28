@@ -19,6 +19,7 @@ private readonly PurchaseService _purchaseService;
         }
         public IActionResult Index()
         {
+            var purchases = _purchaseRepository.GetAll();
             return View();
         }
         [HttpGet]
@@ -33,6 +34,7 @@ private readonly PurchaseService _purchaseService;
             try
             {
                 _purchaseService.AddPurchase(purchase, purchaseDetails);
+                _purchaseRepository.Save();
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
@@ -40,6 +42,7 @@ private readonly PurchaseService _purchaseService;
                 ModelState.AddModelError(string.Empty, ex.Message);
                 return View(purchase);
             }
+            
             
         }
         public IActionResult GetPurchasesBySupplier(int supplierId)

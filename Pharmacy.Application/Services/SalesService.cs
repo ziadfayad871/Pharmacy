@@ -8,6 +8,7 @@ namespace Pharmacy.Application.Services
         private readonly ISaleRepository _saleRepository;
         private readonly IMedicineRepository _medicineRepository;
         private readonly ICustomerRepository _customerRepository;
+        
         public SalesService(ISaleRepository saleRepository, IMedicineRepository medicineRepository, ICustomerRepository customerRepository)
         {
             _saleRepository = saleRepository;
@@ -58,6 +59,29 @@ namespace Pharmacy.Application.Services
 
             _medicineRepository.Update(medicine);
             _medicineRepository.Save();
+        }
+        public void AddSales(Sales sale)
+        {
+
+            foreach (var item in sale.SaleDetails)
+            {
+                var medo = _medicineRepository.GetById(item.MedicineId);
+                if (medo == null)
+                {
+                    throw new ArgumentException($"No medicine with name {medo.Name}");
+
+                }
+                if (medo.StockQuantity < item.Quantity)
+                {
+                    throw new ArgumentException($"Not Enough Stock For {medo.Name}");
+
+                }
+                medo.StockQuantity -= item.Quantity;
+                _medicineRepository.Update(medo);
+            }
+            _medicineRepository.Save();
+            _saleRepository.Add(sale);
+            _saleRepository.Save();
         }
 
     }
