@@ -1,0 +1,169 @@
+@model Pharmacy.Domain.Entities.Purchases
+
+@{
+    ViewData["Title"] = ViewLocalizer["إضافة مشتريات"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-plus-lg"></i>
+                <div>
+                    <h2>@ViewLocalizer["إضافة مشتريات"]</h2>
+                    <span>@ViewLocalizer["إضافة أمر شراء جديد"]</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <form asp-action="Create" method="post" id="purchaseForm">
+                <div asp-validation-summary="All" class="alert alert-danger mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                <div class="form-grid">
+                    <div>
+                        <label asp-for="SupplierId" class="form-label"></label>
+                        <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-select">
+                            <option value="">@ViewLocalizer["اختر المورد"]</option>
+                        </select>
+                        <span asp-validation-for="SupplierId" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Date" class="form-label"></label>
+                        <input asp-for="Date" class="form-control" type="date" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+
+                <h5 class="fw-bold mb-3">@ViewLocalizer["الأصناف"]</h5>
+
+                <div class="table-responsive mb-3" id="itemsContainer">
+                    <table class="table table-bordered align-middle" id="itemsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:40%">@ViewLocalizer["الدواء"]</th>
+                                <th style="width:20%">@ViewLocalizer["الكمية"]</th>
+                                <th style="width:20%">@ViewLocalizer["سعر الوحدة"]</th>
+                                <th style="width:15%">@ViewLocalizer["المجموع"]</th>
+                                <th style="width:5%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-start">@ViewLocalizer["إجمالي المبلغ"]</td>
+                                <td id="grandTotal">0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <button type="button" class="btn btn-outline-primary mb-3" id="addItemBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    @ViewLocalizer["إضافة صنف"]
+                </button>
+
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-light">
+                        @ViewLocalizer["إلغاء"]
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg"></i>
+                        @ViewLocalizer["حفظ"]
+                    </button>
+                </div>
+
+                <input type="hidden" id="medicinesJson" value='@System.Text.Json.JsonSerializer.Serialize(ViewBag.Medicines as IEnumerable<SelectListItem>)' />
+                <input type="hidden" id="medicinesCount" value="0" />
+            </form>
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const medicines = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (ViewBag.Medicines as IEnumerable<SelectListItem>)?.Select(m => new { value = m.Value, text = m.Text })));
+
+            const tbody = document.querySelector('#itemsTable tbody');
+            const addBtn = document.getElementById('addItemBtn');
+            const grandTotal = document.getElementById('grandTotal');
+
+            let index = 0;
+
+            function calcRowTotal(row) {
+                const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                const total = qty * price;
+                row.querySelector('.item-row-total').textContent = total.toFixed(2);
+                return total;
+            }
+
+            function calcGrandTotal() {
+                let total = 0;
+                document.querySelectorAll('.item-row-total').forEach(el => {
+                    total += parseFloat(el.textContent) || 0;
+                });
+                grandTotal.textContent = total.toFixed(2);
+            }
+
+            function addRow() {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <select name="purchaseDetails[${index}].MedicineId" class="form-select item-medicine" required>
+                            <option value="">@ViewLocalizer["اختر الدواء"]</option>
+                            ${medicines.map(m => `<option value="${m.value}">${m.text}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="purchaseDetails[${index}].Quantity" class="form-control item-qty" min="1" step="1" required />
+                    </td>
+                    <td>
+                        <input type="number" name="purchaseDetails[${index}].UnitPrice" class="form-control item-price" min="0.01" step="0.01" required />
+                    </td>
+                    <td class="item-row-total fw-bold text-center">0.00</td>
+                    <td>
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-item">&times;</button>
+                    </td>
+                `;
+
+                const qtyInput = row.querySelector('.item-qty');
+                const priceInput = row.querySelector('.item-price');
+
+                const recalc = () => {
+                    calcRowTotal(row);
+                    calcGrandTotal();
+                };
+
+                qtyInput.addEventListener('input', recalc);
+                priceInput.addEventListener('input', recalc);
+
+                row.querySelector('.remove-item').addEventListener('click', () => {
+                    row.remove();
+                    calcGrandTotal();
+                });
+
+                tbody.appendChild(row);
+                index++;
+            }
+
+            addBtn.addEventListener('click', addRow);
+        })();
+    </script>
+}

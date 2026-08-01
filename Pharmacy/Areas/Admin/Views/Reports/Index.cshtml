@@ -1,18 +1,135 @@
+@model Pharmacy.Models.ReportsIndexViewModel
+
 @{
     ViewData["Title"] = ViewLocalizer["التقارير"];
 }
 
 <div class="dashboard">
+
     <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
 
     <main class="content">
+
         <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
 
-        <section class="dashboard-section">
-            <div class="section-header">
-                <h2>@ViewLocalizer["التقارير"]</h2>
-                <p>@ViewLocalizer["مراجعة تقارير الصيدلية وملخصات الأداء من هنا."]</p>
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-graph-up-arrow"></i>
+                <div>
+                    <h2>@ViewLocalizer["التقارير"]</h2>
+                    <span>@ViewLocalizer["مراجعة تقارير الصيدلية وملخصات الأداء من هنا."]</span>
+                </div>
             </div>
-        </section>
+        </div>
+
+        <div class="cards">
+            <div class="card-item">
+                <div class="card-icon bg-primary">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["إجمالي الإيرادات"]</h5>
+                    <h2>@Model.TotalRevenue.ToString("N2")</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-warning">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["إجمالي المشتريات"]</h5>
+                    <h2>@Model.TotalPurchases.ToString("N2")</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-success">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["صافي الربح"]</h5>
+                    <h2>@Model.Profit.ToString("N2")</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["مخزون منخفض"]</h5>
+                    <h2>@Model.LowStockCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-md-6 col-xl-4">
+                <a asp-action="Sales" class="report-link">
+                    <div class="report-link-icon bg-primary">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div>
+                        <h5>@ViewLocalizer["تقرير المبيعات"]</h5>
+                        <p>@ViewLocalizer["الفواتير والإيرادات حسب الفترة"]</p>
+                        <small>@ViewLocalizer["عدد الفواتير"]: @Model.SalesCount</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <a asp-action="Purchases" class="report-link">
+                    <div class="report-link-icon bg-warning">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div>
+                        <h5>@ViewLocalizer["تقرير المشتريات"]</h5>
+                        <p>@ViewLocalizer["أوامر الشراء والموردون حسب الفترة"]</p>
+                        <small>@ViewLocalizer["عدد الفواتير"]: @Model.PurchasesCount</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <a asp-action="Inventory" class="report-link">
+                    <div class="report-link-icon bg-info">
+                        <i class="bi bi-boxes"></i>
+                    </div>
+                    <div>
+                        <h5>@ViewLocalizer["تقرير المخزون"]</h5>
+                        <p>@ViewLocalizer["حالة المخزون والأدوية المنخفضة"]</p>
+                        <small>@ViewLocalizer["مخزون منخفض"]: @Model.LowStockCount</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <a asp-action="Expired" class="report-link">
+                    <div class="report-link-icon bg-danger">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <div>
+                        <h5>@ViewLocalizer["تقرير انتهاء الصلاحية"]</h5>
+                        <p>@ViewLocalizer["الأدوية منتهية الصلاحية والقريبة من الانتهاء"]</p>
+                        <small>@ViewLocalizer["منتهي الصلاحية"]: @Model.ExpiredCount</small>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-xl-4">
+                <a asp-action="TopMedicines" class="report-link">
+                    <div class="report-link-icon bg-success">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div>
+                        <h5>@ViewLocalizer["الأكثر مبيعاً"]</h5>
+                        <p>@ViewLocalizer["الأدوية الأعلى مبيعاً حسب الكمية والإيرادات"]</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
     </main>
+
 </div>

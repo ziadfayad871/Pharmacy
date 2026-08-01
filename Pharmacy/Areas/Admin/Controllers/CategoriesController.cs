@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Application.Services;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
 
@@ -10,9 +11,11 @@ namespace Pharmacy.Areas.Admin.Controllers
     public class CategoriesController : Controller
     {
         private readonly IRepository<Categories> _categoryRepository;
-        public CategoriesController(IRepository<Categories> categoryRepository)
+        private readonly INotificationService _notificationService;
+        public CategoriesController(IRepository<Categories> categoryRepository, INotificationService notificationService)
         {
             _categoryRepository = categoryRepository;
+            _notificationService = notificationService;
         }
         // GET: Admin/Categories
         public IActionResult Index()
@@ -45,6 +48,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             _categoryRepository.Add(category);
             _categoryRepository.Save();
+            _notificationService.Send("تصنيف جديد", $"تم إضافة التصنيف {category.Name}");
 
             return RedirectToAction(nameof(Index));
         }
@@ -77,6 +81,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             _categoryRepository.Update(category);
             _categoryRepository.Save();
+            _notificationService.Send("تحديث تصنيف", $"تم تحديث التصنيف {category.Name}");
 
             return RedirectToAction(nameof(Index));
         }
@@ -91,6 +96,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             _categoryRepository.DeleteById(category);
             _categoryRepository.Save();
+            _notificationService.Send("حذف تصنيف", $"تم حذف التصنيف {category.Name}");
             TempData["Message"] = "تم حذف التصنيف بنجاح.";
             return RedirectToAction(nameof(Index));
         }

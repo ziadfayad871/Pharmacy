@@ -1,0 +1,157 @@
+@model Pharmacy.Models.PurchasesReportViewModel
+
+@{
+    ViewData["Title"] = ViewLocalizer["تقرير المشتريات"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-box-seam"></i>
+                <div>
+                    <h2>@ViewLocalizer["تقرير المشتريات"]</h2>
+                    <span>@ViewLocalizer["أوامر الشراء والموردون حسب الفترة"]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <form method="get" class="report-filter">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["من تاريخ"]</label>
+                    <input type="date" name="from" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["إلى تاريخ"]</label>
+                    <input type="date" name="to" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i>
+                        @ViewLocalizer["عرض التقرير"]
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <a asp-action="Purchases" class="btn btn-light w-100">@ViewLocalizer["مسح الفلتر"]</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="cards">
+            <div class="card-item">
+                <div class="card-icon bg-warning">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["إجمالي المشتريات"]</h5>
+                    <h2>@Model.TotalAmount.ToString("N2")</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-primary">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["عدد الفواتير"]</h5>
+                    <h2>@Model.InvoiceCount</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-success">
+                    <i class="bi bi-boxes"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["الأصناف المشتراة"]</h5>
+                    <h2>@Model.ItemsPurchased</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <section class="table-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>@ViewLocalizer["رقم الفاتورة"]</th>
+                                    <th>@ViewLocalizer["المورد"]</th>
+                                    <th>@ViewLocalizer["التاريخ"]</th>
+                                    <th>@ViewLocalizer["إجمالي المبلغ"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var purchase in Model.Purchases)
+                                {
+                                    <tr>
+                                        <td>#@purchase.InvoiceId</td>
+                                        <td>@purchase.SupplierName</td>
+                                        <td>@purchase.Date.ToString("yyyy/MM/dd")</td>
+                                        <td>@purchase.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                                @if (!Model.Purchases.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد مشتريات في هذه الفترة."]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-4">
+                <section class="table-card">
+                    <h5 class="mb-3">@ViewLocalizer["المشتريات حسب المورد"]</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>@ViewLocalizer["المورد"]</th>
+                                    <th>@ViewLocalizer["عدد الفواتير"]</th>
+                                    <th>@ViewLocalizer["الإجمالي"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in Model.BySupplier)
+                                {
+                                    <tr>
+                                        <td>@s.SupplierName</td>
+                                        <td>@s.Count</td>
+                                        <td>@s.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                                @if (!Model.BySupplier.Any())
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">@ViewLocalizer["لا توجد بيانات."]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+</div>

@@ -33,6 +33,167 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 //==============================
+// Toast Notifications
+//==============================
+
+window.showNotification = function (typeOrSuccess, message) {
+    const container = document.querySelector('.notification-container');
+    if (!container || !message) return;
+
+    var type;
+    if (typeof typeOrSuccess === 'boolean') {
+        type = typeOrSuccess ? 'success' : 'error';
+    } else {
+        type = typeOrSuccess || 'info';
+    }
+
+    const id = 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+
+    var icons = { success: '\u2713', error: '!', warning: '\u26A0', info: '\u2139' };
+    var icon = icons[type] || '\u2139';
+    var durations = { success: 4000, error: 6000, warning: 5000, info: 4000 };
+    var duration = durations[type] || 4000;
+
+    const el = document.createElement('div');
+    el.id = id;
+    el.className = 'notification ' + type;
+    el.innerHTML = '<span class="notification-icon">' + icon + '</span>'
+        + '<span class="notification-message">' + escapeHtml(message) + '</span>'
+        + '<button type="button" class="notification-close" data-hide-id="' + id + '">&times;</button>'
+        + '<div class="notification-progress"><div class="notification-progress-bar" style="animation-duration:' + (duration / 1000) + 's"></div></div>';
+
+    container.appendChild(el);
+
+    requestAnimationFrame(function () {
+        el.classList.add('show');
+    });
+
+    el.querySelector('.notification-close').addEventListener('click', function () {
+        hideToast(id);
+    });
+
+    var timeout = setTimeout(function () {
+        hideToast(id);
+    }, duration);
+
+    el.addEventListener('mouseenter', function () {
+        var bar = el.querySelector('.notification-progress-bar');
+        if (bar) bar.style.animationPlayState = 'paused';
+        clearTimeout(timeout);
+    });
+
+    el.addEventListener('mouseleave', function () {
+        var bar = el.querySelector('.notification-progress-bar');
+        if (bar) bar.style.animationPlayState = 'running';
+        timeout = setTimeout(function () {
+            hideToast(id);
+        }, duration);
+    });
+};
+
+window.hideToast = function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('show');
+    el.classList.add('hide');
+    setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+    }, 300);
+};
+
+function escapeHtml(value) {
+    return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+//==============================
+// Notification Type Helper
+//==============================
+
+function getNotifType(title) {
+    if (title.indexOf('\u062D\u0630\u0641') !== -1) return 'warning';
+    if (title.indexOf('\u062A\u062D\u062F\u064A\u062B') !== -1 || title.indexOf('\u062A\u0639\u062F\u064A\u0644') !== -1) return 'info';
+    return 'success';
+}
+
+//==============================
+// Seed TempData Flash + Validation
+//==============================
+
+(function () {
+    function seedFlashMessages() {
+        var seed = document.getElementById('adminFlashMessages');
+        if (seed) {
+            try {
+                var items = JSON.parse(seed.getAttribute('data-messages') || '[]');
+                items.forEach(function (item) {
+                    var t = item.type || getNotifType(item.message || '');
+                    showNotification(t, item.message);
+                });
+            } catch (e) { }
+        }
+
+        document.querySelectorAll('.validation-summary-errors li, .field-validation-error').forEach(function (node) {
+            var text = (node.textContent || '').trim();
+            if (text) showNotification('error', text);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', seedFlashMessages);
+    } else {
+        seedFlashMessages();
+    }
+})();
+
+//==============================
+// Notification Dropdown Helpers
+//==============================
+
+window.addNotification = function (text, href) {
+    var list = document.getElementById('notifList');
+    if (!list || !text) return;
+
+    var empty = list.querySelector('.notif-empty');
+    if (empty) empty.remove();
+
+    var item = document.createElement('div');
+    item.className = 'notif-item unread';
+    item.innerHTML = '<div class="notif-title">' + escapeHtml(text) + '</div>'
+        + '<div class="notif-msg">' + escapeHtml(href ? (new Date().toLocaleString()) : '') + '</div>'
+        + '<small class="notif-time">' + (href || '\u0627\u0644\u0622\u0646') + '</small>';
+    list.insertBefore(item, list.firstChild);
+
+    var badge = document.getElementById('notifBadge');
+    if (badge) {
+        var c = parseInt(badge.textContent) || 0;
+        badge.textContent = c + 1;
+        badge.style.display = 'flex';
+    }
+
+    var emptyMsg = document.getElementById('emptyNotificationsMsg');
+    if (emptyMsg) emptyMsg.classList.add('hidden');
+};
+
+window.clearNotifications = function () {
+    var list = document.getElementById('notifList');
+    if (list) {
+        Array.from(list.querySelectorAll('.notif-item')).forEach(function (el) { el.remove(); });
+    }
+    var badge = document.getElementById('notifBadge');
+    if (badge) {
+        badge.textContent = '0';
+        badge.style.display = 'none';
+    }
+    var emptyMsg = document.getElementById('emptyNotificationsMsg');
+    if (emptyMsg) emptyMsg.classList.remove('hidden');
+};
+
+//==============================
 // SignalR – Notifications & Messages
 //==============================
 
@@ -61,6 +222,9 @@ document.addEventListener('DOMContentLoaded', function () {
             + '<div class="notif-msg">' + msg + '</div>'
             + '<small class="notif-time">' + time + '</small>';
         list.insertBefore(div, list.firstChild);
+
+        var emptyMsg = document.getElementById('emptyNotificationsMsg');
+        if (emptyMsg) emptyMsg.classList.add('hidden');
     }
 
     connection.on('MessageReceived', function (msg) {
@@ -71,6 +235,42 @@ document.addEventListener('DOMContentLoaded', function () {
             badge.style.display = 'flex';
         }
         addNotifItem('msgList', 'unread', msg.senderName, msg.message, msg.createdAt);
+    });
+
+    var audioCtx = null;
+
+    function playNotificationSound() {
+        try {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 520;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.35);
+        } catch (e) { }
+    }
+
+    connection.on('NotificationReceived', function (notif) {
+        const badge = document.getElementById('notifBadge');
+        if (badge) {
+            var c = parseInt(badge.textContent) || 0;
+            badge.textContent = c + 1;
+            badge.style.display = 'flex';
+        }
+        addNotifItem('notifList', 'unread', notif.title, notif.message, notif.time);
+        var type = getNotifType(notif.title);
+        showNotification(type, notif.message);
+        playNotificationSound();
     });
 
     connection.on('NotificationsRead', function () {

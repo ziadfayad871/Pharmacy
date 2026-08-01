@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Application.Services;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
 using Pharmacy.Models;
@@ -11,9 +12,11 @@ namespace Pharmacy.Areas.Admin.Controllers
     public class ManufacturersController : Controller
     {
         private readonly IRepository<Manufacturers> _manufRepo;
-        public ManufacturersController(IRepository<Manufacturers> manufRepo)
+        private readonly INotificationService _notificationService;
+        public ManufacturersController(IRepository<Manufacturers> manufRepo, INotificationService notificationService)
         {
             _manufRepo = manufRepo;
+            _notificationService = notificationService;
         }
 
         public IActionResult Index()
@@ -37,6 +40,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             _manufRepo.Add(manufacturer);
             _manufRepo.Save();
+            _notificationService.Send("مصنع جديد", $"تم إضافة المصنع {manufacturer.Name}");
             TempData["Message"] = "تم إضافة المصنع بنجاح.";
             return RedirectToAction(nameof(Index));
         }
@@ -62,6 +66,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             _manufRepo.Update(manufacturer);
             _manufRepo.Save();
+            _notificationService.Send("تحديث مصنع", $"تم تحديث المصنع {manufacturer.Name}");
             TempData["Message"] = "تم تحديث المصنع بنجاح.";
             return RedirectToAction(nameof(Index));
         }
@@ -77,6 +82,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
             _manufRepo.DeleteById(manufacturer);
             _manufRepo.Save();
+            _notificationService.Send("حذف مصنع", $"تم حذف المصنع {manufacturer.Name}");
             TempData["Message"] = "تم حذف المصنع بنجاح.";
             return RedirectToAction(nameof(Index));
         }

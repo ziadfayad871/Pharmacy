@@ -1,52 +1,19 @@
-@if (TempData["Message"] != null)
-{
-    <div id="toastData" data-message="@TempData["Message"]" data-type="success"></div>
+@{
+    var messages = new List<object>();
+    if (TempData["Message"] is string msg && !string.IsNullOrEmpty(msg))
+    {
+        var type = "success";
+        if (msg.Contains("حذف")) type = "warning";
+        else if (msg.Contains("تحديث") || msg.Contains("تعديل")) type = "info";
+        messages.Add(new { message = msg, type = type });
+    }
+    if (TempData["Error"] is string err && !string.IsNullOrEmpty(err))
+    {
+        messages.Add(new { message = err, type = "error" });
+    }
+    var json = System.Text.Json.JsonSerializer.Serialize(messages);
 }
 
-<div id="toastContainer" style="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none">
-</div>
+<div id="adminFlashMessages" data-messages='@json' style="display:none"></div>
 
-<script>
-    (() => {
-        const data = document.getElementById('toastData');
-        if (!data) return;
-
-        const message = data.getAttribute('data-message');
-        const type = data.getAttribute('data-type') || 'success';
-
-        const container = document.getElementById('toastContainer');
-
-        const colors = {
-            success: { bg: '#ECFDF5', border: '#10B981', icon: '#059669', text: '#065F46' },
-            danger: { bg: '#FEF2F2', border: '#EF4444', icon: '#DC2626', text: '#991B1B' },
-            warning: { bg: '#FFFBEB', border: '#F59E0B', icon: '#D97706', text: '#92400E' },
-            info: { bg: '#EFF6FF', border: '#3B82F6', icon: '#2563EB', text: '#1E40AF' }
-        };
-
-        const c = colors[type] || colors.success;
-
-        const el = document.createElement('div');
-        el.style.cssText = `display:flex;align-items:center;gap:10px;background:${c.bg};color:${c.text};border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.08);padding:12px 18px;min-width:340px;max-width:460px;border:1px solid ${c.border};font-size:14px;pointer-events:auto;opacity:0;transform:translateY(-8px);transition:all 0.25s ease`;
-        el.innerHTML = `
-            <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : type === 'danger' ? 'bi-x-circle-fill' : type === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill'}" style="color:${c.icon};font-size:18px;flex-shrink:0"></i>
-            <span style="flex:1;line-height:1.4">${message}</span>
-            <button onclick="this.parentElement.remove()" style="background:none;border:none;color:${c.text};font-size:16px;padding:0 0 0 8px;cursor:pointer;line-height:1;opacity:0.5;flex-shrink:0">&times;</button>
-        `;
-
-        container.appendChild(el);
-        requestAnimationFrame(() => {
-            el.style.opacity = '1';
-            el.style.transform = 'translateY(0)';
-        });
-
-        const hide = () => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(-8px)';
-            setTimeout(() => el.remove(), 250);
-        };
-
-        el.addEventListener('click', hide);
-
-        setTimeout(hide, 4000);
-    })();
-</script>
+<div class="notification-container"></div>

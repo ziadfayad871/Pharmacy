@@ -1,0 +1,108 @@
+@model Pharmacy.Domain.Entities.InventoryLogs
+
+@{
+    ViewData["Title"] = ViewLocalizer["تفاصيل حركة المخزون"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-eye"></i>
+                <div>
+                    <h2>@ViewLocalizer["تفاصيل حركة المخزون"]</h2>
+                    <span>@ViewLocalizer["الحركة"] #@Model.Id</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["الدواء"]</small>
+                        <p class="fw-bold mb-0 fs-5">@Model.Medicine?.Name</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["النوع"]</small>
+                        @if (Model.Type == "Purchase")
+                        {
+                            <p class="fw-bold mb-0 fs-5 text-success">@ViewLocalizer["مشتريات"]</p>
+                        }
+                        else if (Model.Type == "Sale")
+                        {
+                            <p class="fw-bold mb-0 fs-5 text-warning">@ViewLocalizer["مبيعات"]</p>
+                        }
+                        else
+                        {
+                            <p class="fw-bold mb-0 fs-5 text-danger">@ViewLocalizer["تسوية"]</p>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["التاريخ"]</small>
+                        <p class="fw-bold mb-0 fs-5">@Model.Date.ToString("yyyy/MM/dd HH:mm")</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>@ViewLocalizer["المخزون قبل"]</th>
+                            <th>@ViewLocalizer["الكمية"]</th>
+                            <th>@ViewLocalizer["المخزون بعد"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fs-5">@Model.StockBefore</td>
+                            <td class="fs-5">
+                                @if (Model.Type == "Purchase")
+                                {
+                                    <span class="text-success">+@Model.Quantity</span>
+                                }
+                                else if (Model.Type == "Sale")
+                                {
+                                    <span class="text-danger">-@Model.Quantity</span>
+                                }
+                                else
+                                {
+                                    <span>@Model.Quantity</span>
+                                }
+                            </td>
+                            <td class="fs-5">@Model.StockAfter</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <div class="mt-4">
+                    <h6>@ViewLocalizer["ملاحظات"]</h6>
+                    <p class="text-muted mb-0">@Model.Notes</p>
+                </div>
+            }
+        </section>
+
+    </main>
+
+</div>

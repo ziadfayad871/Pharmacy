@@ -1,0 +1,202 @@
+@using System.Text.Json
+@model Pharmacy.Models.SalesReportViewModel
+
+@{
+    ViewData["Title"] = ViewLocalizer["تقرير المبيعات"];
+    var chartLabelsJson = JsonSerializer.Serialize(Model.ChartPoints.Select(p => p.Label));
+    var chartValuesJson = JsonSerializer.Serialize(Model.ChartPoints.Select(p => p.Value));
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-receipt"></i>
+                <div>
+                    <h2>@ViewLocalizer["تقرير المبيعات"]</h2>
+                    <span>@ViewLocalizer["الفواتير والإيرادات حسب الفترة"]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <form method="get" class="report-filter">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["من تاريخ"]</label>
+                    <input type="date" name="from" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["إلى تاريخ"]</label>
+                    <input type="date" name="to" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i>
+                        @ViewLocalizer["عرض التقرير"]
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <a asp-action="Sales" class="btn btn-light w-100">@ViewLocalizer["مسح الفلتر"]</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="cards">
+            <div class="card-item">
+                <div class="card-icon bg-primary">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["إجمالي الإيرادات"]</h5>
+                    <h2>@Model.TotalRevenue.ToString("N2")</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-success">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["عدد الفواتير"]</h5>
+                    <h2>@Model.InvoiceCount</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-warning">
+                    <i class="bi bi-boxes"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["الأصناف المباعة"]</h5>
+                    <h2>@Model.ItemsSold</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-danger">
+                    <i class="bi bi-calculator"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["متوسط الفاتورة"]</h5>
+                    <h2>@Model.AverageInvoice.ToString("N2")</h2>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.ChartPoints.Any())
+        {
+            <div class="chart-card">
+                <h4>@ViewLocalizer["الإيرادات اليومية"]</h4>
+                <canvas id="salesReportChart" style="max-height: 320px;"></canvas>
+            </div>
+        }
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <section class="table-card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>@ViewLocalizer["رقم الفاتورة"]</th>
+                                    <th>@ViewLocalizer["العميل"]</th>
+                                    <th>@ViewLocalizer["التاريخ"]</th>
+                                    <th>@ViewLocalizer["إجمالي المبلغ"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sale in Model.Sales)
+                                {
+                                    <tr>
+                                        <td>#@sale.InvoiceId</td>
+                                        <td>@sale.CustomerName</td>
+                                        <td>@sale.Date.ToString("yyyy/MM/dd")</td>
+                                        <td>@sale.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                                @if (!Model.Sales.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد مبيعات في هذه الفترة."]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-4">
+                <section class="table-card">
+                    <h5 class="mb-3">@ViewLocalizer["الأعلى مبيعاً"]</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>@ViewLocalizer["الدواء"]</th>
+                                    <th>@ViewLocalizer["الكمية"]</th>
+                                    <th>@ViewLocalizer["الإيرادات"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var m in Model.TopMedicines)
+                                {
+                                    <tr>
+                                        <td>@m.MedicineName</td>
+                                        <td>@m.Quantity</td>
+                                        <td>@m.Revenue.ToString("N2")</td>
+                                    </tr>
+                                }
+                                @if (!Model.TopMedicines.Any())
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">@ViewLocalizer["لا توجد بيانات."]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    @if (Model.ChartPoints.Any())
+    {
+        <script>
+            new Chart(document.getElementById("salesReportChart"), {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(chartLabelsJson),
+                    datasets: [{
+                        label: "@ViewLocalizer["الإيرادات"]",
+                        data: @Html.Raw(chartValuesJson),
+                        backgroundColor: '#2563EB',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        </script>
+    }
+}

@@ -19,19 +19,22 @@ namespace Pharmacy.Areas.Admin.Controllers
         private readonly RxNavMedicineService _rxNavMedicineService;
         private readonly PharmacyDbContext _context;
         private readonly IWebHostEnvironment _environment;
+        private readonly INotificationService _notificationService;
 
         public MedicinesController(
             IMedicineRepository medicineRepository,
             MedicineService medicineService,
             RxNavMedicineService rxNavMedicineService,
             PharmacyDbContext context,
-            IWebHostEnvironment environment)
+            IWebHostEnvironment environment,
+            INotificationService notificationService)
         {
             _medicineRepository = medicineRepository;
             _medicineService = medicineService;
             _rxNavMedicineService = rxNavMedicineService;
             _context = context;
             _environment = environment;
+            _notificationService = notificationService;
         }
 
         public IActionResult Index()
@@ -100,6 +103,7 @@ namespace Pharmacy.Areas.Admin.Controllers
                 };
 
                 _medicineService.AddMedicine(medicine);
+                _notificationService.Send("دواء جديد", $"تم إضافة الدواء {normalizedName}");
                 TempData["Message"] = "تم إضافة الدواء إلى المخزون بنجاح.";
             }
             else
@@ -117,6 +121,7 @@ namespace Pharmacy.Areas.Admin.Controllers
                 existingMedicine.ManufacturerId = model.ManufacturerId;
 
                 _context.SaveChanges();
+                _notificationService.Send("تحديث مخزون", $"تم تحديث مخزون الدواء {existingMedicine.Name}");
                 TempData["Message"] = "تم تحديث مخزون الدواء بنجاح.";
             }
 
@@ -132,6 +137,7 @@ namespace Pharmacy.Areas.Admin.Controllers
                 medicine.Image = await SaveMedicineImageAsync(imageFile);
                 _medicineService.AddMedicine(medicine);
 
+                _notificationService.Send("دواء جديد", $"تم إضافة الدواء {medicine.Name}");
                 TempData["Message"] = "تم إضافة الدواء بنجاح.";
                 return RedirectToAction(nameof(Index));
             }
@@ -170,6 +176,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
                 _medicineService.UpdateMedicine(medicine);
 
+                _notificationService.Send("تحديث دواء", $"تم تحديث الدواء {medicine.Name}");
                 TempData["Message"] = "تم تحديث الدواء بنجاح.";
                 return RedirectToAction(nameof(Index));
             }
@@ -191,6 +198,7 @@ namespace Pharmacy.Areas.Admin.Controllers
             if (medicine == null)
                 return NotFound();
 
+            _notificationService.Send("حذف دواء", $"تم حذف الدواء {medicine.Name}");
             _medicineRepository.DeleteById(medicine);
             _medicineRepository.Save();
             DeleteMedicineImage(medicine.Image);

@@ -1,0 +1,130 @@
+@model Pharmacy.Models.InventoryReportViewModel
+
+@{
+    ViewData["Title"] = ViewLocalizer["تقرير المخزون"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-boxes"></i>
+                <div>
+                    <h2>@ViewLocalizer["تقرير المخزون"]</h2>
+                    <span>@ViewLocalizer["حالة المخزون والأدوية المنخفضة"]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card-item">
+                <div class="card-icon bg-primary">
+                    <i class="bi bi-capsule"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["إجمالي الأدوية"]</h5>
+                    <h2>@Model.TotalItems</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-info">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["قيمة المخزون"]</h5>
+                    <h2>@Model.StockValue.ToString("N2")</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["مخزون منخفض"]</h5>
+                    <h2>@Model.LowStockCount</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-danger">
+                    <i class="bi bi-x-octagon"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["نفد المخزون"]</h5>
+                    <h2>@Model.OutOfStockCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="inventoryReportTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الدواء"]</th>
+                            <th>@ViewLocalizer["كمية المخزون"]</th>
+                            <th>@ViewLocalizer["الحد الأدنى"]</th>
+                            <th>@ViewLocalizer["سعر البيع"]</th>
+                            <th>@ViewLocalizer["قيمة المخزون"]</th>
+                            <th>@ViewLocalizer["الحالة"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowNumber = 1;
+                        }
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td>@item.Name</td>
+                                <td>@item.Stock</td>
+                                <td>@item.Minimum</td>
+                                <td>@item.Price.ToString("N2")</td>
+                                <td>@item.StockValue.ToString("N2")</td>
+                                <td>
+                                    @if (item.Status == "Out")
+                                    {
+                                        <span class="badge bg-danger">@ViewLocalizer["نفد المخزون"]</span>
+                                    }
+                                    else if (item.Status == "Low")
+                                    {
+                                        <span class="badge bg-warning text-dark">@ViewLocalizer["مخزون منخفض"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@ViewLocalizer["متوفر"]</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Items.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">@ViewLocalizer["لا توجد أدوية."]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</div>

@@ -43,21 +43,17 @@
                     }
                 </div>
                 <div class="notif-list" id="notifList">
-                    @if (!recentNotifs.Any())
+                    @foreach (var n in recentNotifs)
                     {
-                        <div class="notif-empty">@ViewLocalizer["لا توجد إشعارات"]</div>
+                        <div class="notif-item @(n.IsRead ? "" : "unread")">
+                            <div class="notif-title">@n.Title</div>
+                            <div class="notif-msg">@n.Message</div>
+                            <small class="notif-time">@n.CreatedAt.ToString("g")</small>
+                        </div>
                     }
-                    else
-                    {
-                        @foreach (var n in recentNotifs)
-                        {
-                            <div class="notif-item @(n.IsRead ? "" : "unread")">
-                                <div class="notif-title">@n.Title</div>
-                                <div class="notif-msg">@n.Message</div>
-                                <small class="notif-time">@n.CreatedAt.ToString("g")</small>
-                            </div>
-                        }
-                    }
+                    <div class="notif-empty @(recentNotifs.Any() ? "hidden" : "")" id="emptyNotificationsMsg">
+                        @ViewLocalizer["لا توجد إشعارات"]
+                    </div>
                 </div>
             </div>
         </div>
@@ -96,21 +92,17 @@
                     }
                 </div>
                 <div class="notif-list" id="msgList">
-                    @if (!recentMsgs.Any())
+                    @foreach (var m in recentMsgs)
                     {
-                        <div class="notif-empty">@ViewLocalizer["لا توجد رسائل"]</div>
+                        <div class="notif-item @(m.IsRead ? "" : "unread")">
+                            <div class="notif-title">@m.SenderName</div>
+                            <div class="notif-msg">@m.Message</div>
+                            <small class="notif-time">@m.CreatedAt.ToString("g")</small>
+                        </div>
                     }
-                    else
-                    {
-                        @foreach (var m in recentMsgs)
-                        {
-                            <div class="notif-item @(m.IsRead ? "" : "unread")">
-                                <div class="notif-title">@m.SenderName</div>
-                                <div class="notif-msg">@m.Message</div>
-                                <small class="notif-time">@m.CreatedAt.ToString("g")</small>
-                            </div>
-                        }
-                    }
+                    <div class="notif-empty @(recentMsgs.Any() ? "hidden" : "")" id="emptyMessagesMsg">
+                        @ViewLocalizer["لا توجد رسائل"]
+                    </div>
                 </div>
             </div>
         </div>

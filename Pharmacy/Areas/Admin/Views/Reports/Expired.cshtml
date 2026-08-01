@@ -1,0 +1,174 @@
+@model Pharmacy.Models.ExpiryReportViewModel
+
+@{
+    ViewData["Title"] = ViewLocalizer["تقرير انتهاء الصلاحية"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-calendar-x"></i>
+                <div>
+                    <h2>@ViewLocalizer["تقرير انتهاء الصلاحية"]</h2>
+                    <span>@ViewLocalizer["الأدوية منتهية الصلاحية والقريبة من الانتهاء"]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card-item">
+                <div class="card-icon bg-danger">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["منتهي الصلاحية"]</h5>
+                    <h2>@Model.Expired.Count</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["ينتهي خلال 30 يوم"]</h5>
+                    <h2>@Model.ExpiringSoon.Count</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["صالح"]</h5>
+                    <h2>@Model.Valid.Count</h2>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <h5 class="mb-3 text-danger">@ViewLocalizer["منتهي الصلاحية"]</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الدواء"]</th>
+                            <th>@ViewLocalizer["كمية المخزون"]</th>
+                            <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowNumber = 1;
+                        }
+                        @foreach (var item in Model.Expired)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td>@item.Name</td>
+                                <td>@item.Stock</td>
+                                <td class="text-danger">@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
+                            </tr>
+                        }
+                        @if (!Model.Expired.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">@ViewLocalizer["لا توجد أدوية منتهية الصلاحية."]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h5 class="mb-3 text-warning">@ViewLocalizer["ينتهي خلال 30 يوم"]</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الدواء"]</th>
+                            <th>@ViewLocalizer["كمية المخزون"]</th>
+                            <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            rowNumber = 1;
+                        }
+                        @foreach (var item in Model.ExpiringSoon)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td>@item.Name</td>
+                                <td>@item.Stock</td>
+                                <td class="text-warning">@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
+                            </tr>
+                        }
+                        @if (!Model.ExpiringSoon.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">@ViewLocalizer["لا توجد أدوية تنتهي قريباً."]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h5 class="mb-3 text-success">@ViewLocalizer["صالح"]</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الدواء"]</th>
+                            <th>@ViewLocalizer["كمية المخزون"]</th>
+                            <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            rowNumber = 1;
+                        }
+                        @foreach (var item in Model.Valid)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td>@item.Name</td>
+                                <td>@item.Stock</td>
+                                <td>@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
+                            </tr>
+                        }
+                        @if (!Model.Valid.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">@ViewLocalizer["لا توجد أدوية صالحة."]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</div>

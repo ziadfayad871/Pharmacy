@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pharmacy.Domain.Entities;
+using Pharmacy.Domain.Interfaces;
 
 namespace Pharmacy.Areas.Admin.Controllers
 {
@@ -7,9 +9,27 @@ namespace Pharmacy.Areas.Admin.Controllers
     [Authorize]
     public class InventoryController : Controller
     {
+        private readonly IInventoryRepository _inventoryRepository;
+
+        public InventoryController(IInventoryRepository inventoryRepository)
+        {
+            _inventoryRepository = inventoryRepository;
+        }
+
         public IActionResult Index()
         {
-            return View();
+            var logs = _inventoryRepository.GetAllWithMedicine();
+            return View(logs);
+        }
+
+        public IActionResult Details(int id)
+        {
+            var log = _inventoryRepository.GetByIdWithMedicine(id);
+
+            if (log == null)
+                return NotFound();
+
+            return View(log);
         }
     }
 }

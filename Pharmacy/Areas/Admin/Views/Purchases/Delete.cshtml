@@ -1,0 +1,50 @@
+@model Pharmacy.Domain.Entities.Purchases
+
+@{
+    ViewData["Title"] = ViewLocalizer["حذف المشتريات"];
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-danger text-white">
+        <h3>@ViewLocalizer["حذف المشتريات"]</h3>
+    </div>
+
+    <div class="card-body">
+        <h4>
+            @ViewLocalizer["هل أنت متأكد من حذف المشتريات"]
+            <strong>#@Model.Id</strong>
+            @ViewLocalizer["؟"]
+        </h4>
+
+        <hr />
+
+        <p>
+            @ViewLocalizer["المورد"]:
+            <strong>@Model.Supplier?.Name</strong>
+        </p>
+
+        <p>
+            @ViewLocalizer["تاريخ الشراء"]:
+            <strong>@Model.Date.ToString("yyyy/MM/dd")</strong>
+        </p>
+
+        <p>
+            @ViewLocalizer["إجمالي المبلغ"]:
+            <strong>@Model.TotalAmount.ToString("0.00")</strong>
+        </p>
+
+        <form asp-action="DeleteConfirmed" method="post">
+            <input asp-for="Id" hidden />
+
+            <button type="submit" class="btn btn-danger">
+                @ViewLocalizer["حذف"]
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                @ViewLocalizer["إلغاء"]
+            </a>
+        </form>
+    </div>
+
+</div>

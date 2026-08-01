@@ -107,7 +107,16 @@ namespace Pharmacy.Infrastructure.Data.Migrations
                     b.Property<int>("MedicineId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockAfter")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockBefore")
                         .HasColumnType("int");
 
                     b.Property<string>("Type")
@@ -115,6 +124,8 @@ namespace Pharmacy.Infrastructure.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MedicineId");
 
                     b.ToTable("InventoryLogs");
                 });
@@ -363,6 +374,17 @@ namespace Pharmacy.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Suppliers");
+                });
+
+            modelBuilder.Entity("Pharmacy.Domain.Entities.InventoryLogs", b =>
+                {
+                    b.HasOne("Pharmacy.Domain.Entities.Medicines", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medicine");
                 });
 
             modelBuilder.Entity("Pharmacy.Domain.Entities.Medicines", b =>

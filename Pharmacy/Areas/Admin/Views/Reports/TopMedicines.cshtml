@@ -1,0 +1,134 @@
+@model Pharmacy.Models.TopMedicinesReportViewModel
+
+@{
+    ViewData["Title"] = ViewLocalizer["الأكثر مبيعاً"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-trophy"></i>
+                <div>
+                    <h2>@ViewLocalizer["الأكثر مبيعاً"]</h2>
+                    <span>@ViewLocalizer["الأدوية الأعلى مبيعاً حسب الكمية والإيرادات"]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <form method="get" class="report-filter">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["من تاريخ"]</label>
+                    <input type="date" name="from" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["إلى تاريخ"]</label>
+                    <input type="date" name="to" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i>
+                        @ViewLocalizer["عرض التقرير"]
+                    </button>
+                </div>
+                <div class="col-md-3">
+                    <a asp-action="TopMedicines" class="btn btn-light w-100">@ViewLocalizer["مسح الفلتر"]</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <section class="table-card">
+                    <h5 class="mb-3">@ViewLocalizer["حسب الكمية المباعة"]</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>@ViewLocalizer["الدواء"]</th>
+                                    <th>@ViewLocalizer["الكمية"]</th>
+                                    <th>@ViewLocalizer["الإيرادات"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var rank = 1;
+                                }
+                                @foreach (var m in Model.ByQuantity)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-primary">@(rank++)</span></td>
+                                        <td>@m.MedicineName</td>
+                                        <td>@m.Quantity</td>
+                                        <td>@m.Revenue.ToString("N2")</td>
+                                    </tr>
+                                }
+                                @if (!Model.ByQuantity.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد بيانات."]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-6">
+                <section class="table-card">
+                    <h5 class="mb-3">@ViewLocalizer["حسب الإيرادات"]</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>@ViewLocalizer["الدواء"]</th>
+                                    <th>@ViewLocalizer["الكمية"]</th>
+                                    <th>@ViewLocalizer["الإيرادات"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    rank = 1;
+                                }
+                                @foreach (var m in Model.ByRevenue)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-success">@(rank++)</span></td>
+                                        <td>@m.MedicineName</td>
+                                        <td>@m.Quantity</td>
+                                        <td>@m.Revenue.ToString("N2")</td>
+                                    </tr>
+                                }
+                                @if (!Model.ByRevenue.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد بيانات."]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+</div>

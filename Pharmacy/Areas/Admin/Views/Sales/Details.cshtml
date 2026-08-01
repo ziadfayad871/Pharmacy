@@ -1,0 +1,110 @@
+@model Pharmacy.Domain.Entities.Sales
+
+@{
+    ViewData["Title"] = ViewLocalizer["تفاصيل الفاتورة"];
+    var saleDetails = ViewBag.SaleDetails as IEnumerable<Pharmacy.Domain.Entities.SaleDetails>;
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-eye"></i>
+                <div>
+                    <h2>@ViewLocalizer["تفاصيل الفاتورة"]</h2>
+                    <span>@ViewLocalizer["الفاتورة"] #@Model.Id</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-light">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["العودة"]
+                </a>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["العميل"]</small>
+                        <p class="fw-bold mb-0 fs-5">@Model.Customer?.Name</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["تاريخ الفاتورة"]</small>
+                        <p class="fw-bold mb-0 fs-5">@Model.Date.ToString("yyyy/MM/dd")</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["عدد الأصناف"]</small>
+                        <p class="fw-bold mb-0 fs-5">@(saleDetails?.Count() ?? 0)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الدواء"]</th>
+                            <th>@ViewLocalizer["الكمية"]</th>
+                            <th>@ViewLocalizer["سعر الوحدة"]</th>
+                            <th>@ViewLocalizer["المجموع"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (saleDetails != null)
+                        {
+                            int i = 1;
+                            foreach (var detail in saleDetails)
+                            {
+                                <tr>
+                                    <td>@i</td>
+                                    <td>@detail.Medicine?.Name</td>
+                                    <td>@detail.Quantity</td>
+                                    <td>@detail.UnitPrice.ToString("0.00")</td>
+                                    <td>@((detail.Quantity * detail.UnitPrice).ToString("0.00"))</td>
+                                </tr>
+                                i++;
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        @if (saleDetails != null)
+                        {
+                            var subtotal = saleDetails.Sum(d => d.Quantity * d.UnitPrice);
+                            <tr class="fw-bold">
+                                <td colspan="4" class="text-start">@ViewLocalizer["إجمالي قبل الخصم"]</td>
+                                <td>@subtotal.ToString("0.00")</td>
+                            </tr>
+                        }
+                        @if (Model.Discount > 0)
+                        {
+                            <tr class="fw-bold">
+                                <td colspan="4" class="text-start">@ViewLocalizer["الخصم"]</td>
+                                <td>-@Model.Discount.ToString("0.00")</td>
+                            </tr>
+                        }
+                        <tr class="fw-bold text-primary fs-5">
+                            <td colspan="4" class="text-start">@ViewLocalizer["إجمالي المبلغ"]</td>
+                            <td>@Model.TotalAmount.ToString("0.00")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</div>

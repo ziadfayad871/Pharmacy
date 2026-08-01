@@ -531,10 +531,280 @@
   <data name="إدارة التصنيفات والمصنعين" xml:space="preserve">
     <value>إدارة التصنيفات والمصنعين</value>
   </data>
+  <data name="إضافة مشتريات" xml:space="preserve">
+    <value>إضافة مشتريات</value>
+  </data>
+  <data name="إضافة أمر شراء جديد" xml:space="preserve">
+    <value>إضافة أمر شراء جديد</value>
+  </data>
+  <data name="تعديل المشتريات" xml:space="preserve">
+    <value>تعديل المشتريات</value>
+  </data>
+  <data name="تحديث بيانات المشتريات" xml:space="preserve">
+    <value>تحديث بيانات المشتريات</value>
+  </data>
+  <data name="حذف المشتريات" xml:space="preserve">
+    <value>حذف المشتريات</value>
+  </data>
+  <data name="هل أنت متأكد من حذف المشتريات" xml:space="preserve">
+    <value>هل أنت متأكد من حذف المشتريات</value>
+  </data>
+  <data name="رقم الفاتورة" xml:space="preserve">
+    <value>رقم الفاتورة</value>
+  </data>
+  <data name="تاريخ الشراء" xml:space="preserve">
+    <value>تاريخ الشراء</value>
+  </data>
+  <data name="إجمالي المبلغ" xml:space="preserve">
+    <value>إجمالي المبلغ</value>
+  </data>
+  <data name="إضافة صنف" xml:space="preserve">
+    <value>إضافة صنف</value>
+  </data>
+  <data name="سعر الوحدة" xml:space="preserve">
+    <value>سعر الوحدة</value>
+  </data>
+  <data name="المجموع" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="تم إضافة المشتريات بنجاح." xml:space="preserve">
+    <value>تم إضافة المشتريات بنجاح.</value>
+  </data>
+  <data name="تم تحديث المشتريات بنجاح." xml:space="preserve">
+    <value>تم تحديث المشتريات بنجاح.</value>
+  </data>
+  <data name="تم حذف المشتريات بنجاح." xml:space="preserve">
+    <value>تم حذف المشتريات بنجاح.</value>
+  </data>
   <data name="المبيعات والعملاء" xml:space="preserve">
     <value>المبيعات والعملاء</value>
   </data>
   <data name="المشتريات والموردين" xml:space="preserve">
     <value>المشتريات والموردين</value>
+  </data>
+  <data name="المورد" xml:space="preserve">
+    <value>المورد</value>
+  </data>
+  <data name="اختر المورد" xml:space="preserve">
+    <value>اختر المورد</value>
+  </data>
+  <data name="اختر الدواء" xml:space="preserve">
+    <value>اختر الدواء</value>
+  </data>
+  <data name="الأصناف" xml:space="preserve">
+    <value>الأصناف</value>
+  </data>
+  <data name="إضافة فاتورة" xml:space="preserve">
+    <value>إضافة فاتورة</value>
+  </data>
+  <data name="إنشاء فاتورة مبيعات جديدة" xml:space="preserve">
+    <value>إنشاء فاتورة مبيعات جديدة</value>
+  </data>
+  <data name="تعديل الفاتورة" xml:space="preserve">
+    <value>تعديل الفاتورة</value>
+  </data>
+  <data name="تفاصيل الفاتورة" xml:space="preserve">
+    <value>تفاصيل الفاتورة</value>
+  </data>
+  <data name="حذف الفاتورة" xml:space="preserve">
+    <value>حذف الفاتورة</value>
+  </data>
+  <data name="هل أنت متأكد من حذف الفاتورة" xml:space="preserve">
+    <value>هل أنت متأكد من حذف الفاتورة</value>
+  </data>
+  <data name="اختر العميل" xml:space="preserve">
+    <value>اختر العميل</value>
+  </data>
+  <data name="الخصم" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="تم إضافة الفاتورة بنجاح." xml:space="preserve">
+    <value>تم إضافة الفاتورة بنجاح.</value>
+  </data>
+  <data name="تم تحديث الفاتورة بنجاح." xml:space="preserve">
+    <value>تم تحديث الفاتورة بنجاح.</value>
+  </data>
+  <data name="تم حذف الفاتورة بنجاح." xml:space="preserve">
+    <value>تم حذف الفاتورة بنجاح.</value>
+  </data>
+  <data name="تاريخ الفاتورة" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="إجمالي الفاتورة" xml:space="preserve">
+    <value>إجمالي الفاتورة</value>
+  </data>
+  <data name="عدد الأصناف" xml:space="preserve">
+    <value>عدد الأصناف</value>
+  </data>
+  <data name="الكمية" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="إجمالي قبل الخصم" xml:space="preserve">
+    <value>إجمالي قبل الخصم</value>
+  </data>
+  <data name="إجمالي الحركات" xml:space="preserve">
+    <value>إجمالي الحركات</value>
+  </data>
+  <data name="مشتريات" xml:space="preserve">
+    <value>مشتريات</value>
+  </data>
+  <data name="مبيعات" xml:space="preserve">
+    <value>مبيعات</value>
+  </data>
+  <data name="تسويات" xml:space="preserve">
+    <value>تسويات</value>
+  </data>
+  <data name="تسوية" xml:space="preserve">
+    <value>تسوية</value>
+  </data>
+  <data name="سجل حركة المخزون" xml:space="preserve">
+    <value>سجل حركة المخزون</value>
+  </data>
+  <data name="المخزون قبل" xml:space="preserve">
+    <value>المخزون قبل</value>
+  </data>
+  <data name="المخزون بعد" xml:space="preserve">
+    <value>المخزون بعد</value>
+  </data>
+  <data name="النوع" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="التاريخ" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="التفاصيل" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="تفاصيل حركة المخزون" xml:space="preserve">
+    <value>تفاصيل حركة المخزون</value>
+  </data>
+  <data name="الحركة" xml:space="preserve">
+    <value>الحركة</value>
+  </data>
+  <data name="لا توجد حركات مخزون بعد." xml:space="preserve">
+    <value>لا توجد حركات مخزون بعد.</value>
+  </data>
+  <data name="العودة" xml:space="preserve">
+    <value>العودة</value>
+  </data>
+  <data name="إجمالي الإيرادات" xml:space="preserve">
+    <value>إجمالي الإيرادات</value>
+  </data>
+  <data name="إجمالي المشتريات" xml:space="preserve">
+    <value>إجمالي المشتريات</value>
+  </data>
+  <data name="صافي الربح" xml:space="preserve">
+    <value>صافي الربح</value>
+  </data>
+  <data name="تقرير المبيعات" xml:space="preserve">
+    <value>تقرير المبيعات</value>
+  </data>
+  <data name="الفواتير والإيرادات حسب الفترة" xml:space="preserve">
+    <value>الفواتير والإيرادات حسب الفترة</value>
+  </data>
+  <data name="عدد الفواتير" xml:space="preserve">
+    <value>عدد الفواتير</value>
+  </data>
+  <data name="تقرير المشتريات" xml:space="preserve">
+    <value>تقرير المشتريات</value>
+  </data>
+  <data name="أوامر الشراء والموردون حسب الفترة" xml:space="preserve">
+    <value>أوامر الشراء والموردون حسب الفترة</value>
+  </data>
+  <data name="تقرير المخزون" xml:space="preserve">
+    <value>تقرير المخزون</value>
+  </data>
+  <data name="حالة المخزون والأدوية المنخفضة" xml:space="preserve">
+    <value>حالة المخزون والأدوية المنخفضة</value>
+  </data>
+  <data name="تقرير انتهاء الصلاحية" xml:space="preserve">
+    <value>تقرير انتهاء الصلاحية</value>
+  </data>
+  <data name="الأدوية منتهية الصلاحية والقريبة من الانتهاء" xml:space="preserve">
+    <value>الأدوية منتهية الصلاحية والقريبة من الانتهاء</value>
+  </data>
+  <data name="منتهي الصلاحية" xml:space="preserve">
+    <value>منتهي الصلاحية</value>
+  </data>
+  <data name="الأكثر مبيعاً" xml:space="preserve">
+    <value>الأكثر مبيعاً</value>
+  </data>
+  <data name="الأدوية الأعلى مبيعاً حسب الكمية والإيرادات" xml:space="preserve">
+    <value>الأدوية الأعلى مبيعاً حسب الكمية والإيرادات</value>
+  </data>
+  <data name="من تاريخ" xml:space="preserve">
+    <value>من تاريخ</value>
+  </data>
+  <data name="إلى تاريخ" xml:space="preserve">
+    <value>إلى تاريخ</value>
+  </data>
+  <data name="عرض التقرير" xml:space="preserve">
+    <value>عرض التقرير</value>
+  </data>
+  <data name="مسح الفلتر" xml:space="preserve">
+    <value>مسح الفلتر</value>
+  </data>
+  <data name="الأصناف المباعة" xml:space="preserve">
+    <value>الأصناف المباعة</value>
+  </data>
+  <data name="متوسط الفاتورة" xml:space="preserve">
+    <value>متوسط الفاتورة</value>
+  </data>
+  <data name="الإيرادات اليومية" xml:space="preserve">
+    <value>الإيرادات اليومية</value>
+  </data>
+  <data name="الإيرادات" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="لا توجد مبيعات في هذه الفترة." xml:space="preserve">
+    <value>لا توجد مبيعات في هذه الفترة.</value>
+  </data>
+  <data name="الأعلى مبيعاً" xml:space="preserve">
+    <value>الأعلى مبيعاً</value>
+  </data>
+  <data name="لا توجد بيانات." xml:space="preserve">
+    <value>لا توجد بيانات.</value>
+  </data>
+  <data name="الأصناف المشتراة" xml:space="preserve">
+    <value>الأصناف المشتراة</value>
+  </data>
+  <data name="لا توجد مشتريات في هذه الفترة." xml:space="preserve">
+    <value>لا توجد مشتريات في هذه الفترة.</value>
+  </data>
+  <data name="المشتريات حسب المورد" xml:space="preserve">
+    <value>المشتريات حسب المورد</value>
+  </data>
+  <data name="قيمة المخزون" xml:space="preserve">
+    <value>قيمة المخزون</value>
+  </data>
+  <data name="نفد المخزون" xml:space="preserve">
+    <value>نفد المخزون</value>
+  </data>
+  <data name="متوفر" xml:space="preserve">
+    <value>متوفر</value>
+  </data>
+  <data name="لا توجد أدوية." xml:space="preserve">
+    <value>لا توجد أدوية.</value>
+  </data>
+  <data name="ينتهي خلال 30 يوم" xml:space="preserve">
+    <value>ينتهي خلال 30 يوم</value>
+  </data>
+  <data name="صالح" xml:space="preserve">
+    <value>صالح</value>
+  </data>
+  <data name="لا توجد أدوية منتهية الصلاحية." xml:space="preserve">
+    <value>لا توجد أدوية منتهية الصلاحية.</value>
+  </data>
+  <data name="لا توجد أدوية تنتهي قريباً." xml:space="preserve">
+    <value>لا توجد أدوية تنتهي قريباً.</value>
+  </data>
+  <data name="لا توجد أدوية صالحة." xml:space="preserve">
+    <value>لا توجد أدوية صالحة.</value>
+  </data>
+  <data name="حسب الكمية المباعة" xml:space="preserve">
+    <value>حسب الكمية المباعة</value>
+  </data>
+  <data name="حسب الإيرادات" xml:space="preserve">
+    <value>حسب الإيرادات</value>
   </data>
 </root>

@@ -1,18 +1,169 @@
+@model IEnumerable<Pharmacy.Domain.Entities.InventoryLogs>
+
 @{
     ViewData["Title"] = ViewLocalizer["المخزون"];
+    var totalLogs = Model.Count();
+    var purchaseLogs = Model.Count(l => l.Type == "Purchase");
+    var saleLogs = Model.Count(l => l.Type == "Sale");
+    var otherLogs = totalLogs - purchaseLogs - saleLogs;
 }
 
 <div class="dashboard">
+
     <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
 
     <main class="content">
+
         <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
 
-        <section class="dashboard-section">
-            <div class="section-header">
-                <h2>@ViewLocalizer["المخزون"]</h2>
-                <p>@ViewLocalizer["تتبع حركة المخزون والنشاط من هنا."]</p>
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-boxes"></i>
+                <div>
+                    <h2>@ViewLocalizer["المخزون"]</h2>
+                    <span>@ViewLocalizer["تتبع حركة المخزون والنشاط من هنا."]</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card-item">
+                <div class="card-icon bg-primary">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["إجمالي الحركات"]</h5>
+                    <h2>@totalLogs</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-success">
+                    <i class="bi bi-bag-plus"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["مشتريات"]</h5>
+                    <h2>@purchaseLogs</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-warning">
+                    <i class="bi bi-cart-dash"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["مبيعات"]</h5>
+                    <h2>@saleLogs</h2>
+                </div>
+            </div>
+
+            <div class="card-item">
+                <div class="card-icon bg-danger">
+                    <i class="bi bi-sliders"></i>
+                </div>
+                <div class="card-info">
+                    <h5>@ViewLocalizer["تسويات"]</h5>
+                    <h2>@otherLogs</h2>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="mb-0">@ViewLocalizer["سجل حركة المخزون"]</h5>
+                <input type="text" id="inventorySearch" class="form-control form-control-sm" style="max-width: 260px;"
+                       placeholder="@ViewLocalizer["بحث..."]" />
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الدواء"]</th>
+                            <th>@ViewLocalizer["النوع"]</th>
+                            <th>@ViewLocalizer["الكمية"]</th>
+                            <th>@ViewLocalizer["المخزون قبل"]</th>
+                            <th>@ViewLocalizer["المخزون بعد"]</th>
+                            <th>@ViewLocalizer["التاريخ"]</th>
+                            <th>@ViewLocalizer["الإجراءات"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowNumber = 1;
+                        }
+                        @foreach (var log in Model)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td>@log.Medicine?.Name</td>
+                                <td>
+                                    @if (log.Type == "Purchase")
+                                    {
+                                        <span class="badge bg-success">@ViewLocalizer["مشتريات"]</span>
+                                    }
+                                    else if (log.Type == "Sale")
+                                    {
+                                        <span class="badge bg-warning text-dark">@ViewLocalizer["مبيعات"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@ViewLocalizer["تسوية"]</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (log.Type == "Purchase")
+                                    {
+                                        <span class="text-success">+@log.Quantity</span>
+                                    }
+                                    else if (log.Type == "Sale")
+                                    {
+                                        <span class="text-danger">-@log.Quantity</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@log.Quantity</span>
+                                    }
+                                </td>
+                                <td>@log.StockBefore</td>
+                                <td>@log.StockAfter</td>
+                                <td>@log.Date.ToString("yyyy/MM/dd HH:mm")</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@log.Id" class="btn btn-outline-primary btn-sm" title="@ViewLocalizer["التفاصيل"]" data-bs-toggle="tooltip">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    @ViewLocalizer["لا توجد حركات مخزون بعد."]
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </section>
+
     </main>
+
 </div>
+
+@section Scripts {
+    <script>
+        const inventorySearch = document.getElementById('inventorySearch');
+        const inventoryRows = document.querySelectorAll('#inventoryTable tbody tr');
+        if (inventorySearch) {
+            inventorySearch.addEventListener('input', function () {
+                const q = inventorySearch.value.toLowerCase();
+                inventoryRows.forEach(function (row) {
+                    row.style.display = row.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+                });
+            });
+        }
+    </script>
+}

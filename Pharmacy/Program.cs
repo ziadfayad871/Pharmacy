@@ -64,15 +64,18 @@ builder.Services.AddDbContext<PharmacyDbContext>(options =>
 
 // Dependency Injection
 builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
+builder.Services.AddScoped<MedicineRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
+builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<ISuppliersRepository, SuppliersRepository>();
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<MedicineService>();
 builder.Services.AddScoped<SalesService>();
 builder.Services.AddScoped<PurchaseService>();
 builder.Services.AddScoped<AiAgentServices>();
+builder.Services.AddScoped<INotificationService, Pharmacy.Services.NotificationService>();
 
 var app = builder.Build();
 
