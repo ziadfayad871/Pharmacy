@@ -51,6 +51,9 @@
                                 <td>@purchase.TotalAmount.ToString("0.00")</td>
                                 <td class="no-export">
                                     <div class="d-flex gap-2">
+                                        <a asp-action="PrintInvoice" asp-route-id="@purchase.Id" target="_blank" class="btn btn-outline-primary btn-sm" title="@ViewLocalizer["طباعة الفاتورة"]" data-bs-toggle="tooltip">
+                                            <i class="bi bi-printer"></i>
+                                        </a>
                                         <a asp-action="Edit" asp-route-id="@purchase.Id" class="btn btn-warning btn-sm" title="@ViewLocalizer["تعديل المشتريات"]" data-bs-toggle="tooltip">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>

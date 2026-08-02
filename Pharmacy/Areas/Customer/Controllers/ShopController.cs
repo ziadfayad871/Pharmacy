@@ -14,25 +14,30 @@ namespace Pharmacy.Areas.Customer.Controllers
     public class ShopController : Controller
     {
         private const string CartSessionKey = "CustomerCart";
+        private const string PendingCheckoutKey = "PendingStripeCheckout";
+        private const string ProcessedSessionsKey = "ProcessedStripeSessions";
 
         private readonly PharmacyDbContext _context;
         private readonly SalesService _salesService;
         private readonly INotificationService _notificationService;
         private readonly IRepository<Customers> _customerRepo;
         private readonly IConfiguration _configuration;
+        private readonly StripePaymentService _stripe;
 
         public ShopController(
             PharmacyDbContext context,
             SalesService salesService,
             INotificationService notificationService,
             IRepository<Customers> customerRepo,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            StripePaymentService stripe)
         {
             _context = context;
             _salesService = salesService;
             _notificationService = notificationService;
             _customerRepo = customerRepo;
             _configuration = configuration;
+            _stripe = stripe;
         }
 
         public async Task<IActionResult> Medicines(string? search, int? categoryId)
@@ -183,52 +188,63 @@ namespace Pharmacy.Areas.Customer.Controllers
 
             var customerId = GetCustomerId();
 
+            var selectedPayment = PaymentMethods.All.Contains(paymentMethod)
+                ? paymentMethod
+                : PaymentMethods.Cash;
+
+            // الدفع الإلكتروني: توجيه لصفحة Stripe وتأكيد الطلب بعد نجاح الدفع
+            if (selectedPayment != PaymentMethods.Cash && _stripe.IsEnabled)
+            {
+                try
+                {
+                    var lineItems = items.Select(i => (
+                        Name: i.Medicine.Name,
+                        Amount: i.Medicine.Price,
+                        Quantity: i.Item.Quantity)).ToList();
+
+                    var successUrl = $"{Request.Scheme}://{Request.Host}" +
+                        Url.Action(nameof(PaymentSuccess), "Shop", new { area = "Customer" });
+
+                    var cancelUrl = $"{Request.Scheme}://{Request.Host}" +
+                        Url.Action(nameof(PaymentCancel), "Shop", new { area = "Customer" });
+
+                    var customer = _customerRepo.GetById(customerId);
+
+                    HttpContext.Session.SetString(PendingCheckoutKey, JsonSerializer.Serialize(new
+                    {
+                        Address = address.Trim(),
+                        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
+                        PaymentMethod = selectedPayment
+                    }));
+
+                    var session = _stripe.CreateCheckoutSession(
+                        lineItems,
+                        successUrl,
+                        cancelUrl,
+                        customer?.Email,
+                        new Dictionary<string, string>
+                        {
+                            ["CustomerId"] = customerId.ToString(),
+                            ["Area"] = "Customer"
+                        });
+
+                    return Redirect(session.Url);
+                }
+                catch
+                {
+                    ModelState.AddModelError(string.Empty, "تعذر الاتصال بخدمة الدفع الإلكتروني حالياً. حاول مجدداً أو اختر الدفع عند الاستلام.");
+                    var customer = _customerRepo.GetById(customerId);
+                    ViewBag.Customer = customer;
+                    ViewBag.CartCount = items.Sum(i => i.Item.Quantity);
+                    ViewBag.TabbyPublicKey = _configuration["Tabby:PublicKey"];
+                    return View(items);
+                }
+            }
+
+            // الدفع عند الاستلام: تأكيد الطلب فوراً
             try
             {
-                var saleDetails = new List<SaleDetails>();
-                foreach (var item in items)
-                {
-                    var medicine = _context.Medicines.FirstOrDefault(m => m.Id == item.Item.MedicineId);
-                    if (medicine == null)
-                        throw new Exception($"الدواء رقم {item.Item.MedicineId} غير موجود.");
-                    saleDetails.Add(new SaleDetails
-                    {
-                        MedicineId = medicine.Id,
-                        Quantity = item.Item.Quantity,
-                        UnitPrice = medicine.Price
-                    });
-                }
-
-                var selectedPayment = PaymentMethods.All.Contains(paymentMethod)
-                    ? paymentMethod
-                    : PaymentMethods.Cash;
-
-                var sale = new Sales
-                {
-                    CustomerId = customerId,
-                    UserId = customerId,
-                    Date = DateTime.Now,
-                    Discount = 0,
-                    TotalAmount = 0,
-                    Status = SaleStatuses.Pending,
-                    PaymentMethod = selectedPayment,
-                    ShippingAddress = address.Trim(),
-                    Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()
-                };
-
-                _salesService.ProcessSale(sale, saleDetails);
-
-                SaveCart(new List<CartItem>());
-
-                _notificationService.Send(
-                    "طلب جديد من العملاء",
-                    $"تم إرسال طلب جديد بقيمة {sale.TotalAmount.ToString("0.00")} ج.م");
-
-                TempData["OrderId"] = sale.Id;
-                TempData["OrderTotal"] = sale.TotalAmount;
-                TempData["OrderAddress"] = sale.ShippingAddress;
-                TempData["OrderNotes"] = sale.Notes;
-
+                var sale = CompleteSale(customerId, address, notes, PaymentMethods.Cash);
                 return RedirectToAction(nameof(OrderConfirmed));
             }
             catch (Exception ex)
@@ -242,6 +258,88 @@ namespace Pharmacy.Areas.Customer.Controllers
             }
         }
 
+        [HttpGet]
+        public IActionResult PaymentSuccess(string? sessionId)
+        {
+            if (!IsCustomer())
+                return RedirectToAction("Login", "Account",
+                    new { area = "Customer", returnUrl = Url.Action(nameof(PaymentSuccess)) });
+
+            if (string.IsNullOrWhiteSpace(sessionId))
+                return RedirectToAction(nameof(Checkout));
+
+            // منع معالجة نفس الجلسة مرتين
+            var processed = HttpContext.Session.GetString(ProcessedSessionsKey);
+            var processedList = string.IsNullOrEmpty(processed)
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(processed) ?? new List<string>();
+
+            if (processedList.Contains(sessionId))
+                return RedirectToAction(nameof(OrderConfirmed));
+
+            Stripe.Checkout.Session? stripeSession;
+            try
+            {
+                stripeSession = _stripe.GetSession(sessionId);
+            }
+            catch
+            {
+                TempData["CartError"] = "تعذر التحقق من حالة الدفع. تواصل معنا لو تم خصم المبلغ.";
+                return RedirectToAction(nameof(Checkout));
+            }
+
+            if (!_stripe.IsPaymentPaid(stripeSession))
+            {
+                TempData["CartError"] = "لم يتم تأكيد الدفع. لو تم خصم المبلغ منك فسيعود خلال أيام قليلة.";
+                return RedirectToAction(nameof(Checkout));
+            }
+
+            var pendingJson = HttpContext.Session.GetString(PendingCheckoutKey);
+            if (string.IsNullOrEmpty(pendingJson))
+            {
+                TempData["CartError"] = "بيانات الطلب غير متوفرة. أعد إتمام الطلب من جديد.";
+                return RedirectToAction(nameof(Checkout));
+            }
+
+            var items = LoadCart();
+            if (items.Count == 0)
+            {
+                processedList.Add(sessionId);
+                HttpContext.Session.SetString(ProcessedSessionsKey, JsonSerializer.Serialize(processedList));
+                return RedirectToAction(nameof(OrderConfirmed));
+            }
+
+            var pending = JsonSerializer.Deserialize<PendingCheckoutData>(pendingJson);
+            var customerId = GetCustomerId();
+
+            try
+            {
+                var sale = CompleteSale(
+                    customerId,
+                    pending?.Address ?? string.Empty,
+                    pending?.Notes,
+                    pending?.PaymentMethod ?? PaymentMethods.Card);
+
+                processedList.Add(sessionId);
+                HttpContext.Session.SetString(ProcessedSessionsKey, JsonSerializer.Serialize(processedList));
+                HttpContext.Session.Remove(PendingCheckoutKey);
+
+                return RedirectToAction(nameof(OrderConfirmed));
+            }
+            catch (Exception ex)
+            {
+                TempData["CartError"] = ex.Message;
+                return RedirectToAction(nameof(Checkout));
+            }
+        }
+
+        [HttpGet]
+        public IActionResult PaymentCancel()
+        {
+            TempData["CartError"] = "تم إلغاء الدفع. طلبك لم يتأكد — جرب مرة أخرى.";
+            return RedirectToAction(nameof(Checkout));
+        }
+
         public IActionResult OrderConfirmed()
         {
             if (User.Identity?.IsAuthenticated != true || !User.IsInRole("Customer"))
@@ -253,6 +351,78 @@ namespace Pharmacy.Areas.Customer.Controllers
         }
 
         // ================= Cart helpers =================
+
+        private Sales CompleteSale(int customerId, string address, string? notes, string paymentMethod)
+        {
+            var items = LoadCart();
+
+            var saleDetails = new List<SaleDetails>();
+            foreach (var item in items)
+            {
+                var medicine = _context.Medicines.FirstOrDefault(m => m.Id == item.Item.MedicineId);
+                if (medicine == null)
+                    throw new Exception($"الدواء رقم {item.Item.MedicineId} غير موجود.");
+                saleDetails.Add(new SaleDetails
+                {
+                    MedicineId = medicine.Id,
+                    Quantity = item.Item.Quantity,
+                    UnitPrice = medicine.Price
+                });
+            }
+
+            var sale = new Sales
+            {
+                CustomerId = customerId,
+                UserId = customerId,
+                Date = DateTime.Now,
+                Discount = 0,
+                TotalAmount = 0,
+                Status = SaleStatuses.Pending,
+                PaymentMethod = paymentMethod,
+                ShippingAddress = address.Trim(),
+                Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()
+            };
+
+            _salesService.ProcessSale(sale, saleDetails);
+
+            SaveCart(new List<CartItem>());
+
+            var pointsEarned = (int)Math.Floor(sale.TotalAmount / 10);
+            if (pointsEarned > 0)
+            {
+                var customer = _customerRepo.GetById(customerId);
+                if (customer != null)
+                {
+                    customer.Points += pointsEarned;
+                    _customerRepo.Update(customer);
+                    _customerRepo.Save();
+                }
+            }
+
+            _notificationService.Send(
+                "طلب جديد من العملاء",
+                $"تم إرسال طلب جديد بقيمة {sale.TotalAmount.ToString("0.00")} ج.م — الدفع: {paymentMethod}");
+
+            TempData["OrderId"] = sale.Id;
+            TempData["OrderTotal"] = sale.TotalAmount.ToString("0.00");
+            TempData["OrderAddress"] = sale.ShippingAddress;
+            TempData["OrderNotes"] = sale.Notes;
+            TempData["OrderPoints"] = pointsEarned.ToString();
+
+            return sale;
+        }
+
+        private bool IsCustomer()
+        {
+            return User.Identity?.IsAuthenticated == true && User.IsInRole("Customer");
+        }
+
+        private sealed class PendingCheckoutData
+        {
+            public string? Address { get; set; }
+            public string? Notes { get; set; }
+            public string? PaymentMethod { get; set; }
+        }
 
         private List<CartItem> GetCart()
         {

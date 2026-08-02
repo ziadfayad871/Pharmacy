@@ -350,25 +350,82 @@ window.clearNotifications = function () {
             buttons = [
                 {
                     extend: 'copyHtml5',
-                    className: 'dt-export-btn',
+                    className: 'dt-export-btn dt-btn-copy',
                     text: '<i class="bi bi-clipboard"></i> ' + (isRtl ? 'نسخ' : 'Copy'),
                     exportOptions: exportOptions
                 },
                 {
                     extend: 'excelHtml5',
-                    className: 'dt-export-btn',
+                    className: 'dt-export-btn dt-btn-excel',
                     filename: title,
                     text: '<i class="bi bi-file-earmark-excel"></i> ' + (isRtl ? 'إكسل' : 'Excel'),
                     exportOptions: exportOptions
                 },
                 {
                     extend: 'pdfHtml5',
-                    className: 'dt-export-btn',
+                    className: 'dt-export-btn dt-btn-pdf',
                     filename: title,
                     title: title,
                     orientation: 'landscape',
+                    pageSize: 'A4',
                     text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
                     exportOptions: exportOptions
+                },
+                {
+                    extend: 'printHtml5',
+                    className: 'dt-export-btn dt-btn-print',
+                    title: title,
+                    orientation: 'landscape',
+                    pageSize: 'A4',
+                    text: '<i class="bi bi-printer"></i> ' + (isRtl ? 'طباعة' : 'Print'),
+                    exportOptions: exportOptions,
+                    customize: function (win) {
+                        var doc = win.document;
+                        if (isRtl) {
+                            doc.documentElement.setAttribute('dir', 'rtl');
+                            doc.body.style.direction = 'rtl';
+                            doc.body.style.textAlign = 'right';
+                        }
+                        doc.body.style.fontFamily = "'Cairo', 'Segoe UI', Tahoma, sans-serif";
+                        doc.body.style.fontSize = '13px';
+                        doc.body.style.color = '#0f172a';
+
+                        var header = doc.createElement('div');
+                        header.style.textAlign = 'center';
+                        header.style.marginBottom = '16px';
+                        header.style.borderBottom = '2px solid #2563EB';
+                        header.style.paddingBottom = '12px';
+                        header.innerHTML = '<h1 style="margin:0;color:#1e3a8a;font-size:20px;font-weight:800">' +
+                            title + '</h1>' +
+                            '<p style="margin:4px 0 0;color:#64748b;font-size:12px">' +
+                            'صيدلية الوليد — تم التصدير في ' +
+                            new Date().toLocaleDateString('ar-EG') +
+                            ' ' + new Date().toLocaleTimeString('ar-EG') +
+                            '</p>';
+                        doc.body.insertBefore(header, doc.body.firstChild);
+
+                        var table = doc.querySelector('table');
+                        if (table) {
+                            table.style.borderCollapse = 'collapse';
+                            table.style.width = '100%';
+                            table.style.fontSize = '12px';
+                            table.style.color = '#0f172a';
+                            table.querySelectorAll('th').forEach(function (th) {
+                                th.style.background = '#2563EB';
+                                th.style.color = '#ffffff';
+                                th.style.padding = '8px 10px';
+                                th.style.border = '1px solid #dbeafe';
+                            });
+                            table.querySelectorAll('td').forEach(function (td) {
+                                td.style.padding = '7px 10px';
+                                td.style.border = '1px solid #e2e8f0';
+                            });
+                        }
+
+                        doc.querySelectorAll('[data-print-exclude]').forEach(function (el) {
+                            el.remove();
+                        });
+                    }
                 }
             ];
         }

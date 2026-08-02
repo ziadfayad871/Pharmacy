@@ -1,0 +1,187 @@
+@model Pharmacy.Domain.Entities.Purchases
+@{
+    Layout = null;
+    var now = DateTime.Now;
+    var subtotal = (Model.PurchaseDetails ?? new List<Pharmacy.Domain.Entities.PurchaseDetails>())
+        .Sum(d => d.Quantity * d.UnitPrice);
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>فاتورة مشتريات #@Model.Id — صيدلية الوليد</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .invoice {
+            max-width: 800px;
+            margin: 24px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .12);
+            overflow: hidden;
+        }
+        .invoice-topbar {
+            background: linear-gradient(135deg, #065f46, #059669);
+            color: #fff;
+            padding: 22px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .invoice-brand { display: flex; align-items: center; gap: 12px; }
+        .invoice-logo {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: rgba(255, 255, 255, .15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+        }
+        .invoice-brand h1 { font-size: 20px; font-weight: 900; }
+        .invoice-brand small { display: block; opacity: .85; font-size: 12px; font-weight: 400; }
+        .invoice-title { text-align: left; }
+        .invoice-title h2 { font-size: 18px; font-weight: 800; }
+        .invoice-title span {
+            display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700;
+            background: rgba(255, 255, 255, .15); padding: 2px 12px; border-radius: 999px;
+        }
+        .invoice-body { padding: 28px 36px; }
+        .invoice-meta {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px;
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;
+            padding: 16px 20px; margin-bottom: 22px;
+        }
+        .invoice-meta div { display: flex; justify-content: space-between; gap: 10px; }
+        .invoice-meta .label { color: #64748b; font-size: 12.5px; }
+        .invoice-meta .value { font-weight: 700; }
+        table.items { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+        table.items th {
+            background: #059669; color: #fff; font-size: 12.5px; font-weight: 700;
+            padding: 10px 12px; text-align: right;
+        }
+        table.items th:first-child { border-radius: 0 8px 8px 0; }
+        table.items th:last-child { border-radius: 8px 0 0 8px; }
+        table.items td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+        table.items tbody tr:nth-child(even) { background: #f8fafc; }
+        table.items tfoot td { font-weight: 800; padding: 8px 12px; font-size: 13.5px; }
+        .grand-total td { background: #ecfdf5 !important; color: #065f46; font-size: 15px; }
+        .amount { text-align: left; font-weight: 700; }
+        .invoice-footer {
+            border-top: 2px dashed #cbd5e1; margin-top: 26px; padding-top: 18px;
+            display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+        }
+        .invoice-thanks { color: #334155; }
+        .invoice-thanks h3 { color: #065f46; font-size: 15px; margin-bottom: 4px; }
+        .invoice-thanks p { font-size: 12.5px; color: #64748b; }
+        .signatures { display: flex; gap: 40px; text-align: center; }
+        .signature-box { width: 130px; }
+        .signature-line { border-top: 1px solid #94a3b8; margin-top: 46px; padding-top: 6px; font-size: 12px; color: #475569; font-weight: 600; }
+        .no-print { text-align: center; padding: 18px; }
+        .no-print button {
+            font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 14px;
+            background: linear-gradient(135deg, #059669, #065f46); color: #fff; border: 0;
+            padding: 12px 34px; border-radius: 999px; cursor: pointer;
+            box-shadow: 0 10px 24px rgba(5, 150, 105, .35);
+            transition: transform .2s;
+        }
+        .no-print button:hover { transform: translateY(-2px); }
+        @@media print {
+            body { background: #fff; }
+            .invoice { margin: 0; max-width: none; box-shadow: none; border-radius: 0; }
+            .no-print { display: none !important; }
+            .invoice-topbar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            table.items th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .grand-total td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @@page { size: A4; margin: 12mm; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button onclick="window.print()">🖨 طباعة الفاتورة</button>
+    </div>
+
+    <div class="invoice">
+
+        <div class="invoice-topbar">
+            <div class="invoice-brand">
+                <div class="invoice-logo">📦</div>
+                <div>
+                    <h1>صيدلية الوليد</h1>
+                    <small>الإسماعيلية، مصر — +20 100 000 0000</small>
+                </div>
+            </div>
+            <div class="invoice-title">
+                <h2>فاتورة مشتريات</h2>
+                <span>رقم الفاتورة: @Model.Id</span>
+            </div>
+        </div>
+
+        <div class="invoice-body">
+
+            <div class="invoice-meta">
+                <div><span class="label">المورد</span><span class="value">@(Model.Supplier?.Name ?? "مورد #" + Model.SupplierId)</span></div>
+                <div><span class="label">هاتف المورد</span><span class="value" dir="ltr">@(string.IsNullOrEmpty(Model.Supplier?.Phone) ? "—" : Model.Supplier.Phone)</span></div>
+                <div><span class="label">تاريخ الفاتورة</span><span class="value">@Model.Date.ToString("yyyy/MM/dd - HH:mm")</span></div>
+                <div><span class="label">تاريخ الطباعة</span><span class="value">@now.ToString("yyyy/MM/dd - HH:mm")</span></div>
+            </div>
+
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th style="width:40px">#</th>
+                        <th>الصنف</th>
+                        <th style="width:90px">الكمية</th>
+                        <th style="width:110px">سعر الوحدة</th>
+                        <th style="width:120px">الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var i = 1;
+                    }
+                    @foreach (var detail in Model.PurchaseDetails)
+                    {
+                        <tr>
+                            <td>@(i++)</td>
+                            <td>@(detail.Medicine?.Name ?? "صنف #" + detail.MedicineId)</td>
+                            <td class="amount">@detail.Quantity</td>
+                            <td class="amount">@detail.UnitPrice.ToString("0.00") ج.م</td>
+                            <td class="amount">@((detail.Quantity * detail.UnitPrice).ToString("0.00")) ج.م</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="grand-total">
+                        <td colspan="4">إجمالي الفاتورة</td>
+                        <td class="amount">@Model.TotalAmount.ToString("0.00") ج.م</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="invoice-footer">
+                <div class="invoice-thanks">
+                    <h3>شكراً لموردينا الكرام 🤝</h3>
+                    <p>تم استلام البضاعة وفحصها — سند استلام مشتريات رسمي.</p>
+                </div>
+                <div class="signatures">
+                    <div class="signature-box"><div class="signature-line">توقيع المستلم</div></div>
+                    <div class="signature-box"><div class="signature-line">توقيع المورد</div></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

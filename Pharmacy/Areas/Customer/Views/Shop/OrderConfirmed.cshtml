@@ -4,6 +4,7 @@
     var orderTotal = TempData["OrderTotal"]?.ToString();
     var orderAddress = TempData["OrderAddress"]?.ToString();
     var orderNotes = TempData["OrderNotes"]?.ToString();
+    var orderPoints = TempData["OrderPoints"]?.ToString();
 }
 
 <div class="page-container">
@@ -45,6 +46,16 @@
                             <div class="d-flex justify-content-between py-2">
                                 <span class="text-muted">ملاحظاتك</span>
                                 <span class="fw-bold">@orderNotes</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(orderPoints) && orderPoints != "0")
+                        {
+                            <hr class="my-1" />
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="text-muted">نقاط الولاء المكتسبة</span>
+                                <span class="fw-bold" style="color:var(--accent)">
+                                    <i class="bi bi-star-fill"></i> +@orderPoints نقطة
+                                </span>
                             </div>
                         }
                     </div>

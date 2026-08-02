@@ -26,7 +26,9 @@ public class PurchaseRepository : Repository<Purchases>, IPurchaseRepository
     public Purchases GetByIdWithDetails(int id)
     {
         return _context.Purchases
+            .Include(p => p.Supplier)
             .Include(p => p.PurchaseDetails)
+                .ThenInclude(pd => pd.Medicine)
             .FirstOrDefault(p => p.Id == id);
     }
 }

@@ -98,6 +98,8 @@ builder.Services.AddScoped<MedicineService>();
 builder.Services.AddScoped<SalesService>();
 builder.Services.AddScoped<PurchaseService>();
 builder.Services.AddScoped<AiAgentServices>();
+builder.Services.AddScoped(sp =>
+    new StripePaymentService(builder.Configuration["Stripe:SecretKey"] ?? string.Empty));
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
 

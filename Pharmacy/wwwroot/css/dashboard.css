@@ -974,18 +974,58 @@ table.dataTable {
     line-height: 1.5;
     white-space: nowrap;
     color: #fff;
+    transition: transform .2s, box-shadow .2s !important;
+}
+
+.dt-container .dt-buttons .dt-btn-excel {
+    background: linear-gradient(135deg, #16A34A, #15803D) !important;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, .3) !important;
+}
+.dt-container .dt-buttons .dt-btn-excel:hover,
+.dt-container .dt-buttons .dt-btn-excel:focus,
+.dt-container .dt-buttons .dt-btn-excel:active {
+    background: linear-gradient(135deg, #22C55E, #16A34A) !important;
+    box-shadow: 0 10px 22px rgba(22, 163, 74, .42) !important;
+}
+
+.dt-container .dt-buttons .dt-btn-pdf {
+    background: linear-gradient(135deg, #DC2626, #991B1B) !important;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, .3) !important;
+}
+.dt-container .dt-buttons .dt-btn-pdf:hover,
+.dt-container .dt-buttons .dt-btn-pdf:focus,
+.dt-container .dt-buttons .dt-btn-pdf:active {
+    background: linear-gradient(135deg, #EF4444, #DC2626) !important;
+    box-shadow: 0 10px 22px rgba(220, 38, 38, .42) !important;
+}
+
+.dt-container .dt-buttons .dt-btn-print {
     background: linear-gradient(135deg, #2563EB, #1E3A8A) !important;
     box-shadow: 0 6px 16px rgba(37, 99, 235, .3) !important;
-    transition: transform .2s, box-shadow .2s !important;
+}
+.dt-container .dt-buttons .dt-btn-print:hover,
+.dt-container .dt-buttons .dt-btn-print:focus,
+.dt-container .dt-buttons .dt-btn-print:active {
+    background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .42) !important;
+}
+
+.dt-container .dt-buttons .dt-btn-copy {
+    background: linear-gradient(135deg, #475569, #334155) !important;
+    box-shadow: 0 6px 16px rgba(71, 85, 105, .3) !important;
+}
+.dt-container .dt-buttons .dt-btn-copy:hover,
+.dt-container .dt-buttons .dt-btn-copy:focus,
+.dt-container .dt-buttons .dt-btn-copy:active {
+    background: linear-gradient(135deg, #64748B, #475569) !important;
+    box-shadow: 0 10px 22px rgba(71, 85, 105, .42) !important;
 }
 
 .dt-container .dt-buttons button:hover,
 .dt-container .dt-buttons button:focus,
 .dt-container .dt-buttons button:active {
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(37, 99, 235, .42) !important;
     color: #fff;
-    background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
 }
 
 .dt-container .dt-buttons button span {

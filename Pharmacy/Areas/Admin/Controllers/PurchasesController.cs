@@ -69,6 +69,16 @@ namespace Pharmacy.Areas.Admin.Controllers
             return Json(purchases);
         }
 
+        // طباعة فاتورة مشتريات احترافية
+        public IActionResult PrintInvoice(int id)
+        {
+            var purchase = _purchaseRepository.GetByIdWithDetails(id);
+            if (purchase == null)
+                return NotFound();
+
+            return View(purchase);
+        }
+
         [HttpPost]
         public IActionResult GetTotalPurchases(int supplierId)
         {

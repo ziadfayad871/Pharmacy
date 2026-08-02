@@ -48,6 +48,21 @@ namespace Pharmacy.Areas.Admin.Controllers
             ViewBag.SaleDetails = saleDetails;
             return View(sale);
         }
+
+        // طباعة فاتورة احترافية
+        public IActionResult PrintInvoice(int id)
+        {
+            var sale = _salesrepo.GetById(id);
+            if (sale == null)
+            {
+                return NotFound();
+            }
+
+            var saleDetails = _saledetailsrepo.GetAll().Where(sd => sd.SaleId == id).ToList();
+            ViewBag.SaleDetails = saleDetails;
+            ViewBag.Customer = _customerrepo.GetById(sale.CustomerId);
+            return View(sale);
+        }
         [HttpGet]
         public IActionResult Create()
         {
