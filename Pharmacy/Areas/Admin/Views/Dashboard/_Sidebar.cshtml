@@ -90,31 +90,18 @@
             </details>
         </li>
 
-        @{
-            var isSalesPage = currentController == "Customers" || currentController == "Sales";
-        }
-        <li class="nav-dropdown @(isSalesPage ? "active" : "")">
-            <details @(isSalesPage ? "open" : "")>
-                <summary title="@ViewLocalizer["المبيعات والعملاء"]" data-bs-toggle="tooltip" data-bs-placement="right">
-                    <i class="bi bi-cart-check"></i>
-                    <span class="sidebar-text">@ViewLocalizer["المبيعات والعملاء"]</span>
-                    <i class="bi bi-chevron-down sidebar-text dropdown-arrow"></i>
-                </summary>
-                <ul class="sub-menu">
-                    <li class="@(currentController == "Customers" ? "active" : "")">
-                        <a asp-area="Admin" asp-controller="Customers" asp-action="Index">
-                            <i class="bi bi-people"></i>
-                            <span class="sidebar-text">@ViewLocalizer["العملاء"]</span>
-                        </a>
-                    </li>
-                    <li class="@(currentController == "Sales" ? "active" : "")">
-                        <a asp-area="Admin" asp-controller="Sales" asp-action="Index">
-                            <i class="bi bi-cart-check"></i>
-                            <span class="sidebar-text">@ViewLocalizer["المبيعات"]</span>
-                        </a>
-                    </li>
-                </ul>
-            </details>
+        <li class="@(currentController == "Customers" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Customers" asp-action="Index" title="@ViewLocalizer["العملاء"]" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-people"></i>
+                <span class="sidebar-text">@ViewLocalizer["العملاء"]</span>
+            </a>
+        </li>
+
+        <li class="@(currentController == "Sales" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="Sales" asp-action="Index" title="@ViewLocalizer["المبيعات"]" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-cart-check"></i>
+                <span class="sidebar-text">@ViewLocalizer["المبيعات"]</span>
+            </a>
         </li>
 
         @{

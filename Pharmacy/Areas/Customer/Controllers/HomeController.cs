@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Infrastructure.Data;
@@ -23,6 +24,7 @@ namespace Pharmacy.Areas.Customer.Controllers
                 .ToList();
 
             ViewBag.Categories = _context.Categories.ToList();
+            ViewBag.CartCount = GetCartCount();
 
             return View(medicines);
         }
@@ -57,7 +59,25 @@ namespace Pharmacy.Areas.Customer.Controllers
             {
                 return NotFound();
             }
+            ViewBag.CartCount = GetCartCount();
             return View(medicine);
+        }
+
+        private int GetCartCount()
+        {
+            var json = HttpContext.Session.GetString("CustomerCart");
+            if (string.IsNullOrEmpty(json))
+                return 0;
+            try
+            {
+                return System.Text.Json.JsonSerializer
+                    .Deserialize<List<Pharmacy.Application.DTOs.CartItem>>(json)?
+                    .Sum(c => c.Quantity) ?? 0;
+            }
+            catch
+            {
+                return 0;
+            }
         }
             
         

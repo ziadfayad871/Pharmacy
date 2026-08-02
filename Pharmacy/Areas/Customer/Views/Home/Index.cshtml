@@ -48,10 +48,10 @@
                     </li>
                 }
                 <li class="nav-item">
-                    <a class="btn-cart">
+                    <a class="btn-cart" asp-area="Customer" asp-controller="Shop" asp-action="Cart" style="text-decoration:none">
                         <i class="bi bi-cart3"></i>
                         السلة
-                        <span class="badge">0</span>
+                        <span class="badge">@((int?)ViewBag.CartCount ?? 0)</span>
                     </a>
                 </li>
             </ul>
@@ -98,7 +98,7 @@
                             <h5>@item.Name</h5>
                             <p class="stock">المخزون: @item.StockQuantity</p>
                             <p class="price">@item.Price.ToString("0.00") ج.م</p>
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">عرض التفاصيل</a>
+                            <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">عرض التفاصيل</a>
                         </div>
                     </div>
                 </div>

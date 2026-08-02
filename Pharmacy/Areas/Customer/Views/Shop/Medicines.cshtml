@@ -1,5 +1,103 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<Pharmacy.Domain.Entities.Medicines>
+
 @{
+    ViewData["Title"] = "المتجر";
+    var categories = ViewBag.Categories as List<Pharmacy.Domain.Entities.Categories> ?? new List<Pharmacy.Domain.Entities.Categories>();
+    var search = ViewBag.Search as string;
+    var categoryId = ViewBag.CategoryId as int?;
 }
+
+<div class="container py-4">
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+            <li class="breadcrumb-item active">المتجر</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h2 class="section-title mb-0">
+            <i class="bi bi-shop" style="color:var(--primary-light)"></i> المتجر
+        </h2>
+
+        <form method="get" asp-action="Medicines" class="d-flex gap-2" style="width:min(320px,100%)">
+            <div class="input-group">
+                <input type="text" name="search" value="@search" class="form-control" placeholder="ابحث عن دواء..." />
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+            @if (categoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@categoryId.Value" />
+            }
+        </form>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Medicines" class="btn btn-sm @(categoryId.HasValue ? "btn-outline-primary" : "btn-primary")">الكل</a>
+        @foreach (var cat in categories)
+        {
+            <a asp-action="Medicines" asp-route-categoryId="@cat.Id" asp-route-search="@search"
+               class="btn btn-sm @(categoryId == cat.Id ? "btn-primary" : "btn-outline-primary")">@cat.Name</a>
+        }
+    </div>
+
+    @if (TempData["CartMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["CartMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["CartError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["CartError"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size:64px;color:var(--muted)"></i>
+            <p class="text-muted mt-3">لا توجد أدوية مطابقة لبحثك</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-3 col-6">
+                    <div class="medicine-card">
+                        <a asp-action="Details" asp-route-id="@item.Id">
+                            <img src="~/uploads/@item.Image" alt="@item.Name" />
+                        </a>
+                        <div class="card-body">
+                            <h5>@item.Name</h5>
+                            <p class="stock">المخزون: @item.StockQuantity</p>
+                            <p class="price">@item.Price.ToString("0.00") ج.م</p>
+                            @if (item.StockQuantity > 0)
+                            {
+                                <form asp-action="AddToCart" asp-route-id="@item.Id" method="post" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="number" name="quantity" value="1" min="1" max="@item.StockQuantity" class="form-control form-control-sm" style="width:70px" />
+                                    <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                                        <i class="bi bi-cart-plus"></i> أضف للسلة
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm w-100" disabled>غير متوفر</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
