@@ -29,11 +29,17 @@ namespace Pharmacy.Areas.Customer.Controllers
             return View(medicines);
         }
 
-        public IActionResult Search(string name)
+        public IActionResult Search(string? name)
         {
-            var medicines = _context.Medicines
-                .Where(m => m.Name.Contains(name))
-                .ToList();
+            var query = _context.Medicines.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(name))
+                query = query.Where(m => m.Name.Contains(name) || m.scientificName.Contains(name));
+
+            var medicines = query.Take(24).ToList();
+
+            ViewBag.Categories = _context.Categories.ToList();
+            ViewBag.CartCount = GetCartCount();
 
             return View("Index", medicines);
         }

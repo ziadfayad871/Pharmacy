@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
 using Pharmacy.Infrastructure.Data;
@@ -27,6 +28,24 @@ namespace Pharmacy.Infrastructure.Repositories
         {
             return _context.Customers
                 .Any(c => c.Email != null && c.Email == email);
+        }
+
+        public IEnumerable<Sales> GetOrders(int customerId)
+        {
+            return _context.Sales
+                .Where(s => s.CustomerId == customerId)
+                .Include(s => s.SaleDetails)
+                    .ThenInclude(sd => sd.Medicine)
+                .OrderByDescending(s => s.Date)
+                .ToList();
+        }
+
+        public Sales? GetOrderById(int id)
+        {
+            return _context.Sales
+                .Include(s => s.SaleDetails)
+                    .ThenInclude(sd => sd.Medicine)
+                .FirstOrDefault(s => s.Id == id);
         }
     }
 }

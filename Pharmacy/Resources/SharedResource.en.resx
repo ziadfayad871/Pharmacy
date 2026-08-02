@@ -93,9 +93,6 @@
   <data name="مخزون منخفض" xml:space="preserve">
     <value>Low Stock</value>
   </data>
-  <data name="الإيرادات" xml:space="preserve">
-    <value>Revenue</value>
-  </data>
   <data name="المبيعات الشهرية" xml:space="preserve">
     <value>Monthly Sales</value>
   </data>

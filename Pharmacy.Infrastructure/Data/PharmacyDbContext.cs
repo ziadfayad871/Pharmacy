@@ -28,6 +28,7 @@ namespace Pharmacy.Infrastructure.Data
         public DbSet<Notifications> Notifications { get; set; }
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<Employees> Employees { get; set; }
 
         public override int SaveChanges()
         {
@@ -117,6 +118,30 @@ namespace Pharmacy.Infrastructure.Data
             modelBuilder.Entity<Sales>()
                 .Property(s => s.Discount)
                 .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Sales>()
+                .Property(s => s.Status)
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<Sales>()
+                .Property(s => s.PaymentMethod)
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<Sales>()
+                .Property(s => s.ShippingAddress)
+                .HasMaxLength(500);
+
+            modelBuilder.Entity<Sales>()
+                .Property(s => s.Notes)
+                .HasMaxLength(1000);
+
+            modelBuilder.Entity<Employees>()
+                .Property(e => e.Salary)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Employees>()
+                .Property(e => e.Position)
+                .HasMaxLength(50);
 
             modelBuilder.Entity<SaleDetails>()
                 .Property(sd => sd.UnitPrice)

@@ -158,7 +158,7 @@ namespace Pharmacy.Areas.Customer.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Checkout(string? address, string? notes)
+        public IActionResult Checkout(string? address, string? notes, string? paymentMethod)
         {
             if (User.Identity?.IsAuthenticated != true || !User.IsInRole("Customer"))
                 return RedirectToAction("Login", "Account",
@@ -169,6 +169,16 @@ namespace Pharmacy.Areas.Customer.Controllers
             {
                 TempData["CartError"] = "سلتك فارغة. أضف بعض الأدوية قبل إتمام الطلب.";
                 return RedirectToAction(nameof(Cart));
+            }
+
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                ModelState.AddModelError("Address", "عنوان التوصيل مطلوب لإتمام الطلب.");
+                var customer = _customerRepo.GetById(GetCustomerId());
+                ViewBag.Customer = customer;
+                ViewBag.CartCount = items.Sum(i => i.Item.Quantity);
+                ViewBag.TabbyPublicKey = _configuration["Tabby:PublicKey"];
+                return View(items);
             }
 
             var customerId = GetCustomerId();
@@ -189,13 +199,21 @@ namespace Pharmacy.Areas.Customer.Controllers
                     });
                 }
 
+                var selectedPayment = PaymentMethods.All.Contains(paymentMethod)
+                    ? paymentMethod
+                    : PaymentMethods.Cash;
+
                 var sale = new Sales
                 {
                     CustomerId = customerId,
                     UserId = customerId,
                     Date = DateTime.Now,
                     Discount = 0,
-                    TotalAmount = 0
+                    TotalAmount = 0,
+                    Status = SaleStatuses.Pending,
+                    PaymentMethod = selectedPayment,
+                    ShippingAddress = address.Trim(),
+                    Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()
                 };
 
                 _salesService.ProcessSale(sale, saleDetails);
@@ -208,8 +226,8 @@ namespace Pharmacy.Areas.Customer.Controllers
 
                 TempData["OrderId"] = sale.Id;
                 TempData["OrderTotal"] = sale.TotalAmount;
-                TempData["OrderAddress"] = address;
-                TempData["OrderNotes"] = notes;
+                TempData["OrderAddress"] = sale.ShippingAddress;
+                TempData["OrderNotes"] = sale.Notes;
 
                 return RedirectToAction(nameof(OrderConfirmed));
             }

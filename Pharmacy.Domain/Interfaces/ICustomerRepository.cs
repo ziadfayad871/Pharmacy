@@ -7,5 +7,7 @@ namespace Pharmacy.Domain.Interfaces
         IEnumerable<Customers> GetCustomersByName(string name);
         Customers? GetByEmail(string email);
         bool EmailExists(string email);
+        IEnumerable<Sales> GetOrders(int customerId);
+        Sales? GetOrderById(int id);
     }
 }

@@ -30,6 +30,7 @@ namespace Pharmacy.Areas.Admin.Controllers
             {
                 return NotFound();
             }
+            category.Medicines ??= new List<Medicines>();
             return View(category);
         }
         [HttpGet]

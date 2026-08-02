@@ -1,18 +1,147 @@
+@model IEnumerable<Pharmacy.Domain.Entities.Employees>
+
 @{
     ViewData["Title"] = ViewLocalizer["الموظفون"];
 }
 
 <div class="dashboard">
+
     <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
 
     <main class="content">
+
         <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
 
-        <section class="dashboard-section">
-            <div class="section-header">
-                <h2>@ViewLocalizer["الموظفون"]</h2>
-                <p>@ViewLocalizer["إدارة موظفي الصيدلية من هنا."]</p>
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-people"></i>
+                <div>
+                    <h2>@ViewLocalizer["الموظفون"]</h2>
+                    <span>@ViewLocalizer["إدارة موظفي الصيدلية من هنا."]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Create" class="btn btn-success" title="@ViewLocalizer["إضافة موظف"]" data-bs-toggle="tooltip">
+                    <i class="bi bi-plus-lg"></i>
+                    @ViewLocalizer["إضافة موظف"]
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Message"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <section class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["الموظفون"]">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>@ViewLocalizer["الاسم"]</th>
+                            <th>@ViewLocalizer["الوظيفة"]</th>
+                            <th>@ViewLocalizer["الهاتف"]</th>
+                            <th>@ViewLocalizer["الراتب"]</th>
+                            <th>@ViewLocalizer["تاريخ التعيين"]</th>
+                            <th>@ViewLocalizer["الحالة"]</th>
+                            <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rowNumber = 1;
+                        }
+                        @foreach (var employee in Model)
+                        {
+                            <tr>
+                                <td>@(rowNumber++)</td>
+                                <td class="fw-bold">@employee.Name</td>
+                                <td><span class="badge bg-primary-soft text-primary">@employee.Position</span></td>
+                                <td>@(employee.Phone ?? "-")</td>
+                                <td>@employee.Salary.ToString("0.00") ج.م</td>
+                                <td>@employee.HireDate.ToString("yyyy/MM/dd")</td>
+                                <td>
+                                    @if (employee.IsActive)
+                                    {
+                                        <span class="badge bg-success">@ViewLocalizer["نشط"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@ViewLocalizer["موقوف"]</span>
+                                    }
+                                </td>
+                                <td class="no-export">
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="Details" asp-route-id="@employee.Id" class="btn btn-info btn-sm" title="@ViewLocalizer["التفاصيل"]" data-bs-toggle="tooltip">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@employee.Id" class="btn btn-warning btn-sm" title="@ViewLocalizer["تعديل"]" data-bs-toggle="tooltip">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <form asp-action="ToggleStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@employee.Id" />
+                                            <button type="submit"
+                                                    class="btn @(employee.IsActive ? "btn-secondary" : "btn-success") btn-sm"
+                                                    title="@(employee.IsActive ? ViewLocalizer["إيقاف"] : ViewLocalizer["تفعيل"])"
+                                                    data-bs-toggle="tooltip">
+                                                <i class="bi @(employee.IsActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-id="@employee.Id" data-name="@employee.Name"
+                                                title="@ViewLocalizer["حذف"]">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </section>
+
     </main>
+
 </div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">@ViewLocalizer["تأكيد الحذف"]</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>@ViewLocalizer["هل أنت متأكد من حذف الموظف"] <strong id="deleteItemName"></strong>@ViewLocalizer["؟"]</p>
+            </div>
+            <div class="modal-footer">
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" name="id" id="deleteItemId" />
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@ViewLocalizer["إلغاء"]</button>
+                    <button type="submit" class="btn btn-danger">@ViewLocalizer["حذف"]</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                document.getElementById('deleteItemId').value = button.getAttribute('data-id');
+                document.getElementById('deleteItemName').textContent = button.getAttribute('data-name');
+            });
+        }
+    </script>
+}

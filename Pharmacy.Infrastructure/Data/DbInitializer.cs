@@ -33,6 +33,55 @@ namespace Pharmacy.Infrastructure.Data
                 context.Manufacturers.AddRange(manufacturers);
             }
 
+            if (!context.Employees.Any())
+            {
+                var employees = new List<Employees>
+                {
+                    new Employees
+                    {
+                        Name = "أحمد محمد",
+                        Phone = "01000000001",
+                        Email = "ahmed@pharmacy.com",
+                        Position = "صيدلي",
+                        Salary = 12000,
+                        HireDate = new DateTime(2024, 1, 15),
+                        IsActive = true
+                    },
+                    new Employees
+                    {
+                        Name = "سارة خالد",
+                        Phone = "01000000002",
+                        Email = "sara@pharmacy.com",
+                        Position = "مساعد صيدلي",
+                        Salary = 8000,
+                        HireDate = new DateTime(2024, 3, 1),
+                        IsActive = true
+                    },
+                    new Employees
+                    {
+                        Name = "محمد حسن",
+                        Phone = "01000000003",
+                        Email = "mohamed@pharmacy.com",
+                        Position = "أمين مخزن",
+                        Salary = 7000,
+                        HireDate = new DateTime(2023, 11, 20),
+                        IsActive = true
+                    },
+                    new Employees
+                    {
+                        Name = "فاطمة علي",
+                        Phone = "01000000004",
+                        Email = "fatma@pharmacy.com",
+                        Position = "كاشير",
+                        Salary = 6500,
+                        HireDate = new DateTime(2024, 6, 10),
+                        IsActive = true
+                    }
+                };
+
+                context.Employees.AddRange(employees);
+            }
+
             context.SaveChanges();
         }
     }

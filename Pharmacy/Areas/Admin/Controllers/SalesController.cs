@@ -65,6 +65,9 @@ namespace Pharmacy.Areas.Admin.Controllers
             }
             try
             {
+                sale.Status = SaleStatuses.Completed;
+                sale.PaymentMethod = PaymentMethods.All.Contains(sale.PaymentMethod) ? sale.PaymentMethod : PaymentMethods.Cash;
+
                 _SalesServices.ProcessSale(sale, sale.SaleDetails);
 
                 _notificationService.Send(
@@ -105,7 +108,22 @@ namespace Pharmacy.Areas.Admin.Controllers
             }
             try
             {
-                _salesrepo.Update(sale);
+                var existing = _salesrepo.GetById(id);
+                if (existing == null)
+                    return NotFound();
+
+                existing.CustomerId = sale.CustomerId;
+                existing.Date = sale.Date;
+                existing.Discount = sale.Discount;
+                existing.Status = SaleStatuses.All.Contains(sale.Status) ? sale.Status : existing.Status;
+                existing.PaymentMethod = PaymentMethods.All.Contains(sale.PaymentMethod) ? sale.PaymentMethod : existing.PaymentMethod;
+                existing.ShippingAddress = string.IsNullOrWhiteSpace(sale.ShippingAddress) ? null : sale.ShippingAddress.Trim();
+                existing.Notes = string.IsNullOrWhiteSpace(sale.Notes) ? null : sale.Notes.Trim();
+
+                var details = _saledetailsrepo.GetAll().Where(sd => sd.SaleId == id).ToList();
+                existing.TotalAmount = details.Sum(d => d.Quantity * d.UnitPrice) - existing.Discount;
+
+                _salesrepo.Update(existing);
                 _salesrepo.Save();
                 _notificationService.Send("تحديث فاتورة", $"تم تحديث فاتورة المبيعات رقم {sale.Id}");
                 TempData["Message"] = "تم تحديث الفاتورة بنجاح.";
@@ -118,6 +136,25 @@ namespace Pharmacy.Areas.Admin.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ChangeStatus(int id, string status)
+        {
+            var sale = _salesrepo.GetById(id);
+            if (sale == null)
+                return NotFound();
+
+            if (!SaleStatuses.All.Contains(status))
+                return BadRequest();
+
+            sale.Status = status;
+            _salesrepo.Update(sale);
+            _salesrepo.Save();
+            _notificationService.Send("تحديث حالة طلب", $"تم تحديث حالة الفاتورة رقم {sale.Id} إلى {status}");
+            TempData["Message"] = "تم تحديث حالة الفاتورة بنجاح.";
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]

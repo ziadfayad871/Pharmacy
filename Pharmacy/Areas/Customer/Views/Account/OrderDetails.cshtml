@@ -1,0 +1,138 @@
+@model Pharmacy.Domain.Entities.Sales
+
+@{
+    ViewData["Title"] = "تفاصيل الطلب";
+    var statusText = Model.Status switch
+    {
+        Pharmacy.Domain.Entities.SaleStatuses.Pending => "قيد الانتظار",
+        Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "مؤكد",
+        Pharmacy.Domain.Entities.SaleStatuses.Shipped => "تم الشحن",
+        Pharmacy.Domain.Entities.SaleStatuses.Completed => "مكتمل",
+        Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "ملغي",
+        _ => Model.Status
+    };
+    var statusClass = Model.Status switch
+    {
+        Pharmacy.Domain.Entities.SaleStatuses.Pending => "warning",
+        Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "info",
+        Pharmacy.Domain.Entities.SaleStatuses.Shipped => "primary",
+        Pharmacy.Domain.Entities.SaleStatuses.Completed => "success",
+        Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "danger",
+        _ => "secondary"
+    };
+    var paymentText = Model.PaymentMethod switch
+    {
+        Pharmacy.Domain.Entities.PaymentMethods.Cash => "الدفع عند الاستلام",
+        Pharmacy.Domain.Entities.PaymentMethods.Card => "بطاقة بنكية",
+        Pharmacy.Domain.Entities.PaymentMethods.Wallet => "محفظة إلكترونية",
+        _ => Model.PaymentMethod
+    };
+}
+
+<div class="page-container">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a asp-action="Orders">طلباتي</a></li>
+                <li class="breadcrumb-item active">طلب #@Model.Id</li>
+            </ol>
+        </nav>
+
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-receipt" style="color:var(--primary-light)"></i> تفاصيل الطلب #@Model.Id
+            </h1>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background:var(--bg)">
+                <span class="fw-bold" style="color:var(--primary-light)">ملخص الطلب</span>
+                <span class="badge bg-@statusClass">@statusText</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">التاريخ</small>
+                        <span>@Model.Date.ToString("yyyy/MM/dd - HH:mm")</span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">طريقة الدفع</small>
+                        <span>@paymentText</span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">الخصم</small>
+                        <span>@Model.Discount.ToString("0.00") ج.م</span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">الإجمالي</small>
+                        <span class="h5 mb-0" style="color:var(--primary-light)">@Model.TotalAmount.ToString("0.00") ج.م</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.ShippingAddress))
+                    {
+                        <div class="col-12">
+                            <small class="text-muted d-block">عنوان التوصيل</small>
+                            <span>@Model.ShippingAddress</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                    {
+                        <div class="col-12">
+                            <small class="text-muted d-block">ملاحظاتك</small>
+                            <span>@Model.Notes</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header fw-bold" style="background:var(--bg)">الأصناف المطلوبة</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>الدواء</th>
+                                <th>الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var i = 1;
+                            }
+                            @foreach (var detail in Model.SaleDetails)
+                            {
+                                <tr>
+                                    <td>@(i++)</td>
+                                    <td>@detail.Medicine?.Name</td>
+                                    <td>@detail.Quantity</td>
+                                    <td>@detail.UnitPrice.ToString("0.00") ج.م</td>
+                                    <td class="fw-bold">@((detail.Quantity * detail.UnitPrice).ToString("0.00")) ج.م</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="4" class="text-start">الإجمالي النهائي</td>
+                                <td style="color:var(--primary-light)">@Model.TotalAmount.ToString("0.00") ج.م</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Orders" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="bi bi-arrow-right"></i> كل الطلبات
+            </a>
+            <a asp-action="Medicines" class="btn btn-primary rounded-pill px-4">
+                <i class="bi bi-shop"></i> متابعة التسوق
+            </a>
+        </div>
+    </div>
+</div>

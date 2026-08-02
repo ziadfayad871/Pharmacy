@@ -1,0 +1,102 @@
+@model Pharmacy.Domain.Entities.Employees
+
+@{
+    ViewData["Title"] = ViewLocalizer["إضافة موظف"];
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-person-plus"></i>
+                <div>
+                    <h2>@ViewLocalizer["إضافة موظف"]</h2>
+                    <span>@ViewLocalizer["إضافة موظف جديد للصيدلية"]</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-card">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                <div class="form-grid">
+                    <div>
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="@ViewLocalizer["مثال: أحمد محمد"]" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Position" class="form-label"></label>
+                        <select asp-for="Position" class="form-select">
+                            <option value="">@ViewLocalizer["اختر الوظيفة"]</option>
+                            <option value="صيدلي">@ViewLocalizer["صيدلي"]</option>
+                            <option value="مساعد صيدلي">@ViewLocalizer["مساعد صيدلي"]</option>
+                            <option value="أمين مخزن">@ViewLocalizer["أمين مخزن"]</option>
+                            <option value="كاشير">@ViewLocalizer["كاشير"]</option>
+                            <option value="مندوب توصيل">@ViewLocalizer["مندوب توصيل"]</option>
+                            <option value="محاسب">@ViewLocalizer["محاسب"]</option>
+                            <option value="أخرى">@ViewLocalizer["أخرى"]</option>
+                        </select>
+                        <span asp-validation-for="Position" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" dir="ltr" placeholder="01xxxxxxxxx" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" dir="ltr" placeholder="name@example.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Salary" class="form-label"></label>
+                        <input asp-for="Salary" class="form-control" type="number" min="0" step="0.01" />
+                        <span asp-validation-for="Salary" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="HireDate" class="form-label"></label>
+                        <input asp-for="HireDate" class="form-control" type="date" />
+                        <span asp-validation-for="HireDate" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="IsActive" class="form-label"></label>
+                        <div class="form-check form-switch mt-2">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-action="Index" class="btn btn-light">
+                        @ViewLocalizer["إلغاء"]
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        @ViewLocalizer["حفظ"]
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

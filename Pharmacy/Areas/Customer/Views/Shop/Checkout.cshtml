@@ -74,8 +74,43 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">عنوان التوصيل</label>
-                            <input type="text" name="address" id="delivery-address" class="form-control" placeholder="المحافظة، المدينة، العنوان بالتفصيل" />
+                            <label class="form-label">عنوان التوصيل <span class="text-danger">*</span></label>
+                            <input type="text" name="address" id="delivery-address" class="form-control" placeholder="المحافظة، المدينة، العنوان بالتفصيل" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">طريقة الدفع</label>
+                            <div class="d-flex flex-wrap gap-2" id="payment-methods">
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="Cash" checked />
+                                    <span class="payment-option-body">
+                                        <i class="bi bi-cash-coin"></i>
+                                        <span>
+                                            <strong>الدفع عند الاستلام</strong>
+                                            <small class="d-block text-muted">ادفع كاش عند توصيل الطلب</small>
+                                        </span>
+                                    </span>
+                                </label>
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="Card" />
+                                    <span class="payment-option-body">
+                                        <i class="bi bi-credit-card"></i>
+                                        <span>
+                                            <strong>بطاقة بنكية</strong>
+                                            <small class="d-block text-muted">فودافون كاش أو بطاقة ائتمان</small>
+                                        </span>
+                                    </span>
+                                </label>
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="Wallet" />
+                                    <span class="payment-option-body">
+                                        <i class="bi bi-wallet2"></i>
+                                        <span>
+                                            <strong>محفظة إلكترونية</strong>
+                                            <small class="d-block text-muted">تابي / محافظ رقمية</small>
+                                        </span>
+                                    </span>
+                                </label>
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">ملاحظات على الطلب (اختياري)</label>
@@ -155,6 +190,21 @@
 
 @section Styles {
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .payment-option { position: relative; flex: 1 1 180px; cursor: pointer; }
+        .payment-option input { position: absolute; opacity: 0; pointer-events: none; }
+        .payment-option-body {
+            display: flex; align-items: center; gap: .65rem;
+            padding: .8rem 1rem; border: 2px solid #e2e8f0; border-radius: 14px;
+            background: #fff; transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+        .payment-option-body i { font-size: 1.35rem; color: #64748b; transition: color .2s; }
+        .payment-option input:checked + .payment-option-body {
+            border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(13,110,253,.12);
+        }
+        .payment-option input:checked + .payment-option-body i { color: var(--primary-light); }
+        .payment-option:hover .payment-option-body { transform: translateY(-2px); }
+    </style>
 }
 
 @section Scripts {

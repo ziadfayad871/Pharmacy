@@ -109,6 +109,17 @@
                                     <li><span class="dropdown-header text-muted small">حسابي</span></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li>
+                                        <a class="dropdown-item" asp-area="Customer" asp-controller="Account" asp-action="Profile">
+                                            <i class="bi bi-person-gear"></i> الملف الشخصي
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="Customer" asp-controller="Account" asp-action="Orders">
+                                            <i class="bi bi-box-seam"></i> طلباتي
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
                                         <form asp-area="Customer" asp-controller="Account" asp-action="Logout" method="post">
                                             @Html.AntiForgeryToken()
                                             <button type="submit" class="dropdown-item text-danger">
@@ -225,7 +236,7 @@
         </a>
         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
         {
-            <a asp-area="Customer" asp-controller="Account" asp-action="Login" class="mobile-nav-item">
+            <a asp-area="Customer" asp-controller="Account" asp-action="Profile" class="mobile-nav-item">
                 <i class="bi bi-person-circle"></i>
                 <span>حسابي</span>
             </a>
@@ -347,8 +358,8 @@
                             body: JSON.stringify({ message: text })
                         });
                         const result = await response.text();
-                        if (!response.ok) { pending.textContent = result; return; }
                         const data = JSON.parse(result);
+                        if (!response.ok) { pending.textContent = data.response || result; return; }
                         pending.textContent = data.response;
                     } catch (ex) {
                         pending.textContent = ex.toString();

@@ -48,6 +48,45 @@
                         <input asp-for="Discount" class="form-control" type="number" min="0" step="0.01" />
                         <span asp-validation-for="Discount" class="text-danger"></span>
                     </div>
+
+                    <div>
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select">
+                            @foreach (var st in Pharmacy.Domain.Entities.SaleStatuses.All)
+                            {
+                                <option value="@st">@(st switch
+                                {
+                                    Pharmacy.Domain.Entities.SaleStatuses.Pending => "قيد الانتظار",
+                                    Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "مؤكد",
+                                    Pharmacy.Domain.Entities.SaleStatuses.Shipped => "تم الشحن",
+                                    Pharmacy.Domain.Entities.SaleStatuses.Completed => "مكتمل",
+                                    Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "ملغي",
+                                    _ => st
+                                })</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label asp-for="PaymentMethod" class="form-label"></label>
+                        <select asp-for="PaymentMethod" class="form-select">
+                            <option value="@Pharmacy.Domain.Entities.PaymentMethods.Cash">الدفع عند الاستلام</option>
+                            <option value="@Pharmacy.Domain.Entities.PaymentMethods.Card">بطاقة بنكية</option>
+                            <option value="@Pharmacy.Domain.Entities.PaymentMethods.Wallet">محفظة إلكترونية</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div>
+                        <label asp-for="ShippingAddress" class="form-label"></label>
+                        <input asp-for="ShippingAddress" class="form-control" />
+                    </div>
+
+                    <div>
+                        <label asp-for="Notes" class="form-label"></label>
+                        <input asp-for="Notes" class="form-control" />
+                    </div>
                 </div>
 
                 @if (Model.SaleDetails != null && Model.SaleDetails.Any())

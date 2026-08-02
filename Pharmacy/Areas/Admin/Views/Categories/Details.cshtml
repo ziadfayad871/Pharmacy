@@ -1,0 +1,123 @@
+@model Pharmacy.Domain.Entities.Categories
+
+@{
+    ViewData["Title"] = ViewLocalizer["تفاصيل التصنيف"];
+    var medicinesCount = Model.Medicines?.Count ?? 0;
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-grid"></i>
+                <div>
+                    <h2>@Model.Name</h2>
+                    <span>@ViewLocalizer["تفاصيل التصنيف"]</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                    <i class="bi bi-pencil-square"></i>
+                    @ViewLocalizer["تعديل"]
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-right"></i>
+                    @ViewLocalizer["رجوع"]
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card-item">
+                    <div class="card-icon bg-primary">
+                        <i class="bi bi-capsule"></i>
+                    </div>
+                    <div class="card-info">
+                        <h5>@ViewLocalizer["عدد الأدوية"]</h5>
+                        <h2 data-count="@medicinesCount">@medicinesCount</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <section class="dashboard-section">
+                    <div class="section-header mb-3">
+                        <h2>@ViewLocalizer["معلومات التصنيف"]</h2>
+                    </div>
+                    <table class="table table-hover align-middle">
+                        <tbody>
+                            <tr>
+                                <th class="w-25 bg-light">@ViewLocalizer["الاسم"]</th>
+                                <td>@Model.Name</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">@ViewLocalizer["الوصف"]</th>
+                                <td>@(Model.Description ?? ViewLocalizer["لا يوجد وصف"].Value)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </div>
+
+        @if (Model.Medicines != null && Model.Medicines.Any())
+        {
+            <section class="table-card">
+                <div class="table-header">
+                    <h4>@ViewLocalizer["أدوية هذا التصنيف"]</h4>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle dt-table" data-title="@Model.Name">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>@ViewLocalizer["الاسم"]</th>
+                                <th>@ViewLocalizer["السعر"]</th>
+                                <th>@ViewLocalizer["المخزون"]</th>
+                                <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var row = 1;
+                            }
+                            @foreach (var item in Model.Medicines)
+                            {
+                                <tr>
+                                    <td>@(row++)</td>
+                                    <td>@item.Name</td>
+                                    <td>@item.Price.ToString("0.00") ج.م</td>
+                                    <td>
+                                        @if (item.StockQuantity <= item.MinimumStock)
+                                        {
+                                            <span class="badge bg-danger">@item.StockQuantity</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">@item.StockQuantity</span>
+                                        }
+                                    </td>
+                                    <td class="no-export">
+                                        <a asp-area="Admin" asp-controller="Medicines" asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn btn-warning btn-sm" title="@ViewLocalizer["تعديل الدواء"]" data-bs-toggle="tooltip">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+
+    </main>
+
+</div>

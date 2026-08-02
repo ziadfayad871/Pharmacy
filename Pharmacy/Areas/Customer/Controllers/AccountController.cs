@@ -143,6 +143,119 @@ namespace Pharmacy.Areas.Customer.Controllers
             return RedirectToAction("Index", "Home", new { area = "Customer" });
         }
 
+        [AllowAnonymous]
+        public IActionResult Orders()
+        {
+            if (!IsCustomer())
+                return RedirectToCustomerLogin();
+            var orders = _customerRepo.GetOrders(GetCustomerId());
+            return View(orders);
+        }
+
+        [AllowAnonymous]
+        public IActionResult OrderDetails(int id)
+        {
+            if (!IsCustomer())
+                return RedirectToCustomerLogin();
+
+            var customerId = GetCustomerId();
+            var order = _customerRepo.GetOrderById(id);
+            if (order == null || order.CustomerId != customerId)
+                return NotFound();
+
+            return View(order);
+        }
+
+        [AllowAnonymous]
+        public IActionResult Profile()
+        {
+            if (!IsCustomer())
+                return RedirectToCustomerLogin();
+
+            var customer = _customerRepo.GetById(GetCustomerId());
+            if (customer == null)
+                return RedirectToCustomerLogin();
+
+            return View(customer);
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Profile(string name, string phone)
+        {
+            if (!IsCustomer())
+                return RedirectToCustomerLogin();
+
+            var customer = _customerRepo.GetById(GetCustomerId());
+            if (customer == null)
+                return RedirectToCustomerLogin();
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                ModelState.AddModelError("Name", "الاسم مطلوب.");
+                return View(customer);
+            }
+
+            customer.Name = name.Trim();
+            customer.Phone = string.IsNullOrWhiteSpace(phone) ? string.Empty : phone.Trim();
+            _customerRepo.Update(customer);
+            _customerRepo.Save();
+
+            TempData["ProfileMessage"] = "تم تحديث بياناتك بنجاح.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ChangePassword(string currentPassword, string newPassword)
+        {
+            if (!IsCustomer())
+                return RedirectToCustomerLogin();
+
+            var customer = _customerRepo.GetById(GetCustomerId());
+            if (customer == null)
+                return RedirectToCustomerLogin();
+
+            if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
+            {
+                ModelState.AddModelError(string.Empty, "كلمة المرور الحالية والجديدة مطلوبتان.");
+                return View(nameof(Profile), customer);
+            }
+
+            if (newPassword.Length < 6)
+            {
+                ModelState.AddModelError(string.Empty, "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.");
+                return View(nameof(Profile), customer);
+            }
+
+            if (!VerifyPassword(currentPassword, customer.PasswordHash))
+            {
+                ModelState.AddModelError(string.Empty, "كلمة المرور الحالية غير صحيحة.");
+                return View(nameof(Profile), customer);
+            }
+
+            customer.PasswordHash = HashPassword(newPassword);
+            _customerRepo.Update(customer);
+            _customerRepo.Save();
+
+            TempData["ProfileMessage"] = "تم تغيير كلمة المرور بنجاح.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        private bool IsCustomer()
+        {
+            return User.Identity?.IsAuthenticated == true && User.IsInRole("Customer");
+        }
+
+        private IActionResult RedirectToCustomerLogin()
+        {
+            var returnUrl = Request.Path.HasValue ? Request.Path.Value : string.Empty;
+            return RedirectToAction("Login", "Account",
+                new { area = "Customer", returnUrl });
+        }
+
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -238,6 +351,17 @@ namespace Pharmacy.Areas.Customer.Controllers
             byte[] salt = RandomNumberGenerator.GetBytes(16);
             byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
             return Convert.ToBase64String(salt) + ":" + Convert.ToBase64String(hash);
+        }
+
+        private static int GetCustomerId(ClaimsPrincipal user)
+        {
+            var idClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            return int.TryParse(idClaim, out var id) ? id : 0;
+        }
+
+        private int GetCustomerId()
+        {
+            return GetCustomerId(User);
         }
 
         private static bool VerifyPassword(string password, string? stored)

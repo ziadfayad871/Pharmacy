@@ -103,9 +103,9 @@ namespace Pharmacy.Services
 
                 return response.Text;
             }
-            catch (Exception ex)
+            catch
             {
-                return ex.ToString();
+                return "عذراً، خدمة المساعد الذكي غير متاحة حالياً. حاول مرة أخرى بعد قليل.";
             }
         }
     }

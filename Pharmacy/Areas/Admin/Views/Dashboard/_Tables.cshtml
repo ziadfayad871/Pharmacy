@@ -1,6 +1,7 @@
+@model DashboardViewModel
 @{
-    var lowStockMedicines = ViewBag.LowStockMedicines as IEnumerable<Pharmacy.Domain.Entities.Medicines>
-        ?? Enumerable.Empty<Pharmacy.Domain.Entities.Medicines>();
+    var lowStockMedicines = Model.LowStockMedicines;
+    var latestSales = Model.LatestSales;
 }
 
 <div class="row mt-4">
@@ -8,6 +9,9 @@
         <div class="table-card">
             <div class="table-header">
                 <h4>@ViewLocalizer["آخر المبيعات"]</h4>
+                <a asp-area="Admin" asp-controller="Sales" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                    @ViewLocalizer["عرض الكل"]
+                </a>
             </div>
 
             <table class="table dt-table" data-title="@ViewLocalizer["آخر المبيعات"]">
@@ -15,12 +19,21 @@
                     <tr>
                         <th>@ViewLocalizer["الفاتورة"]</th>
                         <th>@ViewLocalizer["العميل"]</th>
+                        <th>@ViewLocalizer["التاريخ"]</th>
                         <th>@ViewLocalizer["الإجمالي"]</th>
-                        <th>@ViewLocalizer["الحالة"]</th>
                     </tr>
                 </thead>
 
                 <tbody>
+                    @foreach (var sale in latestSales)
+                    {
+                        <tr>
+                            <td><span class="badge bg-primary">#@sale.InvoiceId</span></td>
+                            <td>@sale.CustomerName</td>
+                            <td>@sale.Date.ToString("yyyy/MM/dd - HH:mm")</td>
+                            <td class="fw-bold">@sale.Total.ToString("0.00") ج.م</td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
@@ -28,7 +41,9 @@
 
     <div class="col-lg-4">
         <div class="table-card">
-            <h4>@ViewLocalizer["مخزون منخفض"]</h4>
+            <div class="table-header">
+                <h4>@ViewLocalizer["مخزون منخفض"]</h4>
+            </div>
 
             <table class="table dt-table" data-title="@ViewLocalizer["مخزون منخفض"]">
                 <thead>

@@ -69,9 +69,6 @@ namespace Pharmacy.Areas.Admin.Controllers
             return Json(purchases);
         }
 
-        [HttpGet]
-        public IActionResult GetTotalPurchases() { return View(); }
-
         [HttpPost]
         public IActionResult GetTotalPurchases(int supplierId)
         {

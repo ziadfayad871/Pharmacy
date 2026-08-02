@@ -37,6 +37,8 @@
                             <th>@ViewLocalizer["رقم الفاتورة"]</th>
                             <th>@ViewLocalizer["العميل"]</th>
                             <th>@ViewLocalizer["تاريخ الفاتورة"]</th>
+                            <th>@ViewLocalizer["الحالة"]</th>
+                            <th>@ViewLocalizer["طريقة الدفع"]</th>
                             <th>@ViewLocalizer["إجمالي المبلغ"]</th>
                             <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
                         </tr>
@@ -44,10 +46,65 @@
                     <tbody>
                         @foreach (var sale in Model)
                         {
+                            var statusClass = sale.Status switch
+                            {
+                                Pharmacy.Domain.Entities.SaleStatuses.Pending => "bg-warning",
+                                Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "bg-info",
+                                Pharmacy.Domain.Entities.SaleStatuses.Shipped => "bg-primary",
+                                Pharmacy.Domain.Entities.SaleStatuses.Completed => "bg-success",
+                                Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                            var statusText = sale.Status switch
+                            {
+                                Pharmacy.Domain.Entities.SaleStatuses.Pending => "قيد الانتظار",
+                                Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "مؤكد",
+                                Pharmacy.Domain.Entities.SaleStatuses.Shipped => "تم الشحن",
+                                Pharmacy.Domain.Entities.SaleStatuses.Completed => "مكتمل",
+                                Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "ملغي",
+                                _ => sale.Status
+                            };
+                            var paymentText = sale.PaymentMethod switch
+                            {
+                                Pharmacy.Domain.Entities.PaymentMethods.Cash => "عند الاستلام",
+                                Pharmacy.Domain.Entities.PaymentMethods.Card => "بطاقة",
+                                Pharmacy.Domain.Entities.PaymentMethods.Wallet => "محفظة",
+                                _ => sale.PaymentMethod
+                            };
                             <tr>
                                 <td>#@sale.Id</td>
                                 <td>@sale.Customer?.Name</td>
                                 <td>@sale.Date.ToString("yyyy/MM/dd")</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge @statusClass">@statusText</span>
+                                        @if (sale.Status == Pharmacy.Domain.Entities.SaleStatuses.Pending && !string.IsNullOrWhiteSpace(sale.ShippingAddress))
+                                        {
+                                            <i class="bi bi-truck ms-1 text-muted" title="@sale.ShippingAddress"></i>
+                                        }
+                                        <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@sale.Id" />
+                                            <select name="status" class="form-select form-select-sm status-select" onchange="this.form.submit()"
+                                                    title="@ViewLocalizer["تغيير الحالة"]" aria-label="@ViewLocalizer["تغيير الحالة"]">
+                                                @foreach (var st in Pharmacy.Domain.Entities.SaleStatuses.All)
+                                                {
+                                                    <option value="@st" selected="@(sale.Status == st)">
+                                                        @(st switch
+                                                        {
+                                                            Pharmacy.Domain.Entities.SaleStatuses.Pending => "قيد الانتظار",
+                                                            Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "مؤكد",
+                                                            Pharmacy.Domain.Entities.SaleStatuses.Shipped => "تم الشحن",
+                                                            Pharmacy.Domain.Entities.SaleStatuses.Completed => "مكتمل",
+                                                            Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "ملغي",
+                                                            _ => st
+                                                        })
+                                                    </option>
+                                                }
+                                            </select>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td>@paymentText</td>
                                 <td>@sale.TotalAmount.ToString("0.00")</td>
                                 <td class="no-export">
                                     <div class="d-flex gap-2">
@@ -99,6 +156,9 @@
 </div>
 
 @section Scripts {
+    <style>
+        .status-select { width: auto; min-width: 120px; font-size: .8rem; padding: .25rem .5rem; }
+    </style>
     <script>
         const deleteModal = document.getElementById('deleteModal');
         if (deleteModal) {

@@ -36,6 +36,10 @@
                     <div class="p-3 bg-light rounded">
                         <small class="text-muted">@ViewLocalizer["العميل"]</small>
                         <p class="fw-bold mb-0 fs-5">@Model.Customer?.Name</p>
+                        @if (!string.IsNullOrWhiteSpace(Model.Customer?.Phone))
+                        {
+                            <span class="text-muted small">@Model.Customer.Phone</span>
+                        }
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -50,6 +54,65 @@
                         <p class="fw-bold mb-0 fs-5">@(saleDetails?.Count() ?? 0)</p>
                     </div>
                 </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["الحالة"]</small>
+                        @{
+                            var statusText = Model.Status switch
+                            {
+                                Pharmacy.Domain.Entities.SaleStatuses.Pending => "قيد الانتظار",
+                                Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "مؤكد",
+                                Pharmacy.Domain.Entities.SaleStatuses.Shipped => "تم الشحن",
+                                Pharmacy.Domain.Entities.SaleStatuses.Completed => "مكتمل",
+                                Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "ملغي",
+                                _ => Model.Status
+                            };
+                            var statusClass = Model.Status switch
+                            {
+                                Pharmacy.Domain.Entities.SaleStatuses.Pending => "bg-warning",
+                                Pharmacy.Domain.Entities.SaleStatuses.Confirmed => "bg-info",
+                                Pharmacy.Domain.Entities.SaleStatuses.Shipped => "bg-primary",
+                                Pharmacy.Domain.Entities.SaleStatuses.Completed => "bg-success",
+                                Pharmacy.Domain.Entities.SaleStatuses.Cancelled => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <p class="mb-0 fs-5"><span class="badge @statusClass">@statusText</span></p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">@ViewLocalizer["طريقة الدفع"]</small>
+                        @{
+                            var paymentText = Model.PaymentMethod switch
+                            {
+                                Pharmacy.Domain.Entities.PaymentMethods.Cash => "الدفع عند الاستلام",
+                                Pharmacy.Domain.Entities.PaymentMethods.Card => "بطاقة بنكية",
+                                Pharmacy.Domain.Entities.PaymentMethods.Wallet => "محفظة إلكترونية",
+                                _ => Model.PaymentMethod
+                            };
+                        }
+                        <p class="fw-bold mb-0 fs-5">@paymentText</p>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.ShippingAddress))
+                {
+                    <div class="col-md-8">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted">@ViewLocalizer["عنوان التوصيل"]</small>
+                            <p class="fw-bold mb-0">@Model.ShippingAddress</p>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="col-md-12">
+                        <div class="p-3 bg-light rounded">
+                            <small class="text-muted">@ViewLocalizer["ملاحظات الطلب"]</small>
+                            <p class="mb-0">@Model.Notes</p>
+                        </div>
+                    </div>
+                }
             </div>
 
             <div class="table-responsive">
