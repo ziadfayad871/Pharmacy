@@ -10,7 +10,7 @@ using Pharmacy.Infrastructure.Repositories;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class SalesController : Controller
     {
         private readonly IRepository<Sales> _salesrepo;

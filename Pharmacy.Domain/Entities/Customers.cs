@@ -13,6 +13,12 @@ namespace Pharmacy.Domain.Entities
         [Display(Name = "رقم الهاتف")]
         public string Phone { get; set; } = string.Empty;
 
+        [Display(Name = "البريد الإلكتروني")]
+        [EmailAddress(ErrorMessage = "البريد الإلكتروني غير صالح")]
+        public string? Email { get; set; }
+
+        public string? PasswordHash { get; set; }
+
         [Display(Name = "النقاط")]
         public int Points { get; set; }
     }

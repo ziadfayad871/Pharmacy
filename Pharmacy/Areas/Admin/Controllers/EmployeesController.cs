@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class EmployeesController : Controller
     {
         public IActionResult Index()

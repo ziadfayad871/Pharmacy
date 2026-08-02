@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    var registered = ViewData["Registered"] as bool? ?? false;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> تسجيل الدخول</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (registered)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> تم إنشاء حسابك بنجاح، يمكنك تسجيل الدخول الآن.
+                        </div>
+                    }
+
+                    <form asp-action="Login" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" name="email" class="form-control" placeholder="example@mail.com" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">كلمة المرور</label>
+                            <input type="password" name="password" class="form-control" />
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input type="checkbox" name="rememberMe" value="true" class="form-check-input" id="rememberMe" />
+                            <label class="form-check-label" for="rememberMe">تذكرني</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-box-arrow-in-right"></i> دخول
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        ليس لديك حساب؟
+                        <a asp-action="Register">إنشاء حساب جديد</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

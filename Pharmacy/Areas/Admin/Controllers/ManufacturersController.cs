@@ -8,7 +8,7 @@ using Pharmacy.Models;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class ManufacturersController : Controller
     {
         private readonly IRepository<Manufacturers> _manufRepo;

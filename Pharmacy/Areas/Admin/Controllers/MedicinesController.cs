@@ -11,7 +11,7 @@ using Pharmacy.Infrastructure.ExternalServices;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class MedicinesController : Controller
     {
         private readonly IMedicineRepository _medicineRepository;

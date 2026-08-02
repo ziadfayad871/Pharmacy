@@ -6,7 +6,7 @@ using Pharmacy.Domain.Interfaces;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class InventoryController : Controller
     {
         private readonly IInventoryRepository _inventoryRepository;

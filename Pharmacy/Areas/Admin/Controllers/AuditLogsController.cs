@@ -7,7 +7,7 @@ using Pharmacy.Infrastructure.Data;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class AuditLogsController : Controller
     {
         private readonly PharmacyDbContext _context;

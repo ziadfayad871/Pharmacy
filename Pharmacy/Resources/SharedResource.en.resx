@@ -888,4 +888,7 @@
   <data name="إغلاق" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="البريد الإلكتروني" xml:space="preserve">
+    <value>Email</value>
+  </data>
 </root>

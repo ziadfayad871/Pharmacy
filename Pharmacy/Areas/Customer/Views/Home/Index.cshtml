@@ -27,9 +27,26 @@
             </form>
 
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" href="#">تسجيل الدخول</a>
-                </li>
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+                {
+                    <li class="nav-item">
+                        <form asp-area="Customer" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-link nav-link" style="text-decoration:none;">
+                                <i class="bi bi-box-arrow-right"></i> @User.Identity.Name — تسجيل الخروج
+                            </button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Customer" asp-controller="Account" asp-action="Login">تسجيل الدخول</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="Customer" asp-controller="Account" asp-action="Register">إنشاء حساب</a>
+                    </li>
+                }
                 <li class="nav-item">
                     <a class="btn-cart">
                         <i class="bi bi-cart3"></i>

@@ -16,5 +16,17 @@ namespace Pharmacy.Infrastructure.Repositories
                 .Where(c => c.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
+
+        public Customers? GetByEmail(string email)
+        {
+            return _context.Customers
+                .FirstOrDefault(c => c.Email != null && c.Email == email);
+        }
+
+        public bool EmailExists(string email)
+        {
+            return _context.Customers
+                .Any(c => c.Email != null && c.Email == email);
+        }
     }
 }

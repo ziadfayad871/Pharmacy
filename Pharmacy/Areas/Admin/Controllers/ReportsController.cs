@@ -7,7 +7,7 @@ using Pharmacy.Models;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class ReportsController : Controller
     {
         private readonly PharmacyDbContext _context;

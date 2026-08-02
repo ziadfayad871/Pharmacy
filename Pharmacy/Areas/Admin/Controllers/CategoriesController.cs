@@ -7,7 +7,7 @@ using Pharmacy.Domain.Interfaces;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class CategoriesController : Controller
     {
         private readonly IRepository<Categories> _categoryRepository;

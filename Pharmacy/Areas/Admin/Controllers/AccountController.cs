@@ -37,7 +37,7 @@ namespace Pharmacy.Areas.Admin.Controllers
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
         {
-            if (User.Identity?.IsAuthenticated == true)
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
                 return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
 
             ViewData["ReturnUrl"] = returnUrl;

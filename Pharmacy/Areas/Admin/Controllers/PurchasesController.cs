@@ -8,7 +8,7 @@ using Pharmacy.Domain.Interfaces;
 namespace Pharmacy.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class PurchasesController : Controller
     {
         private readonly IPurchaseRepository _purchaseRepository;

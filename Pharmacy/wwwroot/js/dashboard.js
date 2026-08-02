@@ -348,9 +348,28 @@ window.clearNotifications = function () {
         var buttons = [];
         if (enableExport) {
             buttons = [
-                { extend: 'copyHtml5', text: isRtl ? 'نسخ' : 'Copy', textHtml: '<i class="bi bi-clipboard"></i> ' + (isRtl ? 'نسخ' : 'Copy'), className: 'btn btn-sm btn-outline-secondary dt-export-btn', exportOptions: exportOptions },
-                { extend: 'excelHtml5', text: isRtl ? 'إكسل' : 'Excel', textHtml: '<i class="bi bi-file-earmark-excel"></i> ' + (isRtl ? 'إكسل' : 'Excel'), className: 'btn btn-sm btn-outline-success dt-export-btn', filename: title, exportOptions: exportOptions },
-                { extend: 'pdfHtml5', text: 'PDF', textHtml: '<i class="bi bi-file-earmark-pdf"></i> PDF', className: 'btn btn-sm btn-outline-danger dt-export-btn', filename: title, title: title, orientation: 'landscape', exportOptions: exportOptions }
+                {
+                    extend: 'copyHtml5',
+                    className: 'dt-export-btn',
+                    text: '<i class="bi bi-clipboard"></i> ' + (isRtl ? 'نسخ' : 'Copy'),
+                    exportOptions: exportOptions
+                },
+                {
+                    extend: 'excelHtml5',
+                    className: 'dt-export-btn',
+                    filename: title,
+                    text: '<i class="bi bi-file-earmark-excel"></i> ' + (isRtl ? 'إكسل' : 'Excel'),
+                    exportOptions: exportOptions
+                },
+                {
+                    extend: 'pdfHtml5',
+                    className: 'dt-export-btn',
+                    filename: title,
+                    title: title,
+                    orientation: 'landscape',
+                    text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
+                    exportOptions: exportOptions
+                }
             ];
         }
 
@@ -363,7 +382,7 @@ window.clearNotifications = function () {
             lengthMenu: [10, 25, 50, 100],
             scrollX: true,
             language: isRtl ? arLanguage : {},
-            dom: '<"row mb-2"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>' +
+            dom: '<"row mb-2"<"col-sm-12 col-md-6"f><"col-sm-12 col-md-6"B>>' +
                  '<"row"<"col-sm-12"tr>>' +
                  '<"row mt-2"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
             buttons: buttons
