@@ -4,93 +4,102 @@
     ViewData["Title"] = Model.Name;
 }
 
-<div class="container py-5">
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
-            <li class="breadcrumb-item"><a asp-action="Medicines">المتجر</a></li>
-            <li class="breadcrumb-item active">@Model.Name</li>
-        </ol>
-    </nav>
+<div class="page-container">
+    <div class="container">
 
-    @if (TempData["CartError"] != null)
-    {
-        <div class="alert alert-danger" role="alert">@TempData["CartError"]</div>
-    }
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a asp-action="Medicines">المتجر</a></li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
 
-    <div class="row g-5">
-        <div class="col-md-5">
-            <div class="rounded-3 overflow-hidden shadow-sm" style="background:white;border:1px solid var(--border)">
-                <img src="~/uploads/@Model.Image" class="w-100" style="height:400px;object-fit:cover" />
-            </div>
-        </div>
+        @if (TempData["CartError"] != null)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["CartError"]</div>
+        }
 
-        <div class="col-md-7">
-            <span class="badge bg-primary mb-2" style="font-size:13px;padding:6px 14px">
-                @(Model.Category?.Name ?? "عام")
-            </span>
-
-            <h2 style="font-size:28px;font-weight:800">@Model.Name</h2>
-            <p style="color:var(--muted);font-size:16px">@Model.scientificName</p>
-
-            <hr />
-
-            <p style="color:var(--text);line-height:1.8;font-size:15px">
-                @Model.Description
-            </p>
-
-            <div class="row g-3 my-4">
-                <div class="col-6">
-                    <div style="background:var(--bg);border-radius:12px;padding:16px">
-                        <small style="color:var(--muted)">السعر</small>
-                        <h4 style="color:var(--primary-light);font-weight:800;margin:0">
-                            @Model.Price.ToString("0.00") ج.م
-                        </h4>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div style="background:var(--bg);border-radius:12px;padding:16px">
-                        <small style="color:var(--muted)">المخزون</small>
-                        <h4 style="font-weight:800;margin:0;color:@(Model.StockQuantity > 0 ? "var(--primary)" : "#EF4444")">
-                            @(Model.StockQuantity > 0 ? $"{Model.StockQuantity} متوفر" : "غير متوفر")
-                        </h4>
-                    </div>
+        <div class="row g-5">
+            <div class="col-md-5">
+                <div class="rounded-4 overflow-hidden shadow-sm" style="background:#fff;border:1px solid var(--border)">
+                    <img src="~/uploads/@Model.Image" class="w-100" style="height:420px;object-fit:cover" alt="@Model.Name" />
                 </div>
             </div>
 
-            <div class="row g-3 mb-4">
-                <div class="col-6">
-                    <small style="color:var(--muted)">المصنع</small>
-                    <p style="font-weight:600;margin:0">@(Model.Manufacturer?.Name ?? "—")</p>
-                </div>
-                <div class="col-6">
-                    <small style="color:var(--muted)">تاريخ انتهاء الصلاحية</small>
-                    <p style="font-weight:600;margin:0">@Model.ExpiryDate.ToString("yyyy-MM-dd")</p>
-                </div>
-            </div>
+            <div class="col-md-7">
+                <span class="badge rounded-pill mb-2" style="background:var(--primary-soft);color:var(--primary-light);font-size:13px;padding:6px 14px">
+                    @(Model.Category?.Name ?? "عام")
+                </span>
 
-            @if (Model.StockQuantity > 0)
-            {
-                <form asp-action="AddToCart" asp-route-id="@Model.Id" method="post">
-                    @Html.AntiForgeryToken()
-                    <div class="row g-2 align-items-center">
-                        <div class="col-auto">
-                            <input type="number" name="quantity" value="1" min="1" max="@Model.StockQuantity" class="form-control" style="width:100px" />
-                        </div>
-                        <div class="col">
-                            <button type="submit" class="btn btn-success btn-lg w-100" style="padding:14px;font-size:16px;font-weight:700">
-                                <i class="bi bi-cart-plus"></i> أضف إلى السلة
-                            </button>
+                <h1 style="font-size:28px;font-weight:900">@Model.Name</h1>
+                <p style="color:var(--muted);font-size:16px">@Model.scientificName</p>
+
+                <hr />
+
+                <p style="color:var(--text);line-height:1.9;font-size:15px">
+                    @Model.Description
+                </p>
+
+                <div class="row g-3 my-4">
+                    <div class="col-6">
+                        <div style="background:var(--bg);border-radius:var(--radius);padding:18px;border:1px solid var(--border)">
+                            <small style="color:var(--muted)">السعر</small>
+                            <h4 style="color:var(--primary-light);font-weight:900;margin:0;font-size:26px">
+                                @Model.Price.ToString("0.00") ج.م
+                            </h4>
                         </div>
                     </div>
-                </form>
-            }
-            else
-            {
-                <button class="btn btn-secondary btn-lg w-100" style="padding:14px;font-size:16px;font-weight:700" disabled>
-                    <i class="bi bi-x-circle"></i> غير متوفر حالياً
-                </button>
-            }
+                    <div class="col-6">
+                        <div style="background:var(--bg);border-radius:var(--radius);padding:18px;border:1px solid var(--border)">
+                            <small style="color:var(--muted)">المخزون</small>
+                            <h4 style="font-weight:900;margin:0;color:@(Model.StockQuantity > 0 ? "var(--accent)" : "var(--danger)")">
+                                @(Model.StockQuantity > 0 ? $"{Model.StockQuantity} متوفر" : "غير متوفر")
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <small style="color:var(--muted)">المصنع</small>
+                        <p style="font-weight:700;margin:0">@(Model.Manufacturer?.Name ?? "—")</p>
+                    </div>
+                    <div class="col-6">
+                        <small style="color:var(--muted)">تاريخ انتهاء الصلاحية</small>
+                        <p style="font-weight:700;margin:0">@Model.ExpiryDate.ToString("yyyy-MM-dd")</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 align-items-center mb-3" style="color:var(--muted);font-size:13.5px">
+                    <i class="bi bi-shield-check" style="color:var(--accent);font-size:17px"></i>
+                    منتج أصلي 100% مضمون من الصيدلية
+                </div>
+
+                @if (Model.StockQuantity > 0)
+                {
+                    <form asp-action="AddToCart" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2 align-items-center">
+                            <div class="col-auto">
+                                <input type="number" name="quantity" value="1" min="1" max="@Model.StockQuantity"
+                                       class="form-control" style="width:100px;text-align:center;font-weight:700" />
+                            </div>
+                            <div class="col">
+                                <button type="submit" class="btn btn-success btn-lg w-100" style="padding:14px;font-size:16px;font-weight:800;border-radius:12px">
+                                    <i class="bi bi-cart-plus"></i> أضف إلى السلة
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <button class="btn btn-secondary btn-lg w-100" style="padding:14px;font-size:16px;font-weight:700;border-radius:12px" disabled>
+                        <i class="bi bi-x-circle"></i> غير متوفر حالياً
+                    </button>
+                }
+            </div>
         </div>
     </div>
 </div>

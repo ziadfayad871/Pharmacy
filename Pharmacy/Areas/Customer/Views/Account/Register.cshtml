@@ -2,16 +2,47 @@
 
 @{
     ViewData["Title"] = "إنشاء حساب";
+    var googleClientId = ViewBag.GoogleClientId as string;
 }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white text-center">
-                    <h4 class="mb-0"><i class="bi bi-person-plus"></i> إنشاء حساب جديد</h4>
-                </div>
-                <div class="card-body p-4">
+<div class="page-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow" style="border-radius:18px;overflow:hidden">
+                    <div class="text-center text-white py-4" style="background:linear-gradient(135deg,#1E3A8A,#2563EB)">
+                        <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px">
+                            <i class="bi bi-person-plus" style="font-size:26px"></i>
+                        </div>
+                        <h4 class="mb-0 fw-bold">إنشاء حساب جديد</h4>
+                        <small style="opacity:.85">انضم لنا واستمتع بجميع المزايا</small>
+                    </div>
+                    <div class="card-body p-4">
+                    @if (!string.IsNullOrWhiteSpace(googleClientId))
+                    {
+                        <div class="text-center mb-3">
+                            <div id="g_id_onload"
+                                 data-client_id="@googleClientId"
+                                 data-callback="handleGoogleCredential"
+                                 data-auto_prompt="false">
+                            </div>
+                            <div class="g_id_signin"
+                                 data-type="standard"
+                                 data-shape="pill"
+                                 data-theme="outline"
+                                 data-text="continue_with"
+                                 data-size="large"
+                                 data-locale="ar"
+                                 data-width="280">
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <hr class="flex-grow-1" />
+                            <small class="text-muted">أو</small>
+                            <hr class="flex-grow-1" />
+                        </div>
+                    }
+
                     <form asp-action="Register" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
@@ -44,7 +75,7 @@
 
                     <div class="text-center mt-3">
                         لديك حساب بالفعل؟
-                        <a asp-action="Login">تسجيل الدخول</a>
+                        <a asp-action="Login" class="fw-bold" style="color:var(--primary-light)">تسجيل الدخول</a>
                     </div>
                 </div>
             </div>
@@ -54,4 +85,32 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    @if (!string.IsNullOrWhiteSpace(googleClientId))
+    {
+        <script src="https://accounts.google.com/gsi/client" async defer></script>
+        <script>
+            async function handleGoogleCredential(response) {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                try {
+                    const res = await fetch('@Url.Action("GoogleLogin", "Account", new { area = "Customer" })', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': token
+                        },
+                        body: new URLSearchParams({ credential: response.credential })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        window.location.href = data.redirectUrl;
+                    } else {
+                        alert(data.message || 'تعذر تسجيل الدخول');
+                    }
+                } catch {
+                    alert('تعذر تسجيل الدخول');
+                }
+            }
+        </script>
+    }
 }

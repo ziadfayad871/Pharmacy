@@ -5,20 +5,24 @@
     var items = Model.ToList();
     var total = items.Sum(i => i.Subtotal);
     var customer = ViewBag.Customer as Pharmacy.Domain.Entities.Customers;
+    var tabbyPublicKey = ViewBag.TabbyPublicKey as string;
 }
 
-<div class="container py-5">
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
-            <li class="breadcrumb-item"><a asp-action="Cart">سلة التسوق</a></li>
-            <li class="breadcrumb-item active">إتمام الطلب</li>
-        </ol>
-    </nav>
+<div class="page-container">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a asp-action="Cart">سلة التسوق</a></li>
+                <li class="breadcrumb-item active">إتمام الطلب</li>
+            </ol>
+        </nav>
 
-    <h2 class="section-title mb-4">
-        <i class="bi bi-credit-card" style="color:var(--primary-light)"></i> إتمام الطلب
-    </h2>
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="bi bi-credit-card" style="color:var(--primary-light)"></i> إتمام الطلب
+            </h1>
+        </div>
 
     @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
     {
@@ -51,9 +55,27 @@
                     <form asp-action="Checkout" method="post">
                         @Html.AntiForgeryToken()
 
+                        <div class="geo-cta-section mb-3">
+                            <div class="geo-hint-drawer">
+                                <p class="geo-hint">
+                                    <i class="bi bi-geo-alt-fill" style="color:var(--primary-light)"></i>
+                                    حدّد موقعك بدقة؛ ده هيساعدنا نوصّل طلبك أسرع وبأمان
+                                </p>
+                            </div>
+                            <div class="geo-row">
+                                <button id="geo-capture-btn" class="btn-geo" type="button" style="width:100%;">
+                                    <i class="bi bi-crosshair"></i> استخدم موقعي الحالي
+                                </button>
+                                <button id="geo-open-map" type="button" class="btn-geo" style="width: 100%; display: block;">
+                                    <i class="bi bi-map"></i> حدّد الموقع من الخريطة
+                                </button>
+                            </div>
+                            <div id="geo-capture-status" class="geo-badge" style="display:none"></div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label">عنوان التوصيل</label>
-                            <input type="text" name="address" class="form-control" placeholder="المحافظة، المدينة، العنوان بالتفصيل" />
+                            <input type="text" name="address" id="delivery-address" class="form-control" placeholder="المحافظة، المدينة، العنوان بالتفصيل" />
                         </div>
                         <div class="mb-3">
                             <label class="form-label">ملاحظات على الطلب (اختياري)</label>
@@ -88,8 +110,211 @@
                         <span class="fw-bold">الإجمالي</span>
                         <h4 class="mb-0" style="color:var(--primary-light)">@total.ToString("0.00") ج.م</h4>
                     </div>
+                    @if (!string.IsNullOrWhiteSpace(tabbyPublicKey))
+                    {
+                        <div class="p-3">
+                            <tabby-promo
+                                src="https://checkout.tabby.ai/tabby-promo.js"
+                                data-tabby-public-key="@tabbyPublicKey"
+                                data-tabby-amount="@total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                data-tabby-currency="EGP"
+                                data-tabby-lang="ar"
+                                data-tabby-theme="light">
+                            </tabby-promo>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
     </div>
+    </div>
 </div>
+
+<div class="geo-modal" id="geo-modal" aria-hidden="true">
+    <div class="geo-card">
+        <div class="geo-head">
+            <strong class="geo-title"><i class="bi bi-geo-alt-fill" style="color:var(--primary-light)"></i> حدد موقع التوصيل</strong>
+            <button type="button" class="btn btn-sm btn-outline-secondary geo-close" id="geo-modal-close">✕</button>
+        </div>
+        <div class="geo-body">
+            <div class="geo-search-wrap">
+                <input type="text" id="geo-search" class="geo-input" placeholder="ابحث عن عنوان أو منطقة..." autocomplete="off" />
+                <div class="geo-suggest" id="geo-suggest"></div>
+            </div>
+            <div id="geo-map"></div>
+            <p class="geo-hint"><i class="bi bi-lightbulb" style="color:var(--primary-light)"></i> اضغط على الخريطة لتحديد موقعك بدقة</p>
+        </div>
+        <div class="geo-actions">
+            <button type="button" class="geo-close" id="geo-cancel">إلغاء</button>
+            <button type="button" id="geo-save">✔ حفظ الموقع</button>
+        </div>
+    </div>
+</div>
+
+<div class="geo-toast" id="geo-toast"></div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (() => {
+            const captureBtn = document.getElementById('geo-capture-btn');
+            const openMapBtn = document.getElementById('geo-open-map');
+            const statusEl = document.getElementById('geo-capture-status');
+            const modal = document.getElementById('geo-modal');
+            const mapEl = document.getElementById('geo-map');
+            const searchEl = document.getElementById('geo-search');
+            const suggestEl = document.getElementById('geo-suggest');
+            const saveBtn = document.getElementById('geo-save');
+            const cancelBtn = document.getElementById('geo-cancel');
+            const closeBtn = document.getElementById('geo-modal-close');
+            const addressEl = document.getElementById('delivery-address');
+            const toastEl = document.getElementById('geo-toast');
+
+            let map = null, marker = null, picked = null, toastTimer = null, searchTimer = null;
+
+            const showToast = (msg, isError = false) => {
+                toastEl.textContent = msg;
+                toastEl.classList.toggle('geo-toast--error', isError);
+                toastEl.setAttribute('open', '');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.removeAttribute('open'), 3500);
+            };
+
+            const setStatus = (html) => {
+                statusEl.innerHTML = html;
+                statusEl.style.display = 'inline-flex';
+            };
+
+            const openModal = () => {
+                modal.setAttribute('open', '');
+                if (!map) initMap();
+                else setTimeout(() => map.invalidateSize(), 100);
+            };
+
+            const closeModal = () => {
+                modal.removeAttribute('open');
+                suggestEl.removeAttribute('open');
+            };
+
+            const initMap = () => {
+                map = L.map('geo-map', { scrollWheelZoom: false }).setView([30.5965, 32.2715], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(map);
+
+                const recenter = L.control({ position: 'bottomleft' });
+                recenter.onAdd = () => {
+                    const btn = L.DomUtil.create('button', 'btn btn-primary btn-sm');
+                    btn.innerHTML = '<i class="bi bi-crosshair"></i> موقعي الحالي';
+                    btn.style.cssText = 'border-radius:8px;padding:6px 12px;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.25);';
+                    btn.onclick = () => {
+                        navigator.geolocation.getCurrentPosition(
+                            (pos) => map.setView([pos.coords.latitude, pos.coords.longitude], 15),
+                            () => showToast('تعذر تحديد موقعك الحالي', true)
+                        );
+                    };
+                    return btn;
+                };
+                recenter.addTo(map);
+
+                map.on('click', (e) => {
+                    placeMarker(e.latlng.lat, e.latlng.lng);
+                    reverseGeocode(e.latlng.lat, e.latlng.lng);
+                });
+            };
+
+            const placeMarker = (lat, lng) => {
+                if (!marker) marker = L.marker([lat, lng]).addTo(map);
+                else marker.setLatLng([lat, lng]);
+                picked = { lat, lng };
+            };
+
+            const reverseGeocode = async (lat, lng) => {
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=ar`);
+                    const data = await res.json();
+                    const label = data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                    addressEl.value = label;
+                    setStatus('<i class="bi bi-check-circle" style="color:var(--primary-light)"></i> ' + label);
+                    return label;
+                } catch {
+                    const label = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                    addressEl.value = label;
+                    setStatus(label);
+                    return label;
+                }
+            };
+
+            captureBtn.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    showToast('المتصفح لا يدعم تحديد الموقع', true);
+                    return;
+                }
+                captureBtn.classList.add('geo-btn--loading');
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        captureBtn.classList.remove('geo-btn--loading');
+                        await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+                        showToast('تم تحديد موقعك بنجاح');
+                    },
+                    () => {
+                        captureBtn.classList.remove('geo-btn--loading');
+                        showToast('تعذر تحديد موقعك — تأكد من السماح بالوصول للموقع', true);
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            });
+
+            openMapBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+            searchEl.addEventListener('input', () => {
+                clearTimeout(searchTimer);
+                const q = searchEl.value.trim();
+                if (q.length < 3) { suggestEl.removeAttribute('open'); return; }
+                searchTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=6&accept-language=ar`);
+                        const results = await res.json();
+                        suggestEl.innerHTML = '';
+                        if (!results.length) { suggestEl.removeAttribute('open'); return; }
+                        results.forEach((r) => {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.textContent = r.display_name;
+                            b.addEventListener('click', async () => {
+                                const lat = parseFloat(r.lat), lng = parseFloat(r.lon);
+                                if (map) map.setView([lat, lng], 15);
+                                placeMarker(lat, lng);
+                                await reverseGeocode(lat, lng);
+                                suggestEl.innerHTML = '';
+                                suggestEl.removeAttribute('open');
+                                searchEl.value = '';
+                            });
+                            suggestEl.appendChild(b);
+                        });
+                        suggestEl.setAttribute('open', '');
+                    } catch { suggestEl.removeAttribute('open'); }
+                }, 400);
+            });
+
+            saveBtn.addEventListener('click', () => {
+                if (!picked) {
+                    showToast('حدد موقعك على الخريطة الأول', true);
+                    searchEl.classList.add('geo-input--pulse');
+                    setTimeout(() => searchEl.classList.remove('geo-input--pulse'), 1500);
+                    return;
+                }
+                closeModal();
+                showToast('تم حفظ موقع التوصيل');
+            });
+        })();
+    </script>
+}

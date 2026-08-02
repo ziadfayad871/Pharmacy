@@ -9,7 +9,7 @@
 
         <div class="card-info">
             <h5>@ViewLocalizer["إجمالي الأدوية"]</h5>
-            <h2>@Model.TotalMedicines</h2>
+            <h2 data-count="@Model.TotalMedicines">@Model.TotalMedicines</h2>
         </div>
     </div>
 
@@ -20,7 +20,7 @@
 
         <div class="card-info">
             <h5>@ViewLocalizer["متجر العملاء"]</h5>
-            <h2>@Model.AvailableMedicines</h2>
+            <h2 data-count="@Model.AvailableMedicines">@Model.AvailableMedicines</h2>
         </div>
     </div>
 
@@ -31,7 +31,7 @@
 
         <div class="card-info">
             <h5>@ViewLocalizer["مخزون منخفض"]</h5>
-            <h2>@Model.LowStockCount</h2>
+            <h2 data-count="@Model.LowStockCount">@Model.LowStockCount</h2>
         </div>
     </div>
 
@@ -42,7 +42,7 @@
 
         <div class="card-info">
             <h5>@ViewLocalizer["الإيرادات"]</h5>
-            <h2>@Model.Revenue.ToString("N2")</h2>
+            <h2 data-count="@Model.Revenue" data-decimals="2">@Model.Revenue.ToString("N2")</h2>
         </div>
     </div>
 

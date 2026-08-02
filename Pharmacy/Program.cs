@@ -1,19 +1,20 @@
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
-using Pharmacy.Infrastructure.Data;
-using Pharmacy.Domain.Interfaces;
-
-using Pharmacy.Application.Services;
-using Pharmacy.Infrastructure.Repositories;
-using Pharmacy.Infrastructure.ExternalServices;
-using Pharmacy.Services;
-using Pharmacy.Hubs;
-using GenerativeAI.Microsoft;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
+using Pharmacy.Application.Services;
+using Pharmacy.Domain.Interfaces;
+using Pharmacy.Hubs;
+using Pharmacy.Infrastructure.Data;
+using Pharmacy.Infrastructure.ExternalServices;
+using Pharmacy.Infrastructure.Repositories;
+using Pharmacy.Services;
+using GenerativeAI.Microsoft;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ================= Logging =================
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
@@ -21,10 +22,18 @@ builder.Logging.AddConsole();
 // ================= Services =================
 
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddSignalR();
-builder.Services.AddLocalization();
+
+builder.Services.AddLocalization(options =>
+{
+    options.ResourcesPath = "Resources";
+});
+
 builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddDistributedMemoryCache();
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromDays(7);
@@ -32,30 +41,30 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Gemini API Key
+// ================= Gemini =================
+
 var apiKey = builder.Configuration["Gemini:ApiKey"];
-// model name : 
-var modelName = builder.Configuration["Gemini:ModelName"] ?? "Gemma 4 26B";
 
 if (string.IsNullOrWhiteSpace(apiKey))
 {
-    throw new Exception("Gemini API Key was not found in appsettings.json");
+    throw new InvalidOperationException("Gemini API Key was not found in appsettings.json");
 }
 
-// Register Gemini Chat Client
 builder.Services.AddScoped<IChatClient>(_ =>
 {
     return new GenerativeAIChatClient(apiKey);
 });
 
-// RxNav
+// ================= Http Clients =================
+
 builder.Services.AddHttpClient<RxNavMedicineService>(client =>
 {
     client.BaseAddress = new Uri("https://rxnav.nlm.nih.gov/");
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
-// Authentication
+// ================= Authentication =================
+
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -65,12 +74,18 @@ builder.Services
         options.AccessDeniedPath = "/Admin/Account/Login";
     });
 
-// Database
-builder.Services.AddDbContext<PharmacyDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+// ================= Database =================
 
-// Dependency Injection
+builder.Services.AddDbContext<PharmacyDbContext>(options =>
+{
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"));
+});
+
+// ================= Dependency Injection =================
+
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
 builder.Services.AddScoped<IMedicineRepository, MedicineRepository>();
 builder.Services.AddScoped<MedicineRepository>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -78,35 +93,48 @@ builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IPurchaseRepository, PurchaseRepository>();
 builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
 builder.Services.AddScoped<ISuppliersRepository, SuppliersRepository>();
-builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
 builder.Services.AddScoped<MedicineService>();
 builder.Services.AddScoped<SalesService>();
 builder.Services.AddScoped<PurchaseService>();
 builder.Services.AddScoped<AiAgentServices>();
-builder.Services.AddScoped<INotificationService, Pharmacy.Services.NotificationService>();
+
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+// ================= Build =================
 
 var app = builder.Build();
 
-// ================= Seed =================
+// ================= Database Seed =================
 
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+
     var context = services.GetRequiredService<PharmacyDbContext>();
 
     context.Database.Migrate();
+
     DbInitializer.Seed(context);
 }
 
 // ================= Localization =================
 
-var supportedCultures = new[] { new CultureInfo("ar-EG"), new CultureInfo("en-US") };
+var supportedCultures = new[]
+{
+    new CultureInfo("ar-EG"),
+    new CultureInfo("en-US")
+};
+
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
     DefaultRequestCulture = new RequestCulture("ar-EG"),
     SupportedCultures = supportedCultures,
     SupportedUICultures = supportedCultures,
-    RequestCultureProviders = new[] { new CookieRequestCultureProvider() }
+    RequestCultureProviders =
+    [
+        new CookieRequestCultureProvider()
+    ]
 });
 
 // ================= Middleware =================
@@ -119,6 +147,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.MapStaticAssets();
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseSession();
@@ -126,22 +157,21 @@ app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+// ================= Routes =================
 
-// Areas
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-// Customer
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}",
     defaults: new { area = "Customer" })
     .WithStaticAssets();
 
-// SignalR
+// ================= SignalR =================
+
 app.MapHub<PharmacyHub>("/pharmacyHub");
 
 app.Run();

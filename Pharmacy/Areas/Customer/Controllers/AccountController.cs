@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -13,10 +15,14 @@ namespace Pharmacy.Areas.Customer.Controllers
     public class AccountController : Controller
     {
         private readonly ICustomerRepository _customerRepo;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
-        public AccountController(ICustomerRepository customerRepo)
+        public AccountController(ICustomerRepository customerRepo, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _customerRepo = customerRepo;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         [HttpGet]
@@ -25,6 +31,7 @@ namespace Pharmacy.Areas.Customer.Controllers
         {
             if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
                 return RedirectToAction("Index", "Home", new { area = "Customer" });
+            ViewBag.GoogleClientId = _configuration["Google:ClientId"];
             return View();
         }
 
@@ -77,6 +84,7 @@ namespace Pharmacy.Areas.Customer.Controllers
 
             ViewData["ReturnUrl"] = returnUrl;
             ViewData["Registered"] = registered;
+            ViewBag.GoogleClientId = _configuration["Google:ClientId"];
             return View();
         }
 
@@ -133,6 +141,96 @@ namespace Pharmacy.Areas.Customer.Controllers
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home", new { area = "Customer" });
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GoogleLogin(string credential, string? returnUrl = null)
+        {
+            if (string.IsNullOrWhiteSpace(credential))
+            {
+                ModelState.AddModelError(string.Empty, "بيانات تسجيل الدخول غير صالحة.");
+                return Json(new { success = false, message = "بيانات تسجيل الدخول غير صالحة." });
+            }
+
+            GoogleTokenInfo? payload;
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"https://oauth2.googleapis.com/tokeninfo?id_token={Uri.EscapeDataString(credential)}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    return Json(new { success = false, message = "تعذر التحقق من حساب Google." });
+                }
+                payload = await response.Content.ReadFromJsonAsync<GoogleTokenInfo>();
+            }
+            catch
+            {
+                return Json(new { success = false, message = "تعذر الاتصال بخدمة Google." });
+            }
+
+            var expectedAudience = _configuration["Google:ClientId"];
+            if (payload == null ||
+                string.IsNullOrWhiteSpace(payload.Email) ||
+                (payload.EmailVerified != true && payload.EmailVerified != null) ||
+                (!string.IsNullOrWhiteSpace(expectedAudience) && payload.Audience != expectedAudience))
+            {
+                return Json(new { success = false, message = "تعذر التحقق من حساب Google." });
+            }
+
+            var email = payload.Email!.Trim();
+            var customer = _customerRepo.GetByEmail(email);
+            if (customer == null)
+            {
+                customer = new Customers
+                {
+                    Name = (payload.Name ?? email.Split('@')[0]).Trim(),
+                    Phone = string.Empty,
+                    Email = email,
+                    PasswordHash = HashPassword(Guid.NewGuid().ToString("N")),
+                    Points = 0
+                };
+                _customerRepo.Add(customer);
+                _customerRepo.Save();
+            }
+
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.Name, customer.Name),
+                new(ClaimTypes.NameIdentifier, customer.Id.ToString()),
+                new(ClaimTypes.Email, customer.Email!),
+                new(ClaimTypes.Role, "Customer")
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                principal,
+                new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30)
+                });
+
+            var redirect = !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+                ? returnUrl
+                : Url.Action("Index", "Home", new { area = "Customer" });
+
+            return Json(new { success = true, redirectUrl = redirect });
+        }
+
+        private sealed class GoogleTokenInfo
+        {
+            public string? Email { get; set; }
+            public string? Name { get; set; }
+            [JsonPropertyName("email_verified")]
+            public bool? EmailVerified { get; set; }
+            [JsonPropertyName("aud")]
+            public string? Audience { get; set; }
         }
 
         private static string HashPassword(string password)

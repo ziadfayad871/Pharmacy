@@ -1,5 +1,90 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "اتصل بنا";
 }
+
+<div class="page-container">
+    <div class="container">
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                <li class="breadcrumb-item active">اتصل بنا</li>
+            </ol>
+        </nav>
+
+        <div class="text-center section-title-wrap">
+            <div class="section-title-icon mx-auto"><i class="bi bi-headset"></i></div>
+            <h1 class="section-title">اتصل بنا</h1>
+            <p class="section-sub">فريقنا في خدمتك على مدار الساعة</p>
+        </div>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" style="max-width:600px;margin:0 auto 24px" role="alert">
+                <i class="bi bi-check-circle"></i> @TempData["Message"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 mb-3">
+                    <i class="bi bi-geo-alt" style="font-size:26px;color:var(--primary-light)"></i>
+                    <h6 class="fw-bold mt-2 mb-1">العنوان</h6>
+                    <p class="text-muted mb-0" style="font-size:14px">الإسماعيلية، مصر</p>
+                </div>
+                <div class="card border-0 shadow-sm p-4 mb-3">
+                    <i class="bi bi-telephone" style="font-size:26px;color:var(--primary-light)"></i>
+                    <h6 class="fw-bold mt-2 mb-1">الهاتف</h6>
+                    <p class="mb-0" style="font-size:14px"><a href="tel:+201000000000" class="text-muted">+20 100 000 0000</a></p>
+                </div>
+                <div class="card border-0 shadow-sm p-4 mb-3">
+                    <i class="bi bi-envelope" style="font-size:26px;color:var(--primary-light)"></i>
+                    <h6 class="fw-bold mt-2 mb-1">البريد الإلكتروني</h6>
+                    <p class="mb-0" style="font-size:14px"><a href="mailto:support@monester.com" class="text-muted">support@monester.com</a></p>
+                </div>
+                <div class="card border-0 shadow-sm p-4">
+                    <i class="bi bi-clock" style="font-size:26px;color:var(--primary-light)"></i>
+                    <h6 class="fw-bold mt-2 mb-1">مواعيد العمل</h6>
+                    <p class="text-muted mb-0" style="font-size:14px">يومياً: 9 صباحاً - 12 منتصف الليل</p>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-1">أرسل لنا رسالة</h5>
+                        <p class="text-muted mb-4" style="font-size:14px">سنتواصل معك في أقرب وقت</p>
+
+                        <form asp-controller="Home" asp-action="Contact" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">الاسم</label>
+                                    <input type="text" name="name" class="form-control" placeholder="اسمك الكامل" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" name="email" class="form-control" placeholder="example@mail.com" required />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">الموضوع</label>
+                                    <input type="text" name="subject" class="form-control" placeholder="موضوع الرسالة" required />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">الرسالة</label>
+                                    <textarea name="message" class="form-control" rows="5" placeholder="اكتب رسالتك هنا..." required></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary rounded-pill px-5">
+                                        <i class="bi bi-send"></i> إرسال الرسالة
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

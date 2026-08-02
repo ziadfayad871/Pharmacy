@@ -54,13 +54,28 @@ namespace Pharmacy.Areas.Customer.Controllers
         }
         public IActionResult Details(int id)
         {
-            var medicine = _context.Medicines.FirstOrDefault(m => m.Id == id);
-            if (medicine == null)
-            {
-                return NotFound();
-            }
+            return RedirectToAction("Details", "Shop", new { area = "Customer", id = id });
+        }
+
+        public IActionResult About()
+        {
             ViewBag.CartCount = GetCartCount();
-            return View(medicine);
+            return View();
+        }
+
+        public IActionResult Contact()
+        {
+            ViewBag.CartCount = GetCartCount();
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Contact(string? name, string? email, string? subject, string? message)
+        {
+            ViewBag.CartCount = GetCartCount();
+            TempData["Message"] = "تم استلام رسالتك بنجاح، سنتواصل معك قريباً.";
+            return View();
         }
 
         private int GetCartCount()

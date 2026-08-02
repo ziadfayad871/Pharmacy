@@ -2,89 +2,144 @@
 
 @{
     ViewData["Title"] = "صيدلية الوليد";
+    var categories = ViewBag.Categories as List<Pharmacy.Domain.Entities.Categories> ?? new List<Pharmacy.Domain.Entities.Categories>();
 }
-
-<!-- ================= NAVBAR ================= -->
-
-<nav class="navbar navbar-expand-lg navbar-light sticky-top">
-    <div class="container">
-        <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-            <i class="bi bi-capsule-pill"></i> الوليد
-        </a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbar">
-            <form asp-action="Search" method="get" class="d-flex mx-auto" style="width:min(400px,100%)">
-                <div class="input-group">
-                    <input class="form-control" name="name" placeholder="ابحث عن دواء..." />
-                    <button class="btn btn-primary" type="submit">
-                        <i class="bi bi-search"></i>
-                    </button>
-                </div>
-            </form>
-
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
-                {
-                    <li class="nav-item">
-                        <form asp-area="Customer" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-link nav-link" style="text-decoration:none;">
-                                <i class="bi bi-box-arrow-right"></i> @User.Identity.Name — تسجيل الخروج
-                            </button>
-                        </form>
-                    </li>
-                }
-                else
-                {
-                    <li class="nav-item">
-                        <a class="nav-link" asp-area="Customer" asp-controller="Account" asp-action="Login">تسجيل الدخول</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-area="Customer" asp-controller="Account" asp-action="Register">إنشاء حساب</a>
-                    </li>
-                }
-                <li class="nav-item">
-                    <a class="btn-cart" asp-area="Customer" asp-controller="Shop" asp-action="Cart" style="text-decoration:none">
-                        <i class="bi bi-cart3"></i>
-                        السلة
-                        <span class="badge">@((int?)ViewBag.CartCount ?? 0)</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
 
 <!-- ================= HERO ================= -->
 
 <section class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <i class="bi bi-capsule-pill hero-particle" style="--left:7%; --size:22px; --dur:11s"></i>
+    <i class="bi bi-heart-pulse hero-particle" style="--left:21%; --size:16px; --dur:14s; --delay:-3s"></i>
+    <i class="bi bi-capsule hero-particle" style="--left:37%; --size:14px; --dur:12s; --delay:-6s"></i>
+    <i class="bi bi-eyedropper hero-particle" style="--left:54%; --size:18px; --dur:15s; --delay:-2s"></i>
+    <i class="bi bi-bandaid hero-particle" style="--left:69%; --size:20px; --dur:13s; --delay:-8s"></i>
+    <i class="bi bi-syringe hero-particle" style="--left:83%; --size:16px; --dur:16s; --delay:-5s"></i>
+    <i class="bi bi-capsule-pill hero-particle" style="--left:93%; --size:13px; --dur:12s; --delay:-9s"></i>
+
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6">
-                <h1>صيدليتك الموثوقة على الإنترنت</h1>
-                <p>أدوية أصلية • فيتامينات • مستلزمات طبية • توصيل سريع</p>
-                <div class="input-group">
-                    <input type="text" placeholder="ابحث عن دواء أو تصنيف..." />
-                    <button>بحث</button>
+                <span class="hero-badge"><i class="bi bi-patch-check-fill"></i> صيدلية معتمدة 100%</span>
+                <h1>صيدليتك الموثوقة <span>على الإنترنت</span></h1>
+                <p>أدوية أصلية • فيتامينات • مستلزمات طبية • توصيل سريع حتى باب منزلك</p>
+
+                <form asp-action="Search" method="get" class="search-bar" role="search">
+                    <i class="bi bi-search search-bar-icon"></i>
+                    <input class="form-control search-bar-input" type="search" name="name" placeholder="ابحث عن دواء أو تصنيف..." aria-label="بحث" />
+                    <button type="submit" class="search-bar-btn">بحث</button>
+                </form>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong data-count="500" data-prefix="+">+500</strong>
+                        <span>منتج متوفر</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong data-count="24" data-prefix="+" data-suffix="h">+24h</strong>
+                        <span>توصيل سريع</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong data-count="4.9" data-decimals="1" data-suffix="★">4.9★</strong>
+                        <span>تقييم العملاء</span>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-6 text-center">
-                <img src="/uploads/pharmacy-banner.png" class="img-fluid hero-image" />
+            <div class="col-lg-6 text-center position-relative">
+                <img src="/uploads/pharmacy-banner.png" class="img-fluid hero-image" alt="صيدلية الوليد" />
+                <div class="hero-floating hero-floating-1">
+                    <i class="bi bi-shield-check"></i> أدوية أصلية
+                </div>
+                <div class="hero-floating hero-floating-2">
+                    <i class="bi bi-truck"></i> توصيل سريع
+                </div>
             </div>
         </div>
     </div>
+
+    <div class="hero-wave">
+        <svg viewBox="0 0 1440 76" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#ffffff" d="M0,34L60,38.7C120,43,240,53,360,53.3C480,53,600,45,720,38.7C840,32,960,27,1080,33.3C1200,40,1320,56,1380,64L1440,72L1440,120L0,120Z"></path>
+        </svg>
+    </div>
 </section>
+
+<!-- ================= MARQUEE ================= -->
+
+<div class="marquee">
+    <div class="marquee-track">
+        <div class="marquee-group">
+            <span class="marquee-item"><i class="bi bi-truck"></i> توصيل مجاني للطلبات فوق 500 ج.م</span>
+            <span class="marquee-item"><i class="bi bi-capsule"></i> أدوية أصلية 100%</span>
+            <span class="marquee-item"><i class="bi bi-fire"></i> خصم 20% على الفيتامينات والمكملات</span>
+            <span class="marquee-item"><i class="bi bi-headset"></i> دعم فني على مدار الساعة</span>
+            <span class="marquee-item"><i class="bi bi-shield-check"></i> دفع آمن ومضمون</span>
+        </div>
+        <div class="marquee-group">
+            <span class="marquee-item"><i class="bi bi-truck"></i> توصيل مجاني للطلبات فوق 500 ج.م</span>
+            <span class="marquee-item"><i class="bi bi-capsule"></i> أدوية أصلية 100%</span>
+            <span class="marquee-item"><i class="bi bi-fire"></i> خصم 20% على الفيتامينات والمكملات</span>
+            <span class="marquee-item"><i class="bi bi-headset"></i> دعم فني على مدار الساعة</span>
+            <span class="marquee-item"><i class="bi bi-shield-check"></i> دفع آمن ومضمون</span>
+        </div>
+    </div>
+</div>
+
+<!-- ================= TRUST STRIP ================= -->
+
+<div class="trust-strip">
+    <div class="container">
+        <div class="row g-2">
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <div class="icon"><i class="bi bi-shield-check"></i></div>
+                    <div>
+                        <strong>أدوية أصلية</strong>
+                        <span>منتجات معتمدة وموثوقة</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <div class="icon"><i class="bi bi-truck"></i></div>
+                    <div>
+                        <strong>توصيل سريع</strong>
+                        <span>لباب منزلك بأسرع وقت</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <div class="icon"><i class="bi bi-lock"></i></div>
+                    <div>
+                        <strong>دفع آمن</strong>
+                        <span>معاملات مضمونة</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="trust-item">
+                    <div class="icon"><i class="bi bi-headset"></i></div>
+                    <div>
+                        <strong>دعم 24/7</strong>
+                        <span>في خدمتك دائماً</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- ================= FEATURED MEDICINES ================= -->
 
 <section>
     <div class="container">
-        <div class="text-center">
-            <h2 class="section-title">💊 أدوية مميزة</h2>
+        <div class="text-center section-title-wrap">
+            <div class="section-title-icon mx-auto"><i class="bi bi-capsule"></i></div>
+            <h2 class="section-title">أدوية مميزة</h2>
             <p class="section-sub">أحدث وأهم الأدوية المتاحة في صيدليتنا</p>
         </div>
 
@@ -93,16 +148,58 @@
             {
                 <div class="col-md-3 col-6">
                     <div class="medicine-card">
-                        <img src="~/uploads/@item.Image" alt="@item.Name" />
+                        <div class="card-img-wrap">
+                            @if (item.StockQuantity > 0)
+                            {
+                                <span class="card-badge"><i class="bi bi-check-circle"></i> متوفر</span>
+                            }
+                            <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id">
+                                <img src="~/uploads/@item.Image" alt="@item.Name" loading="lazy" />
+                            </a>
+                        </div>
                         <div class="card-body">
-                            <h5>@item.Name</h5>
-                            <p class="stock">المخزون: @item.StockQuantity</p>
-                            <p class="price">@item.Price.ToString("0.00") ج.م</p>
-                            <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">عرض التفاصيل</a>
+                            @if (item.Category != null)
+                            {
+                                <span class="card-cat">@item.Category.Name</span>
+                            }
+                            <h5>
+                                <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id">@item.Name</a>
+                            </h5>
+                            <p class="stock">
+                                @if (item.StockQuantity > 0)
+                                {
+                                    <span class="in-stock">المخزون: @item.StockQuantity</span>
+                                }
+                                else
+                                {
+                                    <span class="out-stock">غير متوفر حالياً</span>
+                                }
+                            </p>
+                            <p class="price">@item.Price.ToString("0.00") <small>ج.م</small></p>
+                            @if (item.StockQuantity > 0)
+                            {
+                                <form asp-area="Customer" asp-controller="Shop" asp-action="AddToCart" asp-route-id="@item.Id" method="post" class="d-flex gap-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="number" name="quantity" value="1" min="1" max="@item.StockQuantity" class="form-control quantity-input" />
+                                    <button type="submit" class="btn btn-primary flex-grow-1">
+                                        <i class="bi bi-cart-plus"></i> أضف للسلة
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary w-100" disabled>غير متوفر</button>
+                            }
                         </div>
                     </div>
                 </div>
             }
+        </div>
+
+        <div class="text-center mt-5">
+            <a asp-area="Customer" asp-controller="Shop" asp-action="Medicines" class="btn btn-primary btn-lg px-5 rounded-pill">
+                <i class="bi bi-shop"></i> تصفح جميع المنتجات
+            </a>
         </div>
     </div>
 </section>
@@ -111,18 +208,19 @@
 
 <section class="categories-section">
     <div class="container">
-        <h2 class="section-title text-center">تسوق حسب التصنيف</h2>
-        <p class="section-sub text-center">اختر التصنيف المناسب لك</p>
+        <div class="text-center section-title-wrap">
+            <div class="section-title-icon mx-auto"><i class="bi bi-grid"></i></div>
+            <h2 class="section-title">تسوق حسب التصنيف</h2>
+            <p class="section-sub">اختر التصنيف المناسب لك</p>
+        </div>
 
         <div class="row g-3">
-            @foreach (var category in ViewBag.Categories as List<Pharmacy.Domain.Entities.Categories>)
+            @foreach (var category in categories)
             {
-                <div class="col-md-2 col-4">
-                    <a asp-action="Category" asp-route-id="@category.Id" class="text-decoration-none">
-                        <div class="category-card">
-                            <i class="bi bi-grid-fill"></i>
-                            <h6>@category.Name</h6>
-                        </div>
+                <div class="col-4 col-md-2">
+                    <a asp-action="Category" asp-route-id="@category.Id" class="category-card text-decoration-none">
+                        <div class="icon"><i class="bi bi-grid-fill"></i></div>
+                        <h6>@category.Name</h6>
                     </a>
                 </div>
             }
@@ -134,8 +232,11 @@
 
 <section class="offers-section">
     <div class="container">
-        <h2 class="section-title text-center">🔥 عروض خاصة</h2>
-        <p class="section-sub text-center">لا تفوت الفرصة، عروض حصرية لفترة محدودة</p>
+        <div class="text-center section-title-wrap">
+            <div class="section-title-icon mx-auto"><i class="bi bi-fire"></i></div>
+            <h2 class="section-title">عروض خاصة</h2>
+            <p class="section-sub">لا تفوت الفرصة، عروض حصرية لفترة محدودة</p>
+        </div>
 
         <div class="row g-4">
             <div class="col-md-4">
@@ -167,8 +268,11 @@
 
 <section class="why-us">
     <div class="container">
-        <h2 class="section-title text-center">لماذا تختار صيدلية الوليد؟</h2>
-        <p class="section-sub text-center">نقدم لك الأفضل، دائماً</p>
+        <div class="text-center section-title-wrap">
+            <div class="section-title-icon mx-auto"><i class="bi bi-stars"></i></div>
+            <h2 class="section-title">لماذا تختار صيدلية الوليد؟</h2>
+            <p class="section-sub">نقدم لك الأفضل، دائماً</p>
+        </div>
 
         <div class="row g-4">
             <div class="col-md-3 col-6">
@@ -207,32 +311,38 @@
 
 <section class="testimonials-section">
     <div class="container">
-        <h2 class="section-title text-center">💬 ماذا يقول عملاؤنا</h2>
-        <p class="section-sub text-center">آراء العملاء هي سر ثقتنا</p>
+        <div class="text-center section-title-wrap">
+            <div class="section-title-icon mx-auto"><i class="bi bi-chat-quote"></i></div>
+            <h2 class="section-title">ماذا يقول عملاؤنا</h2>
+            <p class="section-sub">آراء العملاء هي سر ثقتنا</p>
+        </div>
 
         <div class="row g-4">
             <div class="col-md-4">
                 <div class="testimonial-card">
-                    <img src="/images/user.png" />
-                    <h5>أحمد محمد</h5>
+                    <img src="/images/user.png" alt="أحمد محمد" />
                     <div class="stars">★★★★★</div>
                     <p>خدمة ممتازة وتوصيل سريع جداً. أنصح به بشدة.</p>
+                    <h5>أحمد محمد</h5>
+                    <span class="role">عميل منذ 2024</span>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="testimonial-card">
-                    <img src="/images/user.png" />
-                    <h5>سارة علي</h5>
+                    <img src="/images/user.png" alt="سارة علي" />
                     <div class="stars">★★★★★</div>
                     <p>أدوية أصلية وأسعار مناسبة. تجربة رائعة.</p>
+                    <h5>سارة علي</h5>
+                    <span class="role">عميلة منذ 2023</span>
                 </div>
             </div>
             <div class="col-md-4">
                 <div class="testimonial-card">
-                    <img src="/images/user.png" />
-                    <h5>محمد حسن</h5>
+                    <img src="/images/user.png" alt="محمد حسن" />
                     <div class="stars">★★★★★</div>
                     <p>الموقع سهل الاستخدام ودعم العملاء ممتاز وسريع.</p>
+                    <h5>محمد حسن</h5>
+                    <span class="role">عميل منذ 2024</span>
                 </div>
             </div>
         </div>
@@ -245,133 +355,10 @@
     <div class="container text-center">
         <h2>اشترك في نشرتنا البريدية</h2>
         <p>احصل على أحدث العروض والخصومات مباشرة على بريدك الإلكتروني</p>
-        <div class="input-group" style="max-width:500px;margin:0 auto">
-            <input type="email" placeholder="أدخل بريدك الإلكتروني" />
-            <button type="submit">اشتراك</button>
+        <div class="search-bar">
+            <i class="bi bi-envelope search-bar-icon"></i>
+            <input type="email" class="form-control search-bar-input" placeholder="أدخل بريدك الإلكتروني" aria-label="البريد الإلكتروني" />
+            <button type="submit" class="search-bar-btn">اشتراك</button>
         </div>
     </div>
 </section>
-
-<!-- ================= FOOTER ================= -->
-
-<footer>
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-md-4">
-                <h3><i class="bi bi-capsule-pill"></i> صيدلية الوليد</h3>
-                <p>صيدليتك الموثوقة على الإنترنت للأدوية والمنتجات الصحية والمستلزمات الطبية. نقدم لكم أفضل الخدمات بأعلى جودة.</p>
-            </div>
-            <div class="col-md-2">
-                <h5>روابط سريعة</h5>
-                <ul>
-                    <li><a href="#">الرئيسية</a></li>
-                    <li><a href="#">الأدوية</a></li>
-                    <li><a href="#">التصنيفات</a></li>
-                    <li><a href="#">العروض</a></li>
-                </ul>
-            </div>
-            <div class="col-md-3">
-                <h5>اتصل بنا</h5>
-                <p>📍 الإسماعيلية، مصر</p>
-                <p>📞 +20 100 000 0000</p>
-                <p>✉ support@monester.com</p>
-            </div>
-            <div class="col-md-3">
-                <h5>تابعنا</h5>
-                <div class="social">
-                    <span class="ms-2"><i class="bi bi-facebook"></i></span>
-                    <span class="ms-2"><i class="bi bi-instagram"></i></span>
-                    <span><i class="bi bi-linkedin"></i></span>
-                </div>
-            </div>
-        </div>
-        <hr />
-        <div class="copyright text-center">
-            © @DateTime.Now.Year صيدلية الوليد. جميع الحقوق محفوظة.
-        </div>
-    </div>
-</footer>
-
-<!-- ================= AI CHAT ================= -->
-
-<div class="ai-chat" id="aiChat">
-    <button class="ai-chat-toggle" type="button" id="aiChatToggle" aria-label="فتح مساعد الصيدلية">
-        <i class="bi bi-robot"></i>
-    </button>
-
-    <div class="ai-chat-panel" id="aiChatPanel">
-        <div class="ai-chat-header">
-            <div>
-                <strong>مساعد الصيدلية</strong>
-                <span>ZeZo - AI</span>
-            </div>
-            <button type="button" id="aiChatClose">✕</button>
-        </div>
-
-        <div class="ai-chat-messages" id="aiChatMessages">
-            <div class="ai-chat-message ai-chat-message-bot">
-                مرحباً 👋 يمكنني مساعدتك في التحقق من توفر الأدوية والأسعار والمخزون وتفاصيل المنتجات.
-            </div>
-        </div>
-
-        <form class="ai-chat-form" id="aiChatForm">
-            <input id="aiChatInput" name="message" autocomplete="off" placeholder="اسأل عن دواء..." required />
-            <button type="submit">إرسال</button>
-        </form>
-    </div>
-</div>
-
-<script>
-    (() => {
-        const chat = document.getElementById('aiChat');
-        const toggle = document.getElementById('aiChatToggle');
-        const close = document.getElementById('aiChatClose');
-        const form = document.getElementById('aiChatForm');
-        const input = document.getElementById('aiChatInput');
-        const messages = document.getElementById('aiChatMessages');
-
-        const addMessage = (text, type) => {
-            const message = document.createElement('div');
-            message.className = `ai-chat-message ai-chat-message-${type}`;
-            message.textContent = text;
-            messages.appendChild(message);
-            messages.scrollTop = messages.scrollHeight;
-            return message;
-        };
-
-        toggle.addEventListener('click', () => {
-            chat.classList.add('is-open');
-            input.focus();
-        });
-
-        close.addEventListener('click', () => {
-            chat.classList.remove('is-open');
-        });
-
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const text = input.value.trim();
-            if (!text) return;
-            addMessage(text, 'user');
-            input.value = '';
-            input.disabled = true;
-            const pending = addMessage('جارٍ التفكير...', 'bot');
-            try {
-                const response = await fetch('/Chat/Ask', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: text })
-                });
-                const result = await response.text();
-                if (!response.ok) { pending.textContent = result; return; }
-                const data = JSON.parse(result);
-                pending.textContent = data.response;
-            } catch (ex) {
-                pending.textContent = ex.toString();
-            } finally {
-                input.disabled = false;
-                input.focus();
-            }
-        });
-    })();
-</script>

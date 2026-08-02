@@ -401,3 +401,93 @@ window.clearNotifications = function () {
         document.querySelectorAll('table.dt-table').forEach(initDataTable);
     });
 })();
+
+//==============================
+// Motion — Reveal on Scroll + Counters + Ripple
+//==============================
+(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const contentEl = document.querySelector('.content');
+    const scrollRoot = (contentEl && getComputedStyle(contentEl).overflowY === 'auto') ? contentEl : null;
+
+    // Reveal on scroll (staggered)
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+        const targets = document.querySelectorAll(
+            '.card-item, .chart-card, .table-card, .report-link, .report-filter, .dashboard-section, .section-header, .page-header'
+        );
+
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const row = el.parentElement;
+                const idx = row ? Array.prototype.indexOf.call(row.children, el) : 0;
+                el.style.setProperty('--d', Math.min(idx * 70, 350) + 'ms');
+                el.classList.add('revealed');
+                io.unobserve(el);
+            });
+        }, { root: scrollRoot, threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+        targets.forEach(function (el) {
+            el.classList.add('reveal');
+            io.observe(el);
+            el.addEventListener('transitionend', function (e) {
+                if (e.target !== el || e.propertyName !== 'opacity') return;
+                el.classList.remove('reveal');
+            });
+        });
+    }
+
+    // Count-up numbers
+    const countEls = document.querySelectorAll('[data-count]');
+
+    function animateCount(el) {
+        const target = parseFloat(el.dataset.count);
+        const dec = parseInt(el.dataset.decimals || '0', 10);
+        const prefix = el.dataset.prefix || '';
+        const suffix = el.dataset.suffix || '';
+        if (reduceMotion || isNaN(target)) {
+            el.textContent = prefix + target.toFixed(dec) + suffix;
+            return;
+        }
+        const dur = 1400;
+        const start = performance.now();
+        function step(now) {
+            const t = Math.min(1, (now - start) / dur);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = prefix + (target * eased).toFixed(dec) + suffix;
+            if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    if (countEls.length && 'IntersectionObserver' in window) {
+        const cio = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                animateCount(entry.target);
+                cio.unobserve(entry.target);
+            });
+        }, { root: scrollRoot, threshold: 0.4 });
+        countEls.forEach(function (el) { cio.observe(el); });
+    } else {
+        countEls.forEach(animateCount);
+    }
+
+    // Button ripple
+    if (!reduceMotion) {
+        document.querySelectorAll('.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-outline-primary').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                const r = this.getBoundingClientRect();
+                const size = Math.max(r.width, r.height);
+                const span = document.createElement('span');
+                span.className = 'btn-ripple';
+                span.style.width = span.style.height = size + 'px';
+                span.style.left = (e.clientX - r.left - size / 2) + 'px';
+                span.style.top = (e.clientY - r.top - size / 2) + 'px';
+                this.appendChild(span);
+                setTimeout(function () { span.remove(); }, 700);
+            });
+        });
+    }
+})();

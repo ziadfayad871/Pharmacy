@@ -6,55 +6,59 @@
     var orderNotes = TempData["OrderNotes"]?.ToString();
 }
 
-<div class="container py-5">
-    <div class="text-center" style="max-width:600px;margin:0 auto">
-        <div class="mb-3">
-            <i class="bi bi-check-circle-fill" style="font-size:80px;color:#198754"></i>
-        </div>
-
-        <h2 class="mb-2">تم استلام طلبك بنجاح! 🎉</h2>
-        <p class="text-muted">سيتواصل معك فريق الصيدلية لتأكيد الطلب وتحديد موعد التوصيل.</p>
-
-        @if (!string.IsNullOrEmpty(orderId))
-        {
-            <div class="card shadow-sm border-0 mt-4">
-                <div class="card-body text-start">
-                    <div class="d-flex justify-content-between py-2">
-                        <span class="text-muted">رقم الطلب</span>
-                        <span class="fw-bold">#@orderId</span>
-                    </div>
-                    <hr class="my-1" />
-                    <div class="d-flex justify-content-between py-2">
-                        <span class="text-muted">إجمالي الطلب</span>
-                        <span class="fw-bold" style="color:var(--primary-light)">@orderTotal ج.م</span>
-                    </div>
-                    @if (!string.IsNullOrEmpty(orderAddress))
-                    {
-                        <hr class="my-1" />
-                        <div class="d-flex justify-content-between py-2">
-                            <span class="text-muted">عنوان التوصيل</span>
-                            <span class="fw-bold">@orderAddress</span>
-                        </div>
-                    }
-                    @if (!string.IsNullOrEmpty(orderNotes))
-                    {
-                        <hr class="my-1" />
-                        <div class="d-flex justify-content-between py-2">
-                            <span class="text-muted">ملاحظاتك</span>
-                            <span class="fw-bold">@orderNotes</span>
-                        </div>
-                    }
+<div class="page-container">
+    <div class="container">
+        <div class="text-center" style="max-width:600px;margin:0 auto">
+            <div class="mb-3">
+                <div style="width:96px;height:96px;border-radius:50%;background:var(--primary-soft);display:inline-flex;align-items:center;justify-content:center">
+                    <i class="bi bi-check-circle-fill" style="font-size:56px;color:var(--accent)"></i>
                 </div>
             </div>
-        }
 
-        <div class="d-flex gap-2 justify-content-center mt-4">
-            <a asp-action="Medicines" class="btn btn-primary">
-                <i class="bi bi-shop"></i> متابعة التسوق
-            </a>
-            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
-                <i class="bi bi-house"></i> الرئيسية
-            </a>
+            <h1 class="page-title mb-2">تم استلام طلبك بنجاح! 🎉</h1>
+            <p class="text-muted">سيتواصل معك فريق الصيدلية لتأكيد الطلب وتحديد موعد التوصيل.</p>
+
+            @if (!string.IsNullOrEmpty(orderId))
+            {
+                <div class="card shadow-sm border-0 mt-4 text-start">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">رقم الطلب</span>
+                            <span class="fw-bold" style="color:var(--primary-light)">#@orderId</span>
+                        </div>
+                        <hr class="my-1" />
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">إجمالي الطلب</span>
+                            <span class="fw-bold" style="color:var(--primary-light)">@orderTotal ج.م</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(orderAddress))
+                        {
+                            <hr class="my-1" />
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="text-muted">عنوان التوصيل</span>
+                                <span class="fw-bold">@orderAddress</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(orderNotes))
+                        {
+                            <hr class="my-1" />
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="text-muted">ملاحظاتك</span>
+                                <span class="fw-bold">@orderNotes</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex gap-2 justify-content-center mt-4">
+                <a asp-action="Medicines" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-shop"></i> متابعة التسوق
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-house"></i> الرئيسية
+                </a>
+            </div>
         </div>
     </div>
 </div>

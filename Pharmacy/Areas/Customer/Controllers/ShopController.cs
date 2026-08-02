@@ -19,17 +19,20 @@ namespace Pharmacy.Areas.Customer.Controllers
         private readonly SalesService _salesService;
         private readonly INotificationService _notificationService;
         private readonly IRepository<Customers> _customerRepo;
+        private readonly IConfiguration _configuration;
 
         public ShopController(
             PharmacyDbContext context,
             SalesService salesService,
             INotificationService notificationService,
-            IRepository<Customers> customerRepo)
+            IRepository<Customers> customerRepo,
+            IConfiguration configuration)
         {
             _context = context;
             _salesService = salesService;
             _notificationService = notificationService;
             _customerRepo = customerRepo;
+            _configuration = configuration;
         }
 
         public async Task<IActionResult> Medicines(string? search, int? categoryId)
@@ -149,6 +152,7 @@ namespace Pharmacy.Areas.Customer.Controllers
 
             ViewBag.Customer = customer;
             ViewBag.CartCount = items.Sum(i => i.Item.Quantity);
+            ViewBag.TabbyPublicKey = _configuration["Tabby:PublicKey"];
             return View(items);
         }
 
@@ -215,6 +219,7 @@ namespace Pharmacy.Areas.Customer.Controllers
                 var customer = _customerRepo.GetById(customerId);
                 ViewBag.Customer = customer;
                 ViewBag.CartCount = items.Sum(i => i.Item.Quantity);
+                ViewBag.TabbyPublicKey = _configuration["Tabby:PublicKey"];
                 return View(items);
             }
         }

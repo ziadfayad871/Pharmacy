@@ -1,41 +1,86 @@
 ﻿@model Pharmacy.Domain.Entities.Categories
 
-<div class="container py-5">
-    <nav aria-label="breadcrumb" class="mb-4">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
-            <li class="breadcrumb-item active">@Model.Name</li>
-        </ol>
-    </nav>
+@{
+    ViewData["Title"] = Model.Name;
+}
 
-    <h2 class="section-title mb-4">
-        <i class="bi bi-grid-fill" style="color:var(--primary-light)"></i> @Model.Name
-    </h2>
+<div class="page-container">
+    <div class="container">
 
-    @if (!Model.Medicines.Any())
-    {
-        <div class="text-center py-5">
-            <i class="bi bi-inbox" style="font-size:64px;color:var(--muted)"></i>
-            <p class="text-muted mt-3">لا توجد أدوية في هذا التصنيف حالياً</p>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a asp-area="Customer" asp-controller="Shop" asp-action="Medicines">المتجر</a></li>
+                <li class="breadcrumb-item active">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <div class="page-header mb-4">
+            <h1 class="page-title"><i class="bi bi-grid-fill" style="color:var(--primary-light)"></i> @Model.Name</h1>
+            <span class="text-muted">@Model.Medicines.Count() منتج</span>
         </div>
-    }
-    else
-    {
-        <div class="row g-4">
-            @foreach (var item in Model.Medicines)
-            {
-                <div class="col-md-3 col-6">
-                    <div class="medicine-card">
-                        <img src="~/uploads/@item.Image" alt="@item.Name" />
-                        <div class="card-body">
-                            <h5>@item.Name</h5>
-                            <p class="stock">المخزون: @item.StockQuantity</p>
-                            <p class="price">@item.Price.ToString("0.00") ج.م</p>
-                            <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">التفاصيل</a>
+
+        @if (!Model.Medicines.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size:64px;color:var(--muted)"></i>
+                <p class="text-muted mt-3">لا توجد أدوية في هذا التصنيف حالياً</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.Medicines)
+                {
+                    <div class="col-md-3 col-6">
+                        <div class="medicine-card">
+                            <div class="card-img-wrap">
+                                @if (item.StockQuantity > 0)
+                                {
+                                    <span class="card-badge"><i class="bi bi-check-circle"></i> متوفر</span>
+                                }
+                                <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id">
+                                    <img src="~/uploads/@item.Image" alt="@item.Name" loading="lazy" />
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                @if (item.Category != null)
+                                {
+                                    <span class="card-cat">@item.Category.Name</span>
+                                }
+                                <h5>
+                                    <a asp-area="Customer" asp-controller="Shop" asp-action="Details" asp-route-id="@item.Id">@item.Name</a>
+                                </h5>
+                                <p class="stock">
+                                    @if (item.StockQuantity > 0)
+                                    {
+                                        <span class="in-stock">المخزون: @item.StockQuantity</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="out-stock">غير متوفر</span>
+                                    }
+                                </p>
+                                <p class="price">@item.Price.ToString("0.00") <small>ج.م</small></p>
+                                @if (item.StockQuantity > 0)
+                                {
+                                    <form asp-area="Customer" asp-controller="Shop" asp-action="AddToCart" asp-route-id="@item.Id" method="post" class="d-flex gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="number" name="quantity" value="1" min="1" max="@item.StockQuantity" class="form-control quantity-input" />
+                                        <button type="submit" class="btn btn-primary flex-grow-1">
+                                            <i class="bi bi-cart-plus"></i> أضف للسلة
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-secondary w-100" disabled>غير متوفر</button>
+                                }
+                            </div>
                         </div>
                     </div>
-                </div>
-            }
-        </div>
-    }
+                }
+            </div>
+        }
+    </div>
 </div>

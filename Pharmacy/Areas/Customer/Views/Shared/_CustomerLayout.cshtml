@@ -1,0 +1,477 @@
+@using System.Globalization
+@{
+    var isArabic = CultureInfo.CurrentUICulture.Name.StartsWith("ar");
+    var cartCount = (int?)ViewBag.CartCount ?? 0;
+}
+<!DOCTYPE html>
+<html lang="@(isArabic ? "ar" : "en")" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - صيدلية الوليد</title>
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="preconnect" href="https://unpkg.com" crossorigin="">
+    <link rel="preconnect" href="https://accounts.google.com">
+    <link rel="preconnect" href="https://checkout.tabby.ai">
+    <link rel="dns-prefetch" href="https://www.google.com">
+
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico">
+
+    <!-- Bootstrap + Icons + Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    @if (isArabic)
+    {
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    }
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Customer Area Styles -->
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .me-2 { margin-left: 0.5rem !important; margin-right: 0 !important; }
+        .me-3 { margin-left: 1rem !important; margin-right: 0 !important; }
+        .ms-2 { margin-right: 0.5rem !important; margin-left: 0 !important; }
+    </style>
+</head>
+<body>
+
+    <div class="scroll-progress"><div class="scroll-progress-bar" id="scrollProgressBar"></div></div>
+
+    <!-- ================= TOP BAR ================= -->
+    <div class="top-bar">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="top-bar-item">
+                <i class="bi bi-truck"></i> توصيل سريع لجميع المحافظات
+            </div>
+            <div class="top-bar-links">
+                <a href="tel:+201000000000"><i class="bi bi-telephone"></i> +20 100 000 0000</a>
+                <span class="top-bar-divider"></span>
+                <a href="mailto:support@monester.com"><i class="bi bi-envelope"></i> support@monester.com</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="customer-header sticky-top" id="customerHeader">
+        <nav class="navbar navbar-expand-lg navbar-light customer-navbar">
+            <div class="container">
+                <a class="navbar-brand" asp-area="Customer" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon"><i class="bi bi-capsule-pill"></i></span>
+                    <span class="brand-text">صيدلية <strong>الوليد</strong></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#customerNavbar"
+                        aria-controls="customerNavbar" aria-expanded="false" aria-label="القائمة">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="customerNavbar">
+                    <form asp-area="Customer" asp-controller="Home" asp-action="Search" method="get"
+                          class="search-bar mx-auto my-2 my-lg-0" role="search">
+                        <i class="bi bi-search search-bar-icon"></i>
+                        <input class="form-control search-bar-input" type="search" name="name"
+                               placeholder="ابحث عن دواء، فيتامين، مستلزمات طبية..." aria-label="بحث" />
+                        <button type="submit" class="search-bar-btn">بحث</button>
+                    </form>
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link" asp-area="Customer" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door"></i> الرئيسية
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Customer" asp-controller="Shop" asp-action="Medicines">
+                                <i class="bi bi-shop"></i> <span class="d-lg-none">المتجر</span>
+                                <span class="d-none d-lg-inline">المتجر</span>
+                            </a>
+                        </li>
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link" href="#" id="accountDropdown" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span class="d-none d-lg-inline account-name">@User.Identity.Name</span>
+                                    <i class="bi bi-chevron-down small"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3" aria-labelledby="accountDropdown">
+                                    <li><span class="dropdown-header text-muted small">حسابي</span></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-area="Customer" asp-controller="Account" asp-action="Logout" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-box-arrow-right"></i> تسجيل الخروج
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Customer" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right"></i> <span class="d-none d-lg-inline">دخول</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Customer" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus"></i> <span class="d-none d-lg-inline">حساب جديد</span>
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="btn-cart" asp-area="Customer" asp-controller="Shop" asp-action="Cart">
+                                <i class="bi bi-cart3"></i>
+                                <span class="d-none d-lg-inline">السلة</span>
+                                <span class="cart-badge" id="cartCountBadge">@cartCount</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="customer-main">
+        @RenderBody()
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="customer-footer">
+        <div class="container">
+            <div class="row g-4 pb-4">
+                <div class="col-lg-4 col-md-6">
+                    <a class="footer-brand" asp-area="Customer" asp-controller="Home" asp-action="Index">
+                        <span class="brand-icon"><i class="bi bi-capsule-pill"></i></span>
+                        <span class="brand-text">صيدلية <strong>الوليد</strong></span>
+                    </a>
+                    <p class="footer-about">
+                        صيدليتك الموثوقة على الإنترنت للأدوية والمنتجات الصحية والمستلزمات الطبية.
+                        نقدم لكم أفضل الخدمات بأعلى جودة وأسعار مناسبة.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="فيسبوك"><i class="bi bi-facebook"></i></a>
+                        <a href="#" aria-label="انستجرام"><i class="bi bi-instagram"></i></a>
+                        <a href="#" aria-label="تيك توك"><i class="bi bi-tiktok"></i></a>
+                        <a href="#" aria-label="واتساب"><i class="bi bi-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>روابط سريعة</h5>
+                    <ul class="footer-links">
+                        <li><a asp-area="Customer" asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+                        <li><a asp-area="Customer" asp-controller="Shop" asp-action="Medicines">المتجر</a></li>
+                        <li><a asp-area="Customer" asp-controller="Home" asp-action="About">من نحن</a></li>
+                        <li><a asp-area="Customer" asp-controller="Home" asp-action="Contact">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>خدمة العملاء</h5>
+                    <ul class="footer-links">
+                        <li><a asp-area="Customer" asp-controller="Shop" asp-action="Cart">سلة التسوق</a></li>
+                        <li><a asp-area="Customer" asp-controller="Account" asp-action="Login">تسجيل الدخول</a></li>
+                        <li><a asp-area="Customer" asp-controller="Account" asp-action="Register">إنشاء حساب</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>اتصل بنا</h5>
+                    <ul class="footer-contact">
+                        <li><i class="bi bi-geo-alt"></i> الإسماعيلية، مصر</li>
+                        <li><i class="bi bi-telephone"></i> <a href="tel:+201000000000">+20 100 000 0000</a></li>
+                        <li><i class="bi bi-envelope"></i> <a href="mailto:support@monester.com">support@monester.com</a></li>
+                        <li><i class="bi bi-clock"></i> يومياً: 9 صباحاً - 12 منتصف الليل</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© @DateTime.Now.Year صيدلية الوليد. جميع الحقوق محفوظة.</span>
+                <span class="footer-payments">
+                    <i class="bi bi-credit-card"></i>
+                    <i class="bi bi-wallet2"></i>
+                    <i class="bi bi-cash-coin"></i>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MOBILE BOTTOM NAV ================= -->
+    <nav class="mobile-bottom-nav">
+        <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="mobile-nav-item">
+            <i class="bi bi-house-door"></i>
+            <span>الرئيسية</span>
+        </a>
+        <a asp-area="Customer" asp-controller="Shop" asp-action="Medicines" class="mobile-nav-item">
+            <i class="bi bi-shop"></i>
+            <span>المتجر</span>
+        </a>
+        <a asp-area="Customer" asp-controller="Shop" asp-action="Cart" class="mobile-nav-item">
+            <i class="bi bi-cart3"></i>
+            <span class="mobile-nav-badge" id="mobileCartCount">@cartCount</span>
+            <span>السلة</span>
+        </a>
+        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+        {
+            <a asp-area="Customer" asp-controller="Account" asp-action="Login" class="mobile-nav-item">
+                <i class="bi bi-person-circle"></i>
+                <span>حسابي</span>
+            </a>
+        }
+        else
+        {
+            <a asp-area="Customer" asp-controller="Account" asp-action="Login" class="mobile-nav-item">
+                <i class="bi bi-person"></i>
+                <span>دخول</span>
+            </a>
+        }
+    </nav>
+
+    <!-- ================= AI CHAT ================= -->
+    <button class="back-top" id="backTop" type="button" aria-label="العودة للأعلى">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <div class="ai-chat" id="aiChat">
+        <button class="ai-chat-toggle" type="button" id="aiChatToggle" aria-label="فتح مساعد الصيدلية">
+            <i class="bi bi-robot"></i>
+        </button>
+
+        <div class="ai-chat-panel" id="aiChatPanel">
+            <div class="ai-chat-header">
+                <div>
+                    <strong>مساعد الصيدلية</strong>
+                    <span>ZeZo - AI</span>
+                </div>
+                <button type="button" id="aiChatClose">✕</button>
+            </div>
+
+            <div class="ai-chat-messages" id="aiChatMessages">
+                <div class="ai-chat-message ai-chat-message-bot">
+                    مرحباً 👋 يمكنني مساعدتك في التحقق من توفر الأدوية والأسعار والمخزون وتفاصيل المنتجات.
+                </div>
+            </div>
+
+            <form class="ai-chat-form" id="aiChatForm">
+                <input id="aiChatInput" name="message" autocomplete="off" placeholder="اسأل عن دواء..." required />
+                <button type="submit">إرسال</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Defer Font Awesome until after initial render -->
+    <script>
+        setTimeout(function () {
+            var fa = document.createElement('link');
+            fa.rel = 'stylesheet';
+            fa.href = 'https://use.fontawesome.com/releases/v5.5.0/css/all.css';
+            document.head.appendChild(fa);
+        }, 5000);
+    </script>
+
+    <!-- Defer Tabby and Google Sign-In until after initial render -->
+    <script>
+        setTimeout(function () {
+            var tabby = document.createElement('script');
+            tabby.src = 'https://checkout.tabby.ai/tabby-promo.js';
+            tabby.async = true;
+            document.head.appendChild(tabby);
+        }, 10000);
+    </script>
+
+    <script>
+        (() => {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const chat = document.getElementById('aiChat');
+            const toggle = document.getElementById('aiChatToggle');
+            const close = document.getElementById('aiChatClose');
+            const form = document.getElementById('aiChatForm');
+            const input = document.getElementById('aiChatInput');
+            const messages = document.getElementById('aiChatMessages');
+            const header = document.getElementById('customerHeader');
+
+            if (chat && toggle) {
+                const addMessage = (text, type) => {
+                    const message = document.createElement('div');
+                    message.className = `ai-chat-message ai-chat-message-${type}`;
+                    message.textContent = text;
+                    messages.appendChild(message);
+                    messages.scrollTop = messages.scrollHeight;
+                    return message;
+                };
+
+                toggle.addEventListener('click', () => {
+                    chat.classList.add('is-open');
+                    input.focus();
+                });
+
+                close.addEventListener('click', () => {
+                    chat.classList.remove('is-open');
+                });
+
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const text = input.value.trim();
+                    if (!text) return;
+                    addMessage(text, 'user');
+                    input.value = '';
+                    input.disabled = true;
+
+                    const pending = document.createElement('div');
+                    pending.className = 'ai-chat-message ai-chat-message-bot';
+                    pending.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+                    messages.appendChild(pending);
+                    messages.scrollTop = messages.scrollHeight;
+
+                    try {
+                        const response = await fetch('/Chat/Ask', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ message: text })
+                        });
+                        const result = await response.text();
+                        if (!response.ok) { pending.textContent = result; return; }
+                        const data = JSON.parse(result);
+                        pending.textContent = data.response;
+                    } catch (ex) {
+                        pending.textContent = ex.toString();
+                    } finally {
+                        input.disabled = false;
+                        input.focus();
+                    }
+                });
+            }
+
+            // Scroll progress + back-to-top + header shadow
+            const progressBar = document.getElementById('scrollProgressBar');
+            const backTop = document.getElementById('backTop');
+
+            const onScroll = () => {
+                const y = window.scrollY;
+                const h = document.documentElement.scrollHeight - window.innerHeight;
+                if (progressBar) progressBar.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
+                if (backTop) {
+                    backTop.classList.toggle('show', y > 600);
+                    backTop.style.setProperty('--p', (Math.min(1, y / (h || 1)) * 360) + 'deg');
+                }
+                if (header) header.classList.toggle('header-scrolled', y > 10);
+            };
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            if (backTop) {
+                backTop.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+                });
+            }
+
+            // Reveal on scroll (staggered)
+            if (!reduceMotion && 'IntersectionObserver' in window) {
+                const targets = document.querySelectorAll(
+                    '.section-title-wrap, .medicine-card, .category-card, .feature-card, .offer-card, .testimonial-card, .trust-item'
+                );
+                const revealIo = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('revealed');
+                        revealIo.unobserve(entry.target);
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                targets.forEach((el) => {
+                    const row = el.parentElement;
+                    const idx = row ? Array.prototype.indexOf.call(row.children, el) : 0;
+                    el.classList.add('reveal');
+                    el.style.setProperty('--d', Math.min(idx * 80, 400) + 'ms');
+                    revealIo.observe(el);
+                    el.addEventListener('transitionend', (e) => {
+                        if (e.target !== el || e.propertyName !== 'opacity') return;
+                        el.classList.remove('reveal');
+                    });
+                });
+            }
+
+            // Count-up hero stats
+            const countEls = document.querySelectorAll('[data-count]');
+            const animateCount = (el) => {
+                const target = parseFloat(el.dataset.count);
+                const dec = parseInt(el.dataset.decimals || '0', 10);
+                const prefix = el.dataset.prefix || '';
+                const suffix = el.dataset.suffix || '';
+                if (reduceMotion) { el.textContent = prefix + target.toFixed(dec) + suffix; return; }
+                const dur = 1600;
+                const start = performance.now();
+                const step = (now) => {
+                    const t = Math.min(1, (now - start) / dur);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    el.textContent = prefix + (target * eased).toFixed(dec) + suffix;
+                    if (t < 1) requestAnimationFrame(step);
+                };
+                requestAnimationFrame(step);
+            };
+
+            if (countEls.length && 'IntersectionObserver' in window) {
+                const countIo = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        animateCount(entry.target);
+                        countIo.unobserve(entry.target);
+                    });
+                }, { threshold: 0.5 });
+                countEls.forEach((el) => countIo.observe(el));
+            } else {
+                countEls.forEach(animateCount);
+            }
+
+            // 3D tilt on cards (desktop pointers only)
+            if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                document.querySelectorAll('.medicine-card, .offer-card, .feature-card').forEach((card) => {
+                    card.addEventListener('mousemove', (e) => {
+                        const r = card.getBoundingClientRect();
+                        const x = (e.clientX - r.left) / r.width - 0.5;
+                        const y = (e.clientY - r.top) / r.height - 0.5;
+                        card.style.transform =
+                            `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-6px)`;
+                    });
+                    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+                });
+            }
+
+            // Button ripple
+            document.querySelectorAll('.btn-primary, .btn-cart, .search-bar-btn').forEach((btn) => {
+                btn.addEventListener('click', function (e) {
+                    const r = this.getBoundingClientRect();
+                    const size = Math.max(r.width, r.height);
+                    const span = document.createElement('span');
+                    span.className = 'btn-ripple';
+                    span.style.width = span.style.height = size + 'px';
+                    span.style.left = (e.clientX - r.left - size / 2) + 'px';
+                    span.style.top = (e.clientY - r.top - size / 2) + 'px';
+                    this.appendChild(span);
+                    setTimeout(() => span.remove(), 700);
+                });
+            });
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
