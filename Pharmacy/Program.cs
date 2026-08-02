@@ -23,6 +23,7 @@ builder.Logging.AddConsole();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
 builder.Services.AddLocalization();
+builder.Services.AddHttpContextAccessor();
 
 // Gemini API Key
 var apiKey = builder.Configuration["Gemini:ApiKey"];

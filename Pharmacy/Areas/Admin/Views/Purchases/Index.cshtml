@@ -31,14 +31,14 @@
 
         <section class="table-card">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["المشتريات"]">
                     <thead>
                         <tr>
                             <th>@ViewLocalizer["رقم الفاتورة"]</th>
                             <th>@ViewLocalizer["المورد"]</th>
                             <th>@ViewLocalizer["تاريخ الشراء"]</th>
                             <th>@ViewLocalizer["إجمالي المبلغ"]</th>
-                            <th>@ViewLocalizer["الإجراءات"]</th>
+                            <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -49,7 +49,7 @@
                                 <td>@purchase.Supplier?.Name</td>
                                 <td>@purchase.Date.ToString("yyyy/MM/dd")</td>
                                 <td>@purchase.TotalAmount.ToString("0.00")</td>
-                                <td>
+                                <td class="no-export">
                                     <div class="d-flex gap-2">
                                         <a asp-action="Edit" asp-route-id="@purchase.Id" class="btn btn-warning btn-sm" title="@ViewLocalizer["تعديل المشتريات"]" data-bs-toggle="tooltip">
                                             <i class="bi bi-pencil-square"></i>

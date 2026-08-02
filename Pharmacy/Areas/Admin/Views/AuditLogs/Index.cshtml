@@ -1,0 +1,167 @@
+@model IEnumerable<Pharmacy.Domain.Entities.AuditLog>
+@{
+    ViewData["Title"] = ViewLocalizer["سجل العمليات"];
+    var tables = ViewData["Tables"] as List<string> ?? new List<string>();
+    var selectedAction = ViewData["Action"] as string ?? "";
+    var selectedTable = ViewData["Table"] as string ?? "";
+}
+
+<div class="dashboard">
+
+    <partial name="~/Areas/Admin/Views/Dashboard/_Sidebar.cshtml" />
+
+    <main class="content">
+
+        <partial name="~/Areas/Admin/Views/Dashboard/_Navbar.cshtml" />
+
+        <div class="page-header">
+            <div class="page-title">
+                <i class="bi bi-journal-text"></i>
+                <div>
+                    <h2>@ViewLocalizer["سجل العمليات"]</h2>
+                    <span>@ViewLocalizer["متابعة كل العمليات والإجراءات من هنا."]</span>
+                </div>
+            </div>
+        </div>
+
+        <form method="get" class="report-filter">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["العملية"]</label>
+                    <select name="action" class="form-select">
+                        <option value="">@ViewLocalizer["الكل"]</option>
+                        <option value="Create" selected="@(selectedAction == "Create")">@ViewLocalizer["إضافة"]</option>
+                        <option value="Update" selected="@(selectedAction == "Update")">@ViewLocalizer["تعديل"]</option>
+                        <option value="Delete" selected="@(selectedAction == "Delete")">@ViewLocalizer["حذف"]</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label mb-1">@ViewLocalizer["الجدول"]</label>
+                    <select name="table" class="form-select">
+                        <option value="">@ViewLocalizer["الكل"]</option>
+                        @foreach (var t in tables)
+                        {
+                            <option value="@t" selected="@(selectedTable == t)">@t</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i>
+                        @ViewLocalizer["تصفية"]
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a asp-action="Index" class="btn btn-light w-100">@ViewLocalizer["مسح الفلتر"]</a>
+                </div>
+            </div>
+        </form>
+
+        <section class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["سجل العمليات"]" data-page-length="20">
+                    <thead>
+                        <tr>
+                            <th>@ViewLocalizer["المستخدم"]</th>
+                            <th>@ViewLocalizer["العملية"]</th>
+                            <th>@ViewLocalizer["الجدول"]</th>
+                            <th>@ViewLocalizer["رقم السجل"]</th>
+                            <th>@ViewLocalizer["القيمة القديمة"]</th>
+                            <th>@ViewLocalizer["القيمة الجديدة"]</th>
+                            <th>@ViewLocalizer["الوقت"]</th>
+                            <th>@ViewLocalizer["عنوان IP"]</th>
+                            <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-secondary"><i class="bi bi-person"></i> @log.UserName</span>
+                                </td>
+                                <td>
+                                    @if (log.Action == "Create")
+                                    {
+                                        <span class="badge bg-success">@ViewLocalizer["إضافة"]</span>
+                                    }
+                                    else if (log.Action == "Update")
+                                    {
+                                        <span class="badge bg-info text-dark">@ViewLocalizer["تعديل"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@ViewLocalizer["حذف"]</span>
+                                    }
+                                </td>
+                                <td><span class="badge bg-light text-dark border">@log.TableName</span></td>
+                                <td>#@log.RecordId</td>
+                                <td style="max-width:180px;" class="text-truncate">@(string.IsNullOrEmpty(log.OldValue) ? "—" : log.OldValue)</td>
+                                <td style="max-width:180px;" class="text-truncate">@(string.IsNullOrEmpty(log.NewValue) ? "—" : log.NewValue)</td>
+                                <td class="text-nowrap">@log.Timestamp.ToString("yyyy/MM/dd HH:mm:ss")</td>
+                                <td>@(string.IsNullOrEmpty(log.IpAddress) ? "—" : log.IpAddress)</td>
+                                <td class="no-export">
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                            data-bs-toggle="modal" data-bs-target="#detailsModal"
+                                            data-old="@log.OldValue"
+                                            data-new="@log.NewValue"
+                                            title="@ViewLocalizer["عرض التفاصيل"]">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">@ViewLocalizer["تفاصيل السجل"]</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-danger">@ViewLocalizer["القيمة القديمة"]</h6>
+                <pre id="detailsOld" class="p-3 bg-light rounded" style="white-space:pre-wrap;max-height:220px;overflow:auto;">—</pre>
+                <h6 class="text-success">@ViewLocalizer["القيمة الجديدة"]</h6>
+                <pre id="detailsNew" class="p-3 bg-light rounded" style="white-space:pre-wrap;max-height:220px;overflow:auto;">—</pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@ViewLocalizer["إغلاق"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const detailsModal = document.getElementById('detailsModal');
+        if (detailsModal) {
+            detailsModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const oldRaw = button.getAttribute('data-old') || '';
+                const newRaw = button.getAttribute('data-new') || '';
+
+                document.getElementById('detailsOld').textContent = formatAuditValue(oldRaw);
+                document.getElementById('detailsNew').textContent = formatAuditValue(newRaw);
+            });
+        }
+
+        function formatAuditValue(raw) {
+            if (!raw) return '—';
+            try {
+                return JSON.stringify(JSON.parse(raw), null, 2);
+            } catch (e) {
+                return raw;
+            }
+        }
+    </script>
+}

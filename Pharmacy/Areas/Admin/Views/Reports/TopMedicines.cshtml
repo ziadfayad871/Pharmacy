@@ -56,7 +56,7 @@
                 <section class="table-card">
                     <h5 class="mb-3">@ViewLocalizer["حسب الكمية المباعة"]</h5>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
+                        <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["حسب الكمية المباعة"]">
                             <thead>
                                 <tr>
                                     <th>#</th>
@@ -78,12 +78,6 @@
                                         <td>@m.Revenue.ToString("N2")</td>
                                     </tr>
                                 }
-                                @if (!Model.ByQuantity.Any())
-                                {
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد بيانات."]</td>
-                                    </tr>
-                                }
                             </tbody>
                         </table>
                     </div>
@@ -94,7 +88,7 @@
                 <section class="table-card">
                     <h5 class="mb-3">@ViewLocalizer["حسب الإيرادات"]</h5>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
+                        <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["حسب الإيرادات"]">
                             <thead>
                                 <tr>
                                     <th>#</th>
@@ -114,12 +108,6 @@
                                         <td>@m.MedicineName</td>
                                         <td>@m.Quantity</td>
                                         <td>@m.Revenue.ToString("N2")</td>
-                                    </tr>
-                                }
-                                @if (!Model.ByRevenue.Any())
-                                {
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد بيانات."]</td>
                                     </tr>
                                 }
                             </tbody>

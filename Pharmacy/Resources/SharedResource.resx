@@ -807,4 +807,85 @@
   <data name="حسب الإيرادات" xml:space="preserve">
     <value>حسب الإيرادات</value>
   </data>
+  <data name="إدارة سجلات العملاء من هنا." xml:space="preserve">
+    <value>إدارة سجلات العملاء من هنا.</value>
+  </data>
+  <data name="إضافة عميل" xml:space="preserve">
+    <value>إضافة عميل</value>
+  </data>
+  <data name="قائمة العملاء" xml:space="preserve">
+    <value>قائمة العملاء</value>
+  </data>
+  <data name="اسم العميل" xml:space="preserve">
+    <value>اسم العميل</value>
+  </data>
+  <data name="النقاط" xml:space="preserve">
+    <value>النقاط</value>
+  </data>
+  <data name="تعديل العميل" xml:space="preserve">
+    <value>تعديل العميل</value>
+  </data>
+  <data name="حذف العميل" xml:space="preserve">
+    <value>حذف العميل</value>
+  </data>
+  <data name="هل أنت متأكد من حذف العميل" xml:space="preserve">
+    <value>هل أنت متأكد من حذف العميل</value>
+  </data>
+  <data name="إضافة عميل جديد" xml:space="preserve">
+    <value>إضافة عميل جديد</value>
+  </data>
+  <data name="تحديث بيانات العميل" xml:space="preserve">
+    <value>تحديث بيانات العميل</value>
+  </data>
+  <data name="سجل العمليات" xml:space="preserve">
+    <value>سجل العمليات</value>
+  </data>
+  <data name="متابعة كل العمليات والإجراءات من هنا." xml:space="preserve">
+    <value>متابعة كل العمليات والإجراءات من هنا.</value>
+  </data>
+  <data name="المستخدم" xml:space="preserve">
+    <value>المستخدم</value>
+  </data>
+  <data name="العملية" xml:space="preserve">
+    <value>العملية</value>
+  </data>
+  <data name="الجدول" xml:space="preserve">
+    <value>الجدول</value>
+  </data>
+  <data name="رقم السجل" xml:space="preserve">
+    <value>رقم السجل</value>
+  </data>
+  <data name="القيمة القديمة" xml:space="preserve">
+    <value>القيمة القديمة</value>
+  </data>
+  <data name="القيمة الجديدة" xml:space="preserve">
+    <value>القيمة الجديدة</value>
+  </data>
+  <data name="الوقت" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="عنوان IP" xml:space="preserve">
+    <value>عنوان IP</value>
+  </data>
+  <data name="الكل" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="إضافة" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="تعديل" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="تصفية" xml:space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="عرض التفاصيل" xml:space="preserve">
+    <value>عرض التفاصيل</value>
+  </data>
+  <data name="تفاصيل السجل" xml:space="preserve">
+    <value>تفاصيل السجل</value>
+  </data>
+  <data name="إغلاق" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
 </root>

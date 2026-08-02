@@ -87,7 +87,7 @@
             <div class="col-lg-8">
                 <section class="table-card">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
+                        <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["تقرير المشتريات"]">
                             <thead>
                                 <tr>
                                     <th>@ViewLocalizer["رقم الفاتورة"]</th>
@@ -106,12 +106,6 @@
                                         <td>@purchase.Total.ToString("N2")</td>
                                     </tr>
                                 }
-                                @if (!Model.Purchases.Any())
-                                {
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">@ViewLocalizer["لا توجد مشتريات في هذه الفترة."]</td>
-                                    </tr>
-                                }
                             </tbody>
                         </table>
                     </div>
@@ -122,7 +116,7 @@
                 <section class="table-card">
                     <h5 class="mb-3">@ViewLocalizer["المشتريات حسب المورد"]</h5>
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle">
+                        <table class="table table-sm align-middle dt-table" data-title="@ViewLocalizer["المشتريات حسب المورد"]">
                             <thead>
                                 <tr>
                                     <th>@ViewLocalizer["المورد"]</th>
@@ -137,12 +131,6 @@
                                         <td>@s.SupplierName</td>
                                         <td>@s.Count</td>
                                         <td>@s.Total.ToString("N2")</td>
-                                    </tr>
-                                }
-                                @if (!Model.BySupplier.Any())
-                                {
-                                    <tr>
-                                        <td colspan="3" class="text-center text-muted">@ViewLocalizer["لا توجد بيانات."]</td>
                                     </tr>
                                 }
                             </tbody>

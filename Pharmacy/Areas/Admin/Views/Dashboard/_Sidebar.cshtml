@@ -158,6 +158,13 @@
             </a>
         </li>
 
+        <li class="@(currentController == "AuditLogs" ? "active" : "")">
+            <a asp-area="Admin" asp-controller="AuditLogs" asp-action="Index" title="@ViewLocalizer["سجل العمليات"]" data-bs-toggle="tooltip" data-bs-placement="right">
+                <i class="bi bi-journal-text"></i>
+                <span class="sidebar-text">@ViewLocalizer["سجل العمليات"]</span>
+            </a>
+        </li>
+
         <li>
             <a asp-area="Customer" asp-controller="Store" asp-action="Index" title="@ViewLocalizer["واجهة العميل"]" data-bs-toggle="tooltip" data-bs-placement="right">
                 <i class="bi bi-shop"></i>

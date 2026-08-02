@@ -10,7 +10,7 @@
                 <h4>@ViewLocalizer["آخر المبيعات"]</h4>
             </div>
 
-            <table class="table">
+            <table class="table dt-table" data-title="@ViewLocalizer["آخر المبيعات"]">
                 <thead>
                     <tr>
                         <th>@ViewLocalizer["الفاتورة"]</th>
@@ -21,9 +21,6 @@
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td colspan="4" class="text-muted">@ViewLocalizer["لا توجد مبيعات حتى الآن"]</td>
-                    </tr>
                 </tbody>
             </table>
         </div>
@@ -33,7 +30,7 @@
         <div class="table-card">
             <h4>@ViewLocalizer["مخزون منخفض"]</h4>
 
-            <table class="table">
+            <table class="table dt-table" data-title="@ViewLocalizer["مخزون منخفض"]">
                 <thead>
                     <tr>
                         <th>@ViewLocalizer["الدواء"]</th>
@@ -42,21 +39,12 @@
                 </thead>
 
                 <tbody>
-                    @if (!lowStockMedicines.Any())
+                    @foreach (var medicine in lowStockMedicines)
                     {
                         <tr>
-                            <td colspan="2" class="text-muted">@ViewLocalizer["لا توجد أدوية منخفضة المخزون"]</td>
+                            <td>@medicine.Name</td>
+                            <td><span class="badge bg-danger">@medicine.StockQuantity</span></td>
                         </tr>
-                    }
-                    else
-                    {
-                        @foreach (var medicine in lowStockMedicines)
-                        {
-                            <tr>
-                                <td>@medicine.Name</td>
-                                <td><span class="badge bg-danger">@medicine.StockQuantity</span></td>
-                            </tr>
-                        }
                     }
                 </tbody>
             </table>

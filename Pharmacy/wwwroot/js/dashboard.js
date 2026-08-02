@@ -312,3 +312,73 @@ window.clearNotifications = function () {
         return token ? token.value : '';
     }
 })();
+
+//==============================
+// DataTables – Pagination / Search / Sort / Export
+//==============================
+(function () {
+    if (typeof window.$ === 'undefined' || !window.$.fn || !window.$.fn.DataTable) return;
+
+    var isRtl = (document.documentElement.dir === 'rtl');
+
+    var arLanguage = {
+        "sEmptyTable": "لا توجد بيانات في الجدول",
+        "sInfo": "عرض _START_ إلى _END_ من _TOTAL_ سجل",
+        "sInfoEmpty": "عرض 0 إلى 0 من 0 سجل",
+        "sInfoFiltered": "(مصفاة من _MAX_ سجل)",
+        "sInfoThousands": ",",
+        "sLengthMenu": "عرض _MENU_ سجلات",
+        "sLoadingRecords": "جارٍ التحميل...",
+        "sProcessing": "جارٍ المعالجة...",
+        "sSearch": "بحث:",
+        "sZeroRecords": "لا توجد سجلات مطابقة",
+        "oPaginate": { "sFirst": "الأول", "sPrevious": "السابق", "sNext": "التالي", "sLast": "الأخير" },
+        "oAria": { "sSortAscending": ": تفعيل لفرز العمود تصاعدياً", "sSortDescending": ": تفعيل لفرز العمود تنازلياً" }
+    };
+
+    function initDataTable(table) {
+        var $t = $(table);
+        if ($.fn.DataTable.isDataTable(table)) return;
+
+        var title = $t.data('title') || 'Export';
+        var pageLength = parseInt($t.data('page-length')) || 10;
+        var enableExport = $t.data('export') !== false;
+        var exportOptions = { columns: ':not(.no-export)' };
+
+        var buttons = [];
+        if (enableExport) {
+            buttons = [
+                { extend: 'copyHtml5', text: isRtl ? 'نسخ' : 'Copy', textHtml: '<i class="bi bi-clipboard"></i> ' + (isRtl ? 'نسخ' : 'Copy'), className: 'btn btn-sm btn-outline-secondary dt-export-btn', exportOptions: exportOptions },
+                { extend: 'excelHtml5', text: isRtl ? 'إكسل' : 'Excel', textHtml: '<i class="bi bi-file-earmark-excel"></i> ' + (isRtl ? 'إكسل' : 'Excel'), className: 'btn btn-sm btn-outline-success dt-export-btn', filename: title, exportOptions: exportOptions },
+                { extend: 'pdfHtml5', text: 'PDF', textHtml: '<i class="bi bi-file-earmark-pdf"></i> PDF', className: 'btn btn-sm btn-outline-danger dt-export-btn', filename: title, title: title, orientation: 'landscape', exportOptions: exportOptions }
+            ];
+        }
+
+        $t.DataTable({
+            paging: true,
+            searching: true,
+            ordering: true,
+            info: true,
+            pageLength: pageLength,
+            lengthMenu: [10, 25, 50, 100],
+            scrollX: true,
+            language: isRtl ? arLanguage : {},
+            dom: '<"row mb-2"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>' +
+                 '<"row"<"col-sm-12"tr>>' +
+                 '<"row mt-2"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+            buttons: buttons
+        });
+
+        $t.on('draw.dt', function () {
+            $(this).find('[data-bs-toggle="tooltip"]').each(function () {
+                if (bootstrap && bootstrap.Tooltip && !bootstrap.Tooltip.getInstance(this)) {
+                    new bootstrap.Tooltip(this);
+                }
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('table.dt-table').forEach(initDataTable);
+    });
+})();

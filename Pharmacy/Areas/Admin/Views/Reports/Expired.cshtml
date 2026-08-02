@@ -64,7 +64,7 @@
         <section class="table-card">
             <h5 class="mb-3 text-danger">@ViewLocalizer["منتهي الصلاحية"]</h5>
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["منتهي الصلاحية"]">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -86,12 +86,6 @@
                                 <td class="text-danger">@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
                             </tr>
                         }
-                        @if (!Model.Expired.Any())
-                        {
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">@ViewLocalizer["لا توجد أدوية منتهية الصلاحية."]</td>
-                            </tr>
-                        }
                     </tbody>
                 </table>
             </div>
@@ -100,7 +94,7 @@
         <section class="table-card">
             <h5 class="mb-3 text-warning">@ViewLocalizer["ينتهي خلال 30 يوم"]</h5>
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["ينتهي خلال 30 يوم"]">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -122,12 +116,6 @@
                                 <td class="text-warning">@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
                             </tr>
                         }
-                        @if (!Model.ExpiringSoon.Any())
-                        {
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">@ViewLocalizer["لا توجد أدوية تنتهي قريباً."]</td>
-                            </tr>
-                        }
                     </tbody>
                 </table>
             </div>
@@ -136,7 +124,7 @@
         <section class="table-card">
             <h5 class="mb-3 text-success">@ViewLocalizer["صالح"]</h5>
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["صالح"]">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -156,12 +144,6 @@
                                 <td>@item.Name</td>
                                 <td>@item.Stock</td>
                                 <td>@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
-                            </tr>
-                        }
-                        @if (!Model.Valid.Any())
-                        {
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">@ViewLocalizer["لا توجد أدوية صالحة."]</td>
                             </tr>
                         }
                     </tbody>

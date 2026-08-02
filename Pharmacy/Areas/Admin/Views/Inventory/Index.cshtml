@@ -71,12 +71,10 @@
         <section class="table-card">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h5 class="mb-0">@ViewLocalizer["سجل حركة المخزون"]</h5>
-                <input type="text" id="inventorySearch" class="form-control form-control-sm" style="max-width: 260px;"
-                       placeholder="@ViewLocalizer["بحث..."]" />
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle" id="inventoryTable">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["سجل حركة المخزون"]">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -86,7 +84,7 @@
                             <th>@ViewLocalizer["المخزون قبل"]</th>
                             <th>@ViewLocalizer["المخزون بعد"]</th>
                             <th>@ViewLocalizer["التاريخ"]</th>
-                            <th>@ViewLocalizer["الإجراءات"]</th>
+                            <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -129,18 +127,10 @@
                                 <td>@log.StockBefore</td>
                                 <td>@log.StockAfter</td>
                                 <td>@log.Date.ToString("yyyy/MM/dd HH:mm")</td>
-                                <td>
+                                <td class="no-export">
                                     <a asp-action="Details" asp-route-id="@log.Id" class="btn btn-outline-primary btn-sm" title="@ViewLocalizer["التفاصيل"]" data-bs-toggle="tooltip">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                </td>
-                            </tr>
-                        }
-                        @if (!Model.Any())
-                        {
-                            <tr>
-                                <td colspan="8" class="text-center text-muted py-4">
-                                    @ViewLocalizer["لا توجد حركات مخزون بعد."]
                                 </td>
                             </tr>
                         }
@@ -152,18 +142,3 @@
     </main>
 
 </div>
-
-@section Scripts {
-    <script>
-        const inventorySearch = document.getElementById('inventorySearch');
-        const inventoryRows = document.querySelectorAll('#inventoryTable tbody tr');
-        if (inventorySearch) {
-            inventorySearch.addEventListener('input', function () {
-                const q = inventorySearch.value.toLowerCase();
-                inventoryRows.forEach(function (row) {
-                    row.style.display = row.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
-                });
-            });
-        }
-    </script>
-}

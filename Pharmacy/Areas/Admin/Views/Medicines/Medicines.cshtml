@@ -36,7 +36,7 @@
 
         <section class="table-card">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["الأدوية"]">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -48,7 +48,7 @@
                             <th>@ViewLocalizer["السعر"]</th>
                             <th>@ViewLocalizer["المخزون"]</th>
                             <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
-                            <th>@ViewLocalizer["الإجراءات"]</th>
+                            <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
                         </tr>
                     </thead>
 
@@ -89,7 +89,7 @@
                                     }
                                 </td>
                                 <td>@item.ExpiryDate.ToShortDateString()</td>
-                                <td>
+                                <td class="no-export">
                                     <div class="d-flex gap-2">
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="@ViewLocalizer["تعديل الدواء"]" data-bs-toggle="tooltip">
                                             <i class="bi bi-pencil-square"></i>
