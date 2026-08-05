@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pharmacy.Domain.Entities;
@@ -27,7 +27,7 @@ namespace Pharmacy.Areas.Admin.Controllers
             if (!string.IsNullOrWhiteSpace(table))
                 query = query.Where(a => a.TableName == table);
 
-            var logs = await query.OrderByDescending(a => a.Timestamp).ToListAsync();
+            var logs = await query.OrderByDescending(a => a.Id).ToListAsync();
 
             ViewData["Tables"] = await _context.AuditLogs
                 .AsNoTracking()

@@ -42,7 +42,6 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["الموظفون"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["الاسم"]</th>
                             <th>@ViewLocalizer["الوظيفة"]</th>
                             <th>@ViewLocalizer["الهاتف"]</th>
@@ -53,13 +52,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @{
-                            var rowNumber = 1;
-                        }
                         @foreach (var employee in Model)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td class="fw-bold">@employee.Name</td>
                                 <td><span class="badge bg-primary-soft text-primary">@employee.Position</span></td>
                                 <td>@(employee.Phone ?? "-")</td>

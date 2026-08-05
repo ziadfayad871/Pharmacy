@@ -34,7 +34,6 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["المبيعات"]">
                     <thead>
                         <tr>
-                            <th>@ViewLocalizer["رقم الفاتورة"]</th>
                             <th>@ViewLocalizer["العميل"]</th>
                             <th>@ViewLocalizer["تاريخ الفاتورة"]</th>
                             <th>@ViewLocalizer["الحالة"]</th>
@@ -72,7 +71,6 @@
                                 _ => sale.PaymentMethod
                             };
                             <tr>
-                                <td>#@sale.Id</td>
                                 <td>@sale.Customer?.Name</td>
                                 <td>@sale.Date.ToString("yyyy/MM/dd")</td>
                                 <td>

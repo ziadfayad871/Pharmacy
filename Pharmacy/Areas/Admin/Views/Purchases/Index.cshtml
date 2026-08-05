@@ -34,7 +34,6 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["المشتريات"]">
                     <thead>
                         <tr>
-                            <th>@ViewLocalizer["رقم الفاتورة"]</th>
                             <th>@ViewLocalizer["المورد"]</th>
                             <th>@ViewLocalizer["تاريخ الشراء"]</th>
                             <th>@ViewLocalizer["إجمالي المبلغ"]</th>
@@ -45,7 +44,6 @@
                         @foreach (var purchase in Model)
                         {
                             <tr>
-                                <td>#@purchase.Id</td>
                                 <td>@purchase.Supplier?.Name</td>
                                 <td>@purchase.Date.ToString("yyyy/MM/dd")</td>
                                 <td>@purchase.TotalAmount.ToString("0.00")</td>

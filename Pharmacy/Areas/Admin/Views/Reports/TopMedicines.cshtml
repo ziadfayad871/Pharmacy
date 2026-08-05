@@ -59,20 +59,15 @@
                         <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["حسب الكمية المباعة"]">
                             <thead>
                                 <tr>
-                                    <th>#</th>
                                     <th>@ViewLocalizer["الدواء"]</th>
                                     <th>@ViewLocalizer["الكمية"]</th>
                                     <th>@ViewLocalizer["الإيرادات"]</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @{
-                                    var rank = 1;
-                                }
                                 @foreach (var m in Model.ByQuantity)
                                 {
                                     <tr>
-                                        <td><span class="badge bg-primary">@(rank++)</span></td>
                                         <td>@m.MedicineName</td>
                                         <td>@m.Quantity</td>
                                         <td>@m.Revenue.ToString("N2")</td>
@@ -91,20 +86,15 @@
                         <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["حسب الإيرادات"]">
                             <thead>
                                 <tr>
-                                    <th>#</th>
                                     <th>@ViewLocalizer["الدواء"]</th>
                                     <th>@ViewLocalizer["الكمية"]</th>
                                     <th>@ViewLocalizer["الإيرادات"]</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @{
-                                    rank = 1;
-                                }
                                 @foreach (var m in Model.ByRevenue)
                                 {
                                     <tr>
-                                        <td><span class="badge bg-success">@(rank++)</span></td>
                                         <td>@m.MedicineName</td>
                                         <td>@m.Quantity</td>
                                         <td>@m.Revenue.ToString("N2")</td>

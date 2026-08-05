@@ -18,7 +18,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
         public IActionResult Index()
         {
-            var employees = _employeesRepo.GetAll().OrderByDescending(e => e.IsActive).ThenBy(e => e.Name);
+            var employees = _employeesRepo.GetAll().OrderByDescending(e => e.IsActive).ThenByDescending(e => e.Id);
             return View(employees);
         }
 

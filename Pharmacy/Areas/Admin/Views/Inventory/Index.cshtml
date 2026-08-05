@@ -77,7 +77,6 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["سجل حركة المخزون"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["الدواء"]</th>
                             <th>@ViewLocalizer["النوع"]</th>
                             <th>@ViewLocalizer["الكمية"]</th>
@@ -88,13 +87,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @{
-                            var rowNumber = 1;
-                        }
                         @foreach (var log in Model)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td>@log.Medicine?.Name</td>
                                 <td>
                                     @if (log.Type == "Purchase")

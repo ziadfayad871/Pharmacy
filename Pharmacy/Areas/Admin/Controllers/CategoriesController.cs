@@ -20,7 +20,7 @@ namespace Pharmacy.Areas.Admin.Controllers
         // GET: Admin/Categories
         public IActionResult Index()
         {
-            var categories = _categoryRepository.GetAll();
+            var categories = _categoryRepository.GetAll().OrderByDescending(c => c.Id);
             return View(categories);
         }
         public IActionResult Details(int id)

@@ -29,6 +29,7 @@ namespace Pharmacy.Infrastructure.Data
         public DbSet<ChatMessage> ChatMessages { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<Employees> Employees { get; set; }
+        public DbSet<PendingPayments> PendingPayments { get; set; }
 
         public override int SaveChanges()
         {
@@ -164,6 +165,34 @@ namespace Pharmacy.Infrastructure.Data
                 .HasMany(p => p.PurchaseDetails)
                 .WithOne(pd => pd.Purchases)
                 .HasForeignKey(pd => pd.PurchaseId);
+
+            modelBuilder.Entity<PendingPayments>()
+                .Property(p => p.StripeSessionId)
+                .HasMaxLength(200);
+
+            modelBuilder.Entity<PendingPayments>()
+                .Property(p => p.Address)
+                .HasMaxLength(500);
+
+            modelBuilder.Entity<PendingPayments>()
+                .Property(p => p.Notes)
+                .HasMaxLength(1000);
+
+            modelBuilder.Entity<PendingPayments>()
+                .Property(p => p.PaymentMethod)
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<PendingPayments>()
+                .Property(p => p.Status)
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<PendingPayments>()
+                .Property(p => p.AmountTotal)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<PendingPayments>()
+                .HasIndex(p => p.StripeSessionId)
+                .IsUnique();
         }
     }
 }

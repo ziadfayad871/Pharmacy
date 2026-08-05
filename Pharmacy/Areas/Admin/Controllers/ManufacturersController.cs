@@ -21,7 +21,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
         public IActionResult Index()
         {
-            var manufacturers = _manufRepo.GetAll();
+            var manufacturers = _manufRepo.GetAll().OrderByDescending(m => m.Id);
             return View(manufacturers);
         }
 

@@ -17,8 +17,30 @@ namespace Pharmacy.Areas.Customer.Controllers
         private const string PendingCheckoutKey = "PendingStripeCheckout";
         private const string ProcessedSessionsKey = "ProcessedStripeSessions";
 
+        private static string FlowLogPath =>
+            Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Pharmacy", "stripe-flow.log");
+
+        private static void FlowLog(string message)
+        {
+            try
+            {
+                var dir = Path.GetDirectoryName(FlowLogPath);
+                if (dir != null)
+                    Directory.CreateDirectory(dir);
+                System.IO.File.AppendAllText(
+                    FlowLogPath,
+                    $"[{DateTime.Now:HH:mm:ss.fff}] {message}{Environment.NewLine}");
+            }
+            catch
+            {
+                // logging is best-effort
+            }
+        }
+
         private readonly PharmacyDbContext _context;
-        private readonly SalesService _salesService;
+        private readonly CheckoutOrderService _checkoutOrderService;
         private readonly INotificationService _notificationService;
         private readonly IRepository<Customers> _customerRepo;
         private readonly IConfiguration _configuration;
@@ -26,14 +48,14 @@ namespace Pharmacy.Areas.Customer.Controllers
 
         public ShopController(
             PharmacyDbContext context,
-            SalesService salesService,
+            CheckoutOrderService checkoutOrderService,
             INotificationService notificationService,
             IRepository<Customers> customerRepo,
             IConfiguration configuration,
             StripePaymentService stripe)
         {
             _context = context;
-            _salesService = salesService;
+            _checkoutOrderService = checkoutOrderService;
             _notificationService = notificationService;
             _customerRepo = customerRepo;
             _configuration = configuration;
@@ -114,19 +136,50 @@ namespace Pharmacy.Areas.Customer.Controllers
         }
 
         [HttpPost]
+        public IActionResult GetCartSummary()
+        {
+            var cart = GetCart();
+            var ids = cart.Select(c => c.MedicineId).ToList();
+            var prices = _context.Medicines
+                .Where(m => ids.Contains(m.Id))
+                .ToDictionary(m => m.Id, m => m.Price);
+            var total = cart.Sum(c => c.Quantity * prices.GetValueOrDefault(c.MedicineId, 0));
+            return Json(new { success = true, total = total.ToString("0.00"), cartCount = cart.Sum(c => c.Quantity) });
+        }
+
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult UpdateCart(int id, int quantity)
         {
             var cart = GetCart();
             var item = cart.FirstOrDefault(c => c.MedicineId == id);
-            if (item != null)
-            {
-                var medicine = _context.Medicines.FirstOrDefault(m => m.Id == id);
-                var max = medicine?.StockQuantity ?? 0;
-                item.Quantity = quantity < 1 ? 1 : Math.Min(quantity, Math.Max(max, 1));
-            }
+            if (item == null)
+                return Json(new { success = false, message = "المنتج غير موجود في السلة." });
+
+            var medicine = _context.Medicines.FirstOrDefault(m => m.Id == id);
+            var max = medicine?.StockQuantity ?? 0;
+            if (max <= 0)
+                return Json(new { success = false, message = "هذا المنتج غير متوفر حالياً." });
+
+            item.Quantity = quantity < 1 ? 1 : Math.Min(quantity, max);
             SaveCart(cart);
-            return RedirectToAction(nameof(Cart));
+
+            var ids = cart.Select(c => c.MedicineId).ToList();
+            var prices = _context.Medicines
+                .Where(m => ids.Contains(m.Id))
+                .ToDictionary(m => m.Id, m => m.Price);
+
+            var total = cart.Sum(c => c.Quantity * prices.GetValueOrDefault(c.MedicineId, 0));
+            var cartCount = cart.Sum(c => c.Quantity);
+
+            return Json(new
+            {
+                success = true,
+                quantity = item.Quantity,
+                subtotal = (item.Quantity * prices.GetValueOrDefault(id, 0)).ToString("0.00"),
+                total = total.ToString("0.00"),
+                cartCount
+            });
         }
 
         [HttpPost]
@@ -136,7 +189,7 @@ namespace Pharmacy.Areas.Customer.Controllers
             var cart = GetCart();
             cart.RemoveAll(c => c.MedicineId == id);
             SaveCart(cart);
-            return RedirectToAction(nameof(Cart));
+            return Json(new { success = true });
         }
 
         public IActionResult Checkout()
@@ -228,6 +281,24 @@ namespace Pharmacy.Areas.Customer.Controllers
                             ["Area"] = "Customer"
                         });
 
+                    _context.PendingPayments.Add(new Pharmacy.Domain.Entities.PendingPayments
+                    {
+                        StripeSessionId = session.Id,
+                        CustomerId = customerId,
+                        Address = address.Trim(),
+                        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
+                        PaymentMethod = selectedPayment,
+                        CartJson = JsonSerializer.Serialize(items.Select(i => new CartItem
+                        {
+                            MedicineId = i.Item.MedicineId,
+                            Quantity = i.Item.Quantity
+                        })),
+                        AmountTotal = items.Sum(i => i.Subtotal)
+                    });
+                    _context.SaveChanges();
+
+                    FlowLog($"CheckoutCARD: cust={customerId} method={selectedPayment} sid={session.Id} amount={items.Sum(i => i.Subtotal)} successUrl={successUrl}");
+
                     return Redirect(session.Url);
                 }
                 catch
@@ -244,7 +315,8 @@ namespace Pharmacy.Areas.Customer.Controllers
             // الدفع عند الاستلام: تأكيد الطلب فوراً
             try
             {
-                var sale = CompleteSale(customerId, address, notes, PaymentMethods.Cash);
+                var sale = CompleteSale(customerId, address, notes, PaymentMethods.Cash,
+                    items.Select(i => i.Item).ToList());
                 return RedirectToAction(nameof(OrderConfirmed));
             }
             catch (Exception ex)
@@ -262,11 +334,23 @@ namespace Pharmacy.Areas.Customer.Controllers
         public IActionResult PaymentSuccess(string? sessionId)
         {
             if (!IsCustomer())
+            {
+                FlowLog($"PaymentSuccess: NOT AUTH customer={User.Identity?.Name} -> Login");
                 return RedirectToAction("Login", "Account",
                     new { area = "Customer", returnUrl = Url.Action(nameof(PaymentSuccess)) });
+            }
 
             if (string.IsNullOrWhiteSpace(sessionId))
+            {
+                var fallbackResult = RecoverByCustomer();
+                if (fallbackResult != null)
+                    return fallbackResult;
+
+                FlowLog("PaymentSuccess: NO sessionId -> Checkout");
                 return RedirectToAction(nameof(Checkout));
+            }
+
+            FlowLog($"PaymentSuccess: ENTER customer={User.Identity?.Name} sid={sessionId} IsAuth={User.Identity?.IsAuthenticated}");
 
             // منع معالجة نفس الجلسة مرتين
             var processed = HttpContext.Session.GetString(ProcessedSessionsKey);
@@ -281,17 +365,62 @@ namespace Pharmacy.Areas.Customer.Controllers
             try
             {
                 stripeSession = _stripe.GetSession(sessionId);
+                FlowLog($"PaymentSuccess: GetSession OK payStatus={stripeSession?.PaymentStatus} status={stripeSession?.Status}");
             }
-            catch
+            catch (Exception ex)
             {
+                FlowLog($"PaymentSuccess: GetSession THREW {ex.GetType().Name} {ex.Message}");
                 TempData["CartError"] = "تعذر التحقق من حالة الدفع. تواصل معنا لو تم خصم المبلغ.";
                 return RedirectToAction(nameof(Checkout));
             }
 
             if (!_stripe.IsPaymentPaid(stripeSession))
             {
+                FlowLog($"PaymentSuccess: NOT PAID payStatus={stripeSession?.PaymentStatus} status={stripeSession?.Status} -> Checkout");
                 TempData["CartError"] = "لم يتم تأكيد الدفع. لو تم خصم المبلغ منك فسيعود خلال أيام قليلة.";
                 return RedirectToAction(nameof(Checkout));
+            }
+
+            var pending = _context.PendingPayments
+                .FirstOrDefault(p => p.StripeSessionId == sessionId);
+
+            if (pending != null)
+            {
+                FlowLog($"PaymentSuccess: PENDING FOUND id={pending.Id} status={pending.Status} cust={pending.CustomerId}");
+
+                if (pending.Status == "Completed")
+                {
+                    var completedSale = _context.Sales
+                        .Where(s => s.CustomerId == pending.CustomerId && s.PaymentMethod == pending.PaymentMethod)
+                        .OrderByDescending(s => s.Id)
+                        .FirstOrDefault();
+                    if (completedSale != null)
+                    {
+                        TempData["OrderId"] = completedSale.Id.ToString();
+                        TempData["OrderTotal"] = completedSale.TotalAmount.ToString("0.00");
+                        TempData["OrderAddress"] = completedSale.ShippingAddress;
+                        TempData["OrderNotes"] = completedSale.Notes;
+                        TempData["OrderPoints"] = ((int)Math.Floor(completedSale.TotalAmount / 10)).ToString();
+                    }
+
+                    processedList.Add(sessionId);
+                    HttpContext.Session.SetString(ProcessedSessionsKey, JsonSerializer.Serialize(processedList));
+                    FlowLog("PaymentSuccess: PENDING COMPLETED -> OrderConfirmed");
+                    return RedirectToAction(nameof(OrderConfirmed));
+                }
+
+                var completedResult = ProcessPendingPayment(pending);
+                processedList.Add(sessionId);
+                HttpContext.Session.SetString(ProcessedSessionsKey, JsonSerializer.Serialize(processedList));
+
+                FlowLog($"PaymentSuccess: PROCESS pending result={completedResult}");
+                return completedResult
+                    ? RedirectToAction(nameof(OrderConfirmed))
+                    : RedirectToAction(nameof(Checkout));
+            }
+            else
+            {
+                FlowLog($"PaymentSuccess: NO PENDING ROW for {sessionId} -> fallback session flow");
             }
 
             var pendingJson = HttpContext.Session.GetString(PendingCheckoutKey);
@@ -309,16 +438,17 @@ namespace Pharmacy.Areas.Customer.Controllers
                 return RedirectToAction(nameof(OrderConfirmed));
             }
 
-            var pending = JsonSerializer.Deserialize<PendingCheckoutData>(pendingJson);
+            var pendingSession = JsonSerializer.Deserialize<PendingCheckoutData>(pendingJson);
             var customerId = GetCustomerId();
 
             try
             {
-                var sale = CompleteSale(
+                CompleteSale(
                     customerId,
-                    pending?.Address ?? string.Empty,
-                    pending?.Notes,
-                    pending?.PaymentMethod ?? PaymentMethods.Card);
+                    pendingSession?.Address ?? string.Empty,
+                    pendingSession?.Notes,
+                    pendingSession?.PaymentMethod ?? PaymentMethods.Card,
+                    items.Select(i => i.Item).ToList());
 
                 processedList.Add(sessionId);
                 HttpContext.Session.SetString(ProcessedSessionsKey, JsonSerializer.Serialize(processedList));
@@ -333,10 +463,117 @@ namespace Pharmacy.Areas.Customer.Controllers
             }
         }
 
+        private IActionResult? RecoverByCustomer()
+        {
+            var customerId = GetCustomerId();
+            if (customerId <= 0)
+                return null;
+
+            var recentSids = _context.PendingPayments
+                .Where(p => p.CustomerId == customerId)
+                .OrderByDescending(p => p.Id)
+                .Select(p => p.StripeSessionId)
+                .Take(10)
+                .ToList();
+
+            FlowLog($"PaymentSuccess: fallback scanning {recentSids.Count} pending rows for cust={customerId}");
+
+            foreach (var pSid in recentSids)
+            {
+                Stripe.Checkout.Session? fbSession;
+                try
+                {
+                    fbSession = _stripe.GetSession(pSid);
+                }
+                catch (Exception ex)
+                {
+                    FlowLog($"PaymentSuccess: fallback GetSession THREW {ex.GetType().Name} {ex.Message}");
+                    continue;
+                }
+
+                if (fbSession == null || !_stripe.IsPaymentPaid(fbSession))
+                {
+                    FlowLog($"PaymentSuccess: fallback NOT PAID sid={pSid} payStatus={fbSession?.PaymentStatus} status={fbSession?.Status}");
+                    continue;
+                }
+
+                var fbPend = _context.PendingPayments
+                    .FirstOrDefault(p => p.StripeSessionId == pSid);
+                FlowLog($"PaymentSuccess: fallback PAID pend={(fbPend?.Id).ToString() ?? "?"} sid={pSid}");
+
+                if (fbPend == null)
+                    continue;
+
+                if (fbPend.Status == "Completed")
+                {
+                    var completedSale = _context.Sales
+                        .Where(s => s.CustomerId == fbPend.CustomerId && s.PaymentMethod == fbPend.PaymentMethod)
+                        .OrderByDescending(s => s.Id)
+                        .FirstOrDefault();
+                    if (completedSale != null)
+                    {
+                        TempData["OrderId"] = completedSale.Id.ToString();
+                        TempData["OrderTotal"] = completedSale.TotalAmount.ToString("0.00");
+                        TempData["OrderAddress"] = completedSale.ShippingAddress;
+                        TempData["OrderNotes"] = completedSale.Notes;
+                        TempData["OrderPoints"] = ((int)Math.Floor(completedSale.TotalAmount / 10)).ToString();
+                    }
+
+                    FlowLog("PaymentSuccess: fallback PENDING COMPLETED -> OrderConfirmed");
+                    return RedirectToAction(nameof(OrderConfirmed));
+                }
+
+                var ok = ProcessPendingPayment(fbPend);
+                FlowLog($"PaymentSuccess: fallback PROCESS pending={fbPend.Id} result={ok}");
+                return ok
+                    ? RedirectToAction(nameof(OrderConfirmed))
+                    : RedirectToAction(nameof(Checkout));
+            }
+
+            return null;
+        }
+
+        private bool ProcessPendingPayment(Pharmacy.Domain.Entities.PendingPayments pending)
+        {
+            if (pending.Status != "Pending")
+                return pending.Status == "Completed";
+
+            pending.Status = "Processing";
+            _context.SaveChanges();
+
+            try
+            {
+                var cartItems = JsonSerializer.Deserialize<List<CartItem>>(pending.CartJson) ?? new List<CartItem>();
+                if (cartItems.Count == 0)
+                    throw new Exception("بيانات الطلب غير متوفرة.");
+
+                CompleteSale(
+                    pending.CustomerId,
+                    pending.Address,
+                    pending.Notes,
+                    pending.PaymentMethod,
+                    cartItems);
+
+                pending.Status = "Completed";
+                pending.ProcessedAt = DateTime.Now;
+                _context.SaveChanges();
+                FlowLog($"ProcessPendingPayment: OK pending={pending.Id} sale created");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                pending.Status = "Failed";
+                _context.SaveChanges();
+                FlowLog($"ProcessPendingPayment: FAILED pending={pending.Id} {ex.GetType().Name} {ex.Message}");
+                return false;
+            }
+        }
+
         [HttpGet]
         public IActionResult PaymentCancel()
         {
-            TempData["CartError"] = "تم إلغاء الدفع. طلبك لم يتأكد — جرب مرة أخرى.";
+            FlowLog($"PaymentCancel: customer={User.Identity?.Name} -> Checkout");
+            TempData["CartError"] = "�� ����� �����. ���� �� ����� � ��� ��� ����.";
             return RedirectToAction(nameof(Checkout));
         }
 
@@ -352,62 +589,17 @@ namespace Pharmacy.Areas.Customer.Controllers
 
         // ================= Cart helpers =================
 
-        private Sales CompleteSale(int customerId, string address, string? notes, string paymentMethod)
+        private Sales CompleteSale(int customerId, string address, string? notes, string paymentMethod, List<CartItem> cartItems)
         {
-            var items = LoadCart();
-
-            var saleDetails = new List<SaleDetails>();
-            foreach (var item in items)
-            {
-                var medicine = _context.Medicines.FirstOrDefault(m => m.Id == item.Item.MedicineId);
-                if (medicine == null)
-                    throw new Exception($"الدواء رقم {item.Item.MedicineId} غير موجود.");
-                saleDetails.Add(new SaleDetails
-                {
-                    MedicineId = medicine.Id,
-                    Quantity = item.Item.Quantity,
-                    UnitPrice = medicine.Price
-                });
-            }
-
-            var sale = new Sales
-            {
-                CustomerId = customerId,
-                UserId = customerId,
-                Date = DateTime.Now,
-                Discount = 0,
-                TotalAmount = 0,
-                Status = SaleStatuses.Pending,
-                PaymentMethod = paymentMethod,
-                ShippingAddress = address.Trim(),
-                Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim()
-            };
-
-            _salesService.ProcessSale(sale, saleDetails);
+            var sale = _checkoutOrderService.CreateSale(customerId, address, notes, paymentMethod, cartItems);
 
             SaveCart(new List<CartItem>());
-
-            var pointsEarned = (int)Math.Floor(sale.TotalAmount / 10);
-            if (pointsEarned > 0)
-            {
-                var customer = _customerRepo.GetById(customerId);
-                if (customer != null)
-                {
-                    customer.Points += pointsEarned;
-                    _customerRepo.Update(customer);
-                    _customerRepo.Save();
-                }
-            }
-
-            _notificationService.Send(
-                "طلب جديد من العملاء",
-                $"تم إرسال طلب جديد بقيمة {sale.TotalAmount.ToString("0.00")} ج.م — الدفع: {paymentMethod}");
 
             TempData["OrderId"] = sale.Id;
             TempData["OrderTotal"] = sale.TotalAmount.ToString("0.00");
             TempData["OrderAddress"] = sale.ShippingAddress;
             TempData["OrderNotes"] = sale.Notes;
-            TempData["OrderPoints"] = pointsEarned.ToString();
+            TempData["OrderPoints"] = ((int)Math.Floor(sale.TotalAmount / 10)).ToString();
 
             return sale;
         }

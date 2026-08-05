@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
@@ -18,7 +18,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
         public IActionResult Index()
         {
-            var logs = _inventoryRepository.GetAllWithMedicine();
+            var logs = _inventoryRepository.GetAllWithMedicine().OrderByDescending(l => l.Id);
             return View(logs);
         }
 

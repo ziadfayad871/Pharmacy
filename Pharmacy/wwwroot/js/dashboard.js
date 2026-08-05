@@ -438,6 +438,8 @@ window.clearNotifications = function () {
             pageLength: pageLength,
             lengthMenu: [10, 25, 50, 100],
             scrollX: true,
+            order: [],
+            columnDefs: [{ targets: '_all', className: 'text-center' }],
             language: isRtl ? arLanguage : {},
             dom: '<"row mb-2"<"col-sm-12 col-md-6"f><"col-sm-12 col-md-6"B>>' +
                  '<"row"<"col-sm-12"tr>>' +

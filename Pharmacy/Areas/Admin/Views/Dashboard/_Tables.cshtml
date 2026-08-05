@@ -17,7 +17,6 @@
             <table class="table dt-table" data-title="@ViewLocalizer["آخر المبيعات"]">
                 <thead>
                     <tr>
-                        <th>@ViewLocalizer["الفاتورة"]</th>
                         <th>@ViewLocalizer["العميل"]</th>
                         <th>@ViewLocalizer["التاريخ"]</th>
                         <th>@ViewLocalizer["الإجمالي"]</th>
@@ -28,7 +27,6 @@
                     @foreach (var sale in latestSales)
                     {
                         <tr>
-                            <td><span class="badge bg-primary">#@sale.InvoiceId</span></td>
                             <td>@sale.CustomerName</td>
                             <td>@sale.Date.ToString("yyyy/MM/dd - HH:mm")</td>
                             <td class="fw-bold">@sale.Total.ToString("0.00") ج.م</td>

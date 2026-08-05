@@ -20,7 +20,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
         public IActionResult Index()
         {
-            var suppliers = _services.GetAll();
+            var suppliers = _services.GetAll().OrderByDescending(s => s.Id);
             return View(suppliers);
         }
 

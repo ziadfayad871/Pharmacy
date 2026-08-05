@@ -34,20 +34,15 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["التصنيفات"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["اسم التصنيف"]</th>
                             <th>@ViewLocalizer["الوصف"]</th>
                             <th class="no-export">@ViewLocalizer["الإجراءات"]</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @{
-                            var rowNumber = 1;
-                        }
                         @foreach (var category in Model)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td>@category.Name</td>
                                 <td>@(category.Description ?? "-")</td>
                                 <td class="no-export">

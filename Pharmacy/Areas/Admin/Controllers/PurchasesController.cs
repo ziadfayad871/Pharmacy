@@ -33,7 +33,7 @@ namespace Pharmacy.Areas.Admin.Controllers
 
         public IActionResult Index()
         {
-            var purchases = _purchaseRepository.GetAll();
+            var purchases = _purchaseRepository.GetAll().OrderByDescending(p => p.Id);
             return View(purchases);
         }
 

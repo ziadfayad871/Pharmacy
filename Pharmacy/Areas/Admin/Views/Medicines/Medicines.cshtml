@@ -39,7 +39,6 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["الأدوية"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["الصورة"]</th>
                             <th>@ViewLocalizer["الاسم"]</th>
                             <th>@ViewLocalizer["الاسم العلمي"]</th>
@@ -53,14 +52,9 @@
                     </thead>
 
                     <tbody>
-                        @{
-                            var rowNumber = 1;
-                        }
-
                         @foreach (var item in Model)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td>
                                     @if (!string.IsNullOrEmpty(item.Image))
                                     {

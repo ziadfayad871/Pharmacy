@@ -67,20 +67,15 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["منتهي الصلاحية"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["الدواء"]</th>
                             <th>@ViewLocalizer["كمية المخزون"]</th>
                             <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @{
-                            var rowNumber = 1;
-                        }
                         @foreach (var item in Model.Expired)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td>@item.Name</td>
                                 <td>@item.Stock</td>
                                 <td class="text-danger">@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
@@ -97,20 +92,15 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["ينتهي خلال 30 يوم"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["الدواء"]</th>
                             <th>@ViewLocalizer["كمية المخزون"]</th>
                             <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @{
-                            rowNumber = 1;
-                        }
                         @foreach (var item in Model.ExpiringSoon)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td>@item.Name</td>
                                 <td>@item.Stock</td>
                                 <td class="text-warning">@item.ExpiryDate.ToString("yyyy/MM/dd")</td>
@@ -127,20 +117,15 @@
                 <table class="table table-hover align-middle dt-table" data-title="@ViewLocalizer["صالح"]">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>@ViewLocalizer["الدواء"]</th>
                             <th>@ViewLocalizer["كمية المخزون"]</th>
                             <th>@ViewLocalizer["تاريخ انتهاء الصلاحية"]</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @{
-                            rowNumber = 1;
-                        }
                         @foreach (var item in Model.Valid)
                         {
                             <tr>
-                                <td>@(rowNumber++)</td>
                                 <td>@item.Name</td>
                                 <td>@item.Stock</td>
                                 <td>@item.ExpiryDate.ToString("yyyy/MM/dd")</td>

@@ -104,9 +104,14 @@
                                 {
                                     <form asp-action="AddToCart" asp-route-id="@item.Id" method="post" class="d-flex gap-2">
                                         @Html.AntiForgeryToken()
-                                        <input type="number" name="quantity" value="1" min="1" max="@item.StockQuantity" class="form-control quantity-input" />
-                                        <button type="submit" class="btn btn-primary flex-grow-1">
-                                            <i class="bi bi-cart-plus"></i> أضف للسلة
+                                        <div class="qty-stepper d-inline-flex align-items-center border rounded-3 overflow-hidden" style="border-color:var(--border)!important;height:38px">
+                                            <button type="button" class="btn btn-sm btn-light border-0 px-2" data-qty="minus"><i class="bi bi-dash"></i></button>
+                                            <input type="number" name="quantity" value="1" min="1" max="@item.StockQuantity"
+                                                   class="qty-input form-control form-control-sm border-0 rounded-0 px-0" style="width:44px;text-align:center;font-weight:700" />
+                                            <button type="button" class="btn btn-sm btn-light border-0 px-2" data-qty="plus"><i class="bi bi-plus"></i></button>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary flex-grow-1" style="height:38px">
+                                            <i class="bi bi-cart-plus"></i> أضف
                                         </button>
                                     </form>
                                 }
@@ -122,3 +127,7 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/shop.js"></script>
+}

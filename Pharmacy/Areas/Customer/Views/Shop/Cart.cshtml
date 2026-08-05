@@ -18,7 +18,7 @@
 
         <div class="page-header">
             <h1 class="page-title"><i class="bi bi-cart3" style="color:var(--primary-light)"></i> سلة التسوق</h1>
-            <span class="text-muted">@items.Count منتج في سلتك</span>
+            <span class="text-muted"><span data-cart-count>@items.Count</span> منتج في سلتك</span>
         </div>
 
         @if (TempData["CartMessage"] != null)
@@ -60,10 +60,11 @@
                                 <th></th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody data-cart-table>
+                            @Html.AntiForgeryToken()
                             @foreach (var line in items)
                             {
-                                <tr>
+                                <tr data-medicine-id="@line.Medicine.Id">
                                     <td>
                                         <div class="d-flex align-items-center gap-3">
                                             <img src="~/uploads/@line.Medicine.Image" alt="@line.Medicine.Name"
@@ -76,25 +77,24 @@
                                     </td>
                                     <td class="text-center fw-semibold">@line.Medicine.Price.ToString("0.00") ج.م</td>
                                     <td class="text-center">
-                                        <form asp-action="UpdateCart" method="post" class="d-inline-flex gap-2 align-items-center">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@line.Medicine.Id" />
+                                        <div class="qty-stepper d-inline-flex align-items-center border rounded-3 overflow-hidden" style="border-color:var(--border)!important">
+                                            <button type="button" class="btn btn-sm btn-light border-0" data-qty="minus" @(line.Item.Quantity <= 1 ? "disabled" : "")>
+                                                <i class="bi bi-dash"></i>
+                                            </button>
                                             <input type="number" name="quantity" value="@line.Item.Quantity" min="1" max="@line.Medicine.StockQuantity"
-                                                   class="form-control form-control-sm" style="width:75px;text-align:center;font-weight:700" />
-                                            <button type="submit" class="btn btn-outline-primary btn-sm" title="تحديث">
-                                                <i class="bi bi-arrow-repeat"></i>
+                                                   class="qty-input form-control form-control-sm border-0 rounded-0" style="width:58px;text-align:center;font-weight:700" />
+                                            <button type="button" class="btn btn-sm btn-light border-0" data-qty="plus" @(line.Item.Quantity >= line.Medicine.StockQuantity ? "disabled" : "")>
+                                                <i class="bi bi-plus"></i>
                                             </button>
-                                        </form>
+                                        </div>
                                     </td>
-                                    <td class="text-center fw-bold" style="color:var(--primary-light)">@line.Subtotal.ToString("0.00") ج.م</td>
+                                    <td class="text-center fw-bold" style="color:var(--primary-light)">
+                                        <span data-line-total>@line.Subtotal.ToString("0.00")</span> ج.م
+                                    </td>
                                     <td class="text-center">
-                                        <form asp-action="RemoveFromCart" method="post">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@line.Medicine.Id" />
-                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3" title="حذف">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-outline-danger btn-sm rounded-3" data-action="remove" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </td>
                                 </tr>
                             }
@@ -104,7 +104,7 @@
                 <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-3" style="background:#fff">
                     <div>
                         <h4 class="mb-0" style="font-size:20px">
-                            الإجمالي: <span style="color:var(--primary-light);font-weight:900">@total.ToString("0.00") ج.م</span>
+                            الإجمالي: <span style="color:var(--primary-light);font-weight:900" data-cart-total>@total.ToString("0.00") ج.م</span>
                         </h4>
                         <small class="text-muted">التوصيل يُحسب عند إتمام الطلب</small>
                     </div>
@@ -121,3 +121,7 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/shop.js"></script>
+}
