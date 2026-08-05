@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "رمز التحقق";
+    var email = ViewBag.Email as string;
+}
+
+<div class="page-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow" style="border-radius:18px;overflow:hidden">
+                    <div class="text-center text-white py-4" style="background:linear-gradient(135deg,#1E3A8A,#2563EB)">
+                        <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px">
+                            <i class="bi bi-shield-lock" style="font-size:26px"></i>
+                        </div>
+                        <h4 class="mb-0 fw-bold">رمز التحقق</h4>
+                        <small style="opacity:.85">أدخل الرمز المكون من 6 أرقام</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info py-2">
+                            <i class="bi bi-envelope"></i> تم إرسال الرمز إلى <strong class="dir-ltr">@email</strong>
+                        </div>
+
+                        <form asp-action="VerifyOtp" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="mb-3">
+                                <label class="form-label">رمز التحقق</label>
+                                <partial name="_OtpInput" />
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check2-circle"></i> تحقق
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-3">
+                            لم يصلك الرمز؟
+                            <a asp-action="ForgotPassword" class="fw-bold" style="color:var(--primary-light)">إعادة إرسال</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -30,6 +30,7 @@ namespace Pharmacy.Infrastructure.Data
         public DbSet<AuditLog> AuditLogs { get; set; }
         public DbSet<Employees> Employees { get; set; }
         public DbSet<PendingPayments> PendingPayments { get; set; }
+        public DbSet<PasswordResetRequests> PasswordResetRequests { get; set; }
 
         public override int SaveChanges()
         {
@@ -193,6 +194,17 @@ namespace Pharmacy.Infrastructure.Data
             modelBuilder.Entity<PendingPayments>()
                 .HasIndex(p => p.StripeSessionId)
                 .IsUnique();
+
+            modelBuilder.Entity<PasswordResetRequests>()
+                .Property(p => p.Email)
+                .HasMaxLength(256);
+
+            modelBuilder.Entity<PasswordResetRequests>()
+                .Property(p => p.OtpHash)
+                .HasMaxLength(128);
+
+            modelBuilder.Entity<PasswordResetRequests>()
+                .HasIndex(p => p.Email);
         }
     }
 }

@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "تسجيل الدخول";
     var registered = ViewData["Registered"] as bool? ?? false;
+    var reseted = ViewData["Reseted"] as bool? ?? false;
     var googleClientId = ViewBag.GoogleClientId as string;
 }
 
@@ -21,6 +22,13 @@
                     {
                         <div class="alert alert-success">
                             <i class="bi bi-check-circle"></i> تم إنشاء حسابك بنجاح، يمكنك تسجيل الدخول الآن.
+                        </div>
+                    }
+
+                    @if (reseted)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> تم تغيير كلمة المرور بنجاح، سجل دخولك الآن.
                         </div>
                     }
 
@@ -60,6 +68,9 @@
                         <div class="mb-3">
                             <label class="form-label">كلمة المرور</label>
                             <input type="password" name="password" class="form-control" />
+                            <div class="text-end mt-1">
+                                <a asp-action="ForgotPassword" class="small fw-bold" style="color:var(--primary-light)">نسيت كلمة المرور؟</a>
+                            </div>
                         </div>
 
                         <div class="form-check mb-3">

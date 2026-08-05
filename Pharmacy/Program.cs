@@ -103,6 +103,16 @@ builder.Services.AddScoped(sp =>
     new StripePaymentService(builder.Configuration["Stripe:SecretKey"] ?? string.Empty));
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped(sp => new EmailSettings
+{
+    Host = builder.Configuration["Email:Host"] ?? string.Empty,
+    Port = int.TryParse(builder.Configuration["Email:Port"], out var port) ? port : 587,
+    Username = builder.Configuration["Email:Username"] ?? string.Empty,
+    Password = builder.Configuration["Email:Password"] ?? string.Empty,
+    From = builder.Configuration["Email:From"] ?? string.Empty,
+    UseSsl = builder.Configuration["Email:UseSsl"] != "false"
+});
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 // ================= Build =================
 

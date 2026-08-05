@@ -6,8 +6,11 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Pharmacy.Application.Services;
 using Pharmacy.Domain.Entities;
 using Pharmacy.Domain.Interfaces;
+using Pharmacy.Infrastructure.Data;
 
 namespace Pharmacy.Areas.Customer.Controllers
 {
@@ -17,12 +20,16 @@ namespace Pharmacy.Areas.Customer.Controllers
         private readonly ICustomerRepository _customerRepo;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly PharmacyDbContext _context;
+        private readonly IEmailService _emailService;
 
-        public AccountController(ICustomerRepository customerRepo, IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public AccountController(ICustomerRepository customerRepo, IHttpClientFactory httpClientFactory, IConfiguration configuration, PharmacyDbContext context, IEmailService emailService)
         {
             _customerRepo = customerRepo;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _context = context;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -77,13 +84,14 @@ namespace Pharmacy.Areas.Customer.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public IActionResult Login(bool? registered = false, string? returnUrl = null)
+        public IActionResult Login(bool? registered = false, bool? reseted = false, string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
                 return RedirectToAction("Index", "Home", new { area = "Customer" });
 
             ViewData["ReturnUrl"] = returnUrl;
             ViewData["Registered"] = registered;
+            ViewData["Reseted"] = reseted;
             ViewBag.GoogleClientId = _configuration["Google:ClientId"];
             return View();
         }
@@ -244,6 +252,178 @@ namespace Pharmacy.Areas.Customer.Controllers
             return RedirectToAction(nameof(Profile));
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ForgotPassword()
+        {
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+                return RedirectToAction("Index", "Home", new { area = "Customer" });
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer"))
+                return RedirectToAction("Index", "Home", new { area = "Customer" });
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ModelState.AddModelError(string.Empty, "البريد الإلكتروني مطلوب.");
+                return View();
+            }
+
+            email = email.Trim();
+            var customer = _customerRepo.GetByEmail(email);
+            if (customer == null)
+            {
+                ModelState.AddModelError(string.Empty, "البريد الإلكتروني غير مسجل.");
+                return View();
+            }
+
+            var otp = GenerateOtp();
+            var expiresAt = DateTime.Now.AddMinutes(10);
+
+            var unused = _context.PasswordResetRequests.Where(r => r.Email == email && !r.IsUsed);
+            foreach (var old in unused)
+                old.IsUsed = true;
+
+            _context.PasswordResetRequests.Add(new PasswordResetRequests
+            {
+                Email = email,
+                OtpHash = HashOtp(otp),
+                ExpiresAt = expiresAt,
+                IsUsed = false
+            });
+            _context.SaveChanges();
+
+            await _emailService.SendOtpAsync(email, otp);
+
+            TempData["OtpEmail"] = email;
+            return RedirectToAction(nameof(VerifyOtp));
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult VerifyOtp()
+        {
+            var email = TempData["OtpEmail"] as string;
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(ForgotPassword));
+
+            ViewBag.Email = email;
+            TempData.Keep("OtpEmail");
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public IActionResult VerifyOtp(string otp)
+        {
+            var email = TempData["OtpEmail"] as string;
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(ForgotPassword));
+
+            TempData.Keep("OtpEmail");
+
+            if (string.IsNullOrWhiteSpace(otp))
+            {
+                ModelState.AddModelError(string.Empty, "أدخل رمز التحقق.");
+                ViewBag.Email = email;
+                return View();
+            }
+
+            var request = _context.PasswordResetRequests
+                .Where(r => r.Email == email && !r.IsUsed && r.ExpiresAt > DateTime.Now)
+                .OrderByDescending(r => r.Id)
+                .FirstOrDefault();
+
+            if (request == null || !VerifyOtpHash(otp.Trim(), request.OtpHash))
+            {
+                ModelState.AddModelError(string.Empty, "رمز التحقق غير صحيح أو منتهي الصلاحية.");
+                ViewBag.Email = email;
+                return View();
+            }
+
+            TempData["OtpVerified"] = true;
+            return RedirectToAction(nameof(ResetPassword));
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResetPassword()
+        {
+            var email = TempData["OtpEmail"] as string;
+            if (string.IsNullOrWhiteSpace(email) || TempData["OtpVerified"] as bool? != true)
+                return RedirectToAction(nameof(ForgotPassword));
+
+            ViewBag.Email = email;
+            TempData.Keep("OtpEmail");
+            TempData.Keep("OtpVerified");
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public IActionResult ResetPassword(string otp, string newPassword, string confirmPassword)
+        {
+            var email = TempData["OtpEmail"] as string;
+            if (string.IsNullOrWhiteSpace(email) || TempData["OtpVerified"] as bool? != true)
+                return RedirectToAction(nameof(ForgotPassword));
+
+            ViewBag.Email = email;
+            TempData.Keep("OtpEmail");
+            TempData.Keep("OtpVerified");
+
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 6)
+            {
+                ModelState.AddModelError(string.Empty, "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.");
+                return View();
+            }
+
+            if (newPassword != confirmPassword)
+            {
+                ModelState.AddModelError(string.Empty, "تأكيد كلمة المرور غير متطابق.");
+                return View();
+            }
+
+            if (string.IsNullOrWhiteSpace(otp))
+            {
+                ModelState.AddModelError(string.Empty, "رمز التحقق مطلوب.");
+                return View();
+            }
+
+            var request = _context.PasswordResetRequests
+                .Where(r => r.Email == email && !r.IsUsed && r.ExpiresAt > DateTime.Now)
+                .OrderByDescending(r => r.Id)
+                .FirstOrDefault();
+
+            if (request == null || !VerifyOtpHash(otp.Trim(), request.OtpHash))
+            {
+                ModelState.AddModelError(string.Empty, "رمز التحقق غير صحيح أو منتهي الصلاحية.");
+                return View();
+            }
+
+            var customer = _customerRepo.GetByEmail(email);
+            if (customer == null)
+                return RedirectToAction(nameof(ForgotPassword));
+
+            customer.PasswordHash = HashPassword(newPassword);
+            _customerRepo.Update(customer);
+            _customerRepo.Save();
+
+            request.IsUsed = true;
+            request.UsedAt = DateTime.Now;
+            _context.SaveChanges();
+
+            TempData.Clear();
+            return RedirectToAction(nameof(Login), new { reseted = true });
+        }
+
         private bool IsCustomer()
         {
             return User.Identity?.IsAuthenticated == true && User.IsInRole("Customer");
@@ -351,6 +531,33 @@ namespace Pharmacy.Areas.Customer.Controllers
             byte[] salt = RandomNumberGenerator.GetBytes(16);
             byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
             return Convert.ToBase64String(salt) + ":" + Convert.ToBase64String(hash);
+        }
+
+        private static string GenerateOtp()
+        {
+            return RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+        }
+
+        private static string HashOtp(string otp)
+        {
+            return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(otp)));
+        }
+
+        private static bool VerifyOtpHash(string otp, string? storedHash)
+        {
+            if (string.IsNullOrWhiteSpace(storedHash))
+                return false;
+            try
+            {
+                var actual = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(otp)));
+                return CryptographicOperations.FixedTimeEquals(
+                    System.Text.Encoding.UTF8.GetBytes(actual),
+                    System.Text.Encoding.UTF8.GetBytes(storedHash));
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static int GetCustomerId(ClaimsPrincipal user)
